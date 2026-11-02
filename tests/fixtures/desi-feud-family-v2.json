@@ -1,0 +1,546 @@
+{
+  "pack": "DESI FEUD: Family (New Set)",
+  "id": "family-v2",
+  "version": 1,
+  "rating": "All ages",
+  "tagline": "Survey Says… Indian Family Edition!",
+  "description": "Fresh family-friendly Indian-themed set. Replaces the original 15 rounds, which players saw during testing. No questions repeated from the original or After Dark packs.",
+  "format": "Each round matches the game's ROUNDS entries: q = question, a = [answer, points] (7 answers, highest first, totalling 100), x: 2 = double points, fin: true = final round. 'round' and 'theme' are extra metadata.",
+  "doubleRounds": [
+    4,
+    8,
+    12
+  ],
+  "finalRound": 15,
+  "rounds": [
+    {
+      "round": 1,
+      "theme": "family",
+      "q": "Name an Indian festival.",
+      "a": [
+        [
+          "Diwali",
+          30
+        ],
+        [
+          "Holi",
+          25
+        ],
+        [
+          "Eid",
+          12
+        ],
+        [
+          "Raksha Bandhan",
+          10
+        ],
+        [
+          "Navratri",
+          10
+        ],
+        [
+          "Ganesh Chaturthi",
+          8
+        ],
+        [
+          "Pongal",
+          5
+        ]
+      ]
+    },
+    {
+      "round": 2,
+      "theme": "family",
+      "q": "Name something you’d find in every Indian kitchen.",
+      "a": [
+        [
+          "Pressure cooker",
+          30
+        ],
+        [
+          "Masala dabba / spice box",
+          20
+        ],
+        [
+          "Tawa",
+          15
+        ],
+        [
+          "Steel containers",
+          12
+        ],
+        [
+          "Rolling pin",
+          10
+        ],
+        [
+          "Pickle jars",
+          8
+        ],
+        [
+          "Ice-cream tub with no ice-cream in it",
+          5
+        ]
+      ]
+    },
+    {
+      "round": 3,
+      "theme": "family",
+      "q": "Name something Indian dads do on a road trip.",
+      "a": [
+        [
+          "Leave at 4 am",
+          25
+        ],
+        [
+          "Stop for chai",
+          20
+        ],
+        [
+          "Refuse to ask for directions",
+          18
+        ],
+        [
+          "Play old Hindi songs",
+          15
+        ],
+        [
+          "Complain about other drivers",
+          10
+        ],
+        [
+          "Check the mileage",
+          7
+        ],
+        [
+          "Honk a lot",
+          5
+        ]
+      ]
+    },
+    {
+      "round": 4,
+      "theme": "family",
+      "q": "Name an Indian sweet (mithai).",
+      "x": 2,
+      "a": [
+        [
+          "Jalebi",
+          25
+        ],
+        [
+          "Ladoo",
+          20
+        ],
+        [
+          "Gulab Jamun",
+          15
+        ],
+        [
+          "Kaju Katli",
+          12
+        ],
+        [
+          "Rasgulla",
+          10
+        ],
+        [
+          "Barfi",
+          10
+        ],
+        [
+          "Halwa",
+          8
+        ]
+      ]
+    },
+    {
+      "round": 5,
+      "theme": "family",
+      "q": "Name something Indian grandparents always say.",
+      "a": [
+        [
+          "“In our time…”",
+          25
+        ],
+        [
+          "“Eat more, you’re too thin”",
+          20
+        ],
+        [
+          "“God bless you”",
+          15
+        ],
+        [
+          "“Wear a sweater”",
+          12
+        ],
+        [
+          "“Don’t go out in the sun”",
+          10
+        ],
+        [
+          "“Come sit with me”",
+          10
+        ],
+        [
+          "“Oil your hair”",
+          8
+        ]
+      ]
+    },
+    {
+      "round": 6,
+      "theme": "family",
+      "q": "Name a game Indian kids play.",
+      "a": [
+        [
+          "Cricket",
+          30
+        ],
+        [
+          "Hide and seek",
+          20
+        ],
+        [
+          "Carrom",
+          15
+        ],
+        [
+          "Ludo",
+          12
+        ],
+        [
+          "Kabaddi",
+          10
+        ],
+        [
+          "Kho-kho",
+          8
+        ],
+        [
+          "Antakshari",
+          5
+        ]
+      ]
+    },
+    {
+      "round": 7,
+      "theme": "family",
+      "q": "Name something Indians buy in bulk.",
+      "a": [
+        [
+          "Rice",
+          30
+        ],
+        [
+          "Atta (flour)",
+          20
+        ],
+        [
+          "Dal",
+          15
+        ],
+        [
+          "Spices",
+          12
+        ],
+        [
+          "Cooking oil",
+          10
+        ],
+        [
+          "Snacks for guests",
+          8
+        ],
+        [
+          "Gifts for relatives",
+          5
+        ]
+      ]
+    },
+    {
+      "round": 8,
+      "theme": "family",
+      "q": "Name something an Indian mum yells from the kitchen.",
+      "x": 2,
+      "a": [
+        [
+          "“Food’s ready!”",
+          30
+        ],
+        [
+          "“Switch off the TV!”",
+          20
+        ],
+        [
+          "“Who left the fridge open?”",
+          15
+        ],
+        [
+          "“Come and help me!”",
+          12
+        ],
+        [
+          "“Finished your homework?”",
+          10
+        ],
+        [
+          "“Turn off the fan!”",
+          8
+        ],
+        [
+          "“Get the door!”",
+          5
+        ]
+      ]
+    },
+    {
+      "round": 9,
+      "theme": "family",
+      "q": "Name an Indian city.",
+      "a": [
+        [
+          "Mumbai",
+          25
+        ],
+        [
+          "Delhi",
+          20
+        ],
+        [
+          "Bengaluru",
+          15
+        ],
+        [
+          "Chennai",
+          12
+        ],
+        [
+          "Kolkata",
+          10
+        ],
+        [
+          "Hyderabad",
+          10
+        ],
+        [
+          "Jaipur",
+          8
+        ]
+      ]
+    },
+    {
+      "round": 10,
+      "theme": "family",
+      "q": "Name something you take off before walking into an Indian home.",
+      "a": [
+        [
+          "Shoes",
+          45
+        ],
+        [
+          "Socks",
+          15
+        ],
+        [
+          "Sunglasses",
+          10
+        ],
+        [
+          "Hat or cap",
+          10
+        ],
+        [
+          "Jacket",
+          8
+        ],
+        [
+          "Headphones",
+          7
+        ],
+        [
+          "Your attitude",
+          5
+        ]
+      ]
+    },
+    {
+      "round": 11,
+      "theme": "family",
+      "q": "Name something Indians do on a big cricket match day.",
+      "a": [
+        [
+          "Order food",
+          25
+        ],
+        [
+          "Shout at the TV",
+          20
+        ],
+        [
+          "Take the day off",
+          15
+        ],
+        [
+          "Sit in their “lucky” spot",
+          12
+        ],
+        [
+          "Watch with friends",
+          10
+        ],
+        [
+          "Check the score at work",
+          10
+        ],
+        [
+          "Argue about team selection",
+          8
+        ]
+      ]
+    },
+    {
+      "round": 12,
+      "theme": "family",
+      "q": "Name a Bollywood movie almost everyone has seen.",
+      "x": 2,
+      "a": [
+        [
+          "Sholay",
+          25
+        ],
+        [
+          "Dilwale Dulhania Le Jayenge (DDLJ)",
+          20
+        ],
+        [
+          "3 Idiots",
+          15
+        ],
+        [
+          "Kuch Kuch Hota Hai",
+          12
+        ],
+        [
+          "Lagaan",
+          10
+        ],
+        [
+          "Kabhi Khushi Kabhie Gham",
+          10
+        ],
+        [
+          "Hum Aapke Hain Koun",
+          8
+        ]
+      ]
+    },
+    {
+      "round": 13,
+      "theme": "family",
+      "q": "Name something Indians do at the airport.",
+      "a": [
+        [
+          "Arrive 4 hours early",
+          25
+        ],
+        [
+          "Repack bags at check-in",
+          20
+        ],
+        [
+          "Eat home-made food",
+          15
+        ],
+        [
+          "Queue before boarding is called",
+          12
+        ],
+        [
+          "Buy duty-free chocolates",
+          10
+        ],
+        [
+          "Video call the family",
+          10
+        ],
+        [
+          "Take a selfie",
+          8
+        ]
+      ]
+    },
+    {
+      "round": 14,
+      "theme": "family",
+      "q": "Name something Indians say when bargaining at a market.",
+      "a": [
+        [
+          "“Last price?”",
+          30
+        ],
+        [
+          "“Too expensive!”",
+          20
+        ],
+        [
+          "Walk away",
+          15
+        ],
+        [
+          "“I’ll come back later”",
+          12
+        ],
+        [
+          "“I’m a regular customer”",
+          10
+        ],
+        [
+          "“Throw in one free”",
+          8
+        ],
+        [
+          "“The other shop is cheaper”",
+          5
+        ]
+      ]
+    },
+    {
+      "round": 15,
+      "theme": "family",
+      "q": "Name something that takes forever when an Indian family leaves a party.",
+      "fin": true,
+      "a": [
+        [
+          "Saying goodbye",
+          35
+        ],
+        [
+          "Finding everyone’s shoes",
+          20
+        ],
+        [
+          "Packing leftovers",
+          15
+        ],
+        [
+          "One last group photo",
+          10
+        ],
+        [
+          "One more cup of chai",
+          8
+        ],
+        [
+          "Kids hunting for their toys",
+          7
+        ],
+        [
+          "Returning the Tupperware",
+          5
+        ]
+      ]
+    }
+  ]
+}

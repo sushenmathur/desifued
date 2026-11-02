@@ -1,7 +1,7 @@
-"""Question packs: Original (default) and After Dark 18+.
+"""Question packs: Family (default), Kids (6–10) and After Dark 18+.
 
-Picker shows on first load, after RESTART GAME and after PLAY AGAIN; the chosen pack id is
-stored in state (S.v = 5); switching packs starts a fresh game; an "18+" tag shows in the header
+Picker (in that order) shows on first load, after RESTART GAME and after PLAY AGAIN; the chosen
+pack id is stored in state (S.v = 6); each pack's tagline shows in the header; switching packs starts a fresh game; an "18+" tag shows in the header
 while After Dark is active; an After Dark double round scores ×2; older saves don't load.
 Last part runs live through server.mjs: the player phone shows the 18+ tag and After Dark question.
 """
@@ -14,7 +14,10 @@ def check(name, cond, extra=''):
     print(('PASS ' if cond else 'FAIL ') + name + (('  ' + str(extra)) if extra != '' else ''))
     if not cond: fails.append(name)
 
-ORIGINAL_Q = {'Name something Indians take overseas when travelling.', 'Name something you will almost certainly find at an Indian wedding.'}
+def pack(f): return json.loads((ROOT / 'tests' / 'fixtures' / f).read_text(encoding='utf-8'))
+FAM, KIDS = pack('desi-feud-family-v2.json'), pack('desi-feud-kids-au.json')
+FAM_Q, KIDS_Q = {r['q'] for r in FAM['rounds']}, {r['q'] for r in KIDS['rounds']}
+OLD_ORIGINAL_Q = 'Name something Indians take overseas when travelling.'   # removed set: must never appear
 AD_PACK = json.loads((ROOT / 'tests' / 'fixtures' / 'desi-feud-after-dark.json').read_text(encoding='utf-8'))
 AD_Q = {r['q'] for r in AD_PACK['rounds']}
 
@@ -30,9 +33,26 @@ with sync_playwright() as p:
 
     # ---------- first load ----------
     check('picker shown on first load', pg.is_visible('#packPick'))
-    check('Original is the default pack', pressed('original') and not pressed('after-dark'))
-    check('no 18+ tag on Original', pg.is_hidden('#pkTag'))
-    check('Original round 1 question', 'overseas' in pg.text_content('#question'))
+    order = pg.eval_on_selector_all('#packPick [data-pack]', 'e => e.map(b => b.dataset.pack)')
+    check('picker order: Family, Kids, After Dark 18+', order == ['family-v2', 'kids-au', 'after-dark'], order)
+    labels = pg.eval_on_selector_all('#packPick [data-pack] b', 'e => e.map(b => b.textContent.trim())')
+    check('picker labels', labels[0].startswith('Family') and labels[1].startswith('Kids') and '6–10' in labels[1] and '18+' in labels[2], labels)
+    check('old original set removed from the page', OLD_ORIGINAL_Q not in pg.content() and 'Spices / Masala' not in pg.content())
+    check('Family is the default pack', pressed('family-v2') and not pressed('kids-au') and not pressed('after-dark'))
+    check('no 18+ tag on Family', pg.is_hidden('#pkTag'))
+    check('Family round 1 question', pg.text_content('#question') == FAM['rounds'][0]['q'])
+    check('Family tagline in header', pg.text_content('#tagline') == FAM['tagline'])
+
+    # ---------- Kids ----------
+    pg.click('#packPick [data-pack="kids-au"]')
+    check('Kids chosen: stored in state, fresh game', state()['pack'] == 'kids-au' and sc() == (0, 0))
+    check('Kids round 1 question (pack order on first game)', pg.text_content('#question') == KIDS['rounds'][0]['q'])
+    check('Kids tagline in header', pg.text_content('#tagline') == KIDS['tagline'])
+    check('no 18+ tag on Kids', pg.is_hidden('#pkTag'))
+    pg.click('#c-restart'); pg.click('#restartYes')
+    check('RESTART keeps Kids preselected', pressed('kids-au') and pg.text_content('#question') in KIDS_Q)
+    pg.click('#packPick [data-pack="family-v2"]')
+    check('back to Family', state()['pack'] == 'family-v2' and pg.text_content('#question') in FAM_Q)
 
     # ---------- choose After Dark ----------
     pg.click('#answers [data-i="0"]'); pg.click('#c-undo')   # play a little first: still round 1, ledger empty again
@@ -47,11 +67,11 @@ with sync_playwright() as p:
     pg.click('#packPick [data-pack="after-dark"]')
     st = state()
     check('After Dark chosen: pack id stored in state', st and st['pack'] == 'after-dark', st and st.get('pack'))
-    check('save version bumped to 5', st and st['v'] == 5, st and st.get('v'))
+    check('save version bumped to 6', st and st['v'] == 6, st and st.get('v'))
     check('switching pack starts a fresh game (0–0, round 1, no ledger)', sc() == (0, 0) and 'ROUND 1' in pg.text_content('#rnum') and st['ledger'] == [] and st['r'] == 0)
     check('After Dark question on round 1', pg.text_content('#question') in AD_Q, pg.text_content('#question'))
     check('18+ tag shown in header', pg.is_visible('#pkTag') and pg.text_content('#pkTag') == '18+')
-    check('After Dark tagline shown', 'Uncensored' in pg.text_content('#tagline'))
+    check('After Dark tagline in header', pg.text_content('#tagline') == AD_PACK['tagline'])
     check('picker closes after choosing', pg.is_hidden('#packPick'))
 
     # ---------- After Dark double round: first answer ×2 ----------
@@ -79,14 +99,14 @@ with sync_playwright() as p:
     check('picker shown after PLAY AGAIN', pg.is_visible('#packPick'))
     check('PLAY AGAIN keeps the current pack preselected', pressed('after-dark') and state()['pack'] == 'after-dark')
     check('PLAY AGAIN: still After Dark questions', pg.text_content('#question') in AD_Q)
-    pg.click('#packPick [data-pack="original"]')
-    check('back to Original: tag hidden, original tagline', pg.is_hidden('#pkTag') and 'Indian Family Edition' in pg.text_content('#tagline'))
-    check('back to Original: question not from After Dark', pg.text_content('#question') not in AD_Q)
+    pg.click('#packPick [data-pack="family-v2"]')
+    check('back to Family: tag hidden, Family tagline', pg.is_hidden('#pkTag') and pg.text_content('#tagline') == FAM['tagline'])
+    check('back to Family: Family question', pg.text_content('#question') in FAM_Q)
 
     # ---------- old saves don't load ----------
-    st = state(); st['v'] = 4; st.pop('pack'); st['ledger'] = [{'type': 'adjust', 'r': 0, 'team': 'masala', 'pts': 77}]
+    st = state(); st['v'] = 5; st['pack'] = 'after-dark'; st['ledger'] = [{'type': 'adjust', 'r': 0, 'team': 'masala', 'pts': 77}]
     pg.evaluate("s => localStorage.setItem('desi-feud-v1', s)", json.dumps(st)); pg.reload()
-    check('v4 save is not loaded (fresh Original game, picker shown)', sc() == (0, 0) and pg.is_visible('#packPick') and pressed('original'))
+    check('v5 save is not loaded (fresh Family game, picker shown)', sc() == (0, 0) and pg.is_visible('#packPick') and pressed('family-v2'))
 
     # ---------- layout at 320 px with the picker and tag ----------
     pg.set_viewport_size({'width': 320, 'height': 568})

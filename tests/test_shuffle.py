@@ -2,11 +2,12 @@
 
 First game keeps the brief's order. RESTART and PLAY AGAIN shuffle all 15 questions;
 double rounds stay at 4, 8, 12 (×2 applied to whichever question is there) and the
-🏆 final badge stays on round 15. The order survives a reload; older saves (v4 and below) don't load.
+🏆 final badge stays on round 15. The order survives a reload; older saves (v5 and below) don't load.
 """
 from playwright.sync_api import sync_playwright
 import json, os, pathlib
 URL = os.environ.get('DESI_FEUD_URL') or (pathlib.Path(__file__).resolve().parents[1] / 'desi-feud.html').as_uri()
+FAM = json.loads((pathlib.Path(__file__).resolve().parents[1] / 'tests' / 'fixtures' / 'desi-feud-family-v2.json').read_text(encoding='utf-8'))['rounds']
 fails = []
 def check(name, cond, extra=''):
     print(('PASS ' if cond else 'FAIL ') + name + (('  ' + str(extra)) if extra != '' else ''))
@@ -31,7 +32,7 @@ with sync_playwright() as p:
 
     first = walk()
     qs1 = [q for q, _, _ in first]
-    check('first game: original order (round 1 overseas, round 4 food at parties)', 'overseas' in qs1[0] and 'parties' in qs1[3])
+    check('first game: Family pack in its own order', qs1 == [r['q'] for r in FAM])
 
     def restart():
         pg.click('#c-restart'); pg.click('#restartYes'); pg.wait_for_timeout(100)
@@ -68,11 +69,11 @@ with sync_playwright() as p:
     qs3 = check_shape(walk(), 'after play again')
     check('play again reshuffles (differs from previous game)', qs3 != qs2)
 
-    # Older saves (v4 and below) are not loaded since packs arrived (v5): a fresh game starts instead
+    # Older saves (v5 and below) are not loaded since the Family/Kids/After Dark packs (v6): a fresh game starts
     st = json.loads(pg.evaluate("localStorage.getItem('desi-feud-v1')"))
-    st.pop('pack'); st['v'] = 4; st['r'] = 5
+    st['v'] = 5; st['r'] = 5
     pg.evaluate("s => localStorage.setItem('desi-feud-v1', s)", json.dumps(st)); pg.reload()
-    check('v4 save not loaded: fresh game in the original order', 'overseas' in pg.text_content('#question') and 'ROUND 1' in pg.text_content('#rnum'))
+    check('v5 save not loaded: fresh game in the Family order', pg.text_content('#question') == FAM[0]['q'] and 'ROUND 1' in pg.text_content('#rnum'))
     check('no JS errors', not errs, errs)
     b.close()
 

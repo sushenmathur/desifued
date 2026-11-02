@@ -468,7 +468,24 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
   const LAST = ROUNDS.length - 1;
   const KEY = 'desi-feud-v1';
   const other = t => (t === 'masala' ? 'tadka' : 'masala');
-  const multOf = r => ROUNDS[r].x || 1;
+  // Question order: S.order[r] = index into ROUNDS. The first game uses the brief's order; RESTART and
+  // PLAY AGAIN shuffle it. Double rounds and the final stay at their positions (rounds 4, 8, 12 and 15),
+  // taken from the original data, whichever question lands there.
+  const DOUBLE_AT = ROUNDS.map(q => q.x || 1);
+  const FINAL_AT = ROUNDS.findIndex(q => q.fin);
+  const Q = r => ROUNDS[S.order[r]];
+  const multOf = r => DOUBLE_AT[r];
+  const isFinal = r => r === FINAL_AT;
+  function shuffled(prev) {
+    const n = ROUNDS.length;
+    const rnd = k => { try { const u = new Uint32Array(1); crypto.getRandomValues(u); return u[0] % k; } catch (e) { return Math.floor(Math.random() * k); } };
+    let o;
+    do {
+      o = ROUNDS.map((_, i) => i);
+      for (let i = n - 1; i > 0; i--) { const j = rnd(i + 1); const t = o[i]; o[i] = o[j]; o[j] = t; }
+    } while (prev && o.join() === prev.join()); // never repeat the last game's order
+    return o;
+  }
   const $ = s => document.querySelector(s);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -476,9 +493,9 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
      ledger = every scoring event, in order. Scores and "found" answers are derived from it,
      so undo is just "remove the last event for this round". */
   const newGid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-  function fresh(sound, maxStrikes) {
+  function fresh(sound, maxStrikes, prevOrder) {
     return {
-      v: 3, r: 0, final: false, started: false, sound: sound !== false, ledger: [],
+      v: 4, order: prevOrder ? shuffled(prevOrder) : ROUNDS.map((_, i) => i), r: 0, final: false, started: false, sound: sound !== false, ledger: [],
       maxStrikes: maxStrikes === 2 ? 2 : 3, gid: newGid(),
       rounds: ROUNDS.map((_, i) => ({ active: i % 2 ? 'tadka' : 'masala', strikes: 0, stealing: false, stealFrom: null, notes: '', buzz: null, buzzN: 0 }))
     };
@@ -490,13 +507,17 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
       const s = JSON.parse(raw);
       if (s && s.v === 1) { s.v = 2; s.maxStrikes = 3; s.gid = newGid(); } // v1 save → v2: same game, new fields
       if (s && s.v === 2) { s.v = 3; s.started = s.ledger.length > 0 || s.r > 0; } // v2 → v3: games in progress count as started
-      if (!s || s.v !== 3 || !Array.isArray(s.ledger) || !Array.isArray(s.rounds) || s.rounds.length !== ROUNDS.length) return null;
+      if (s && s.v === 3) { s.v = 4; s.order = ROUNDS.map((_, i) => i); }        // v3 → v4: original question order
+      if (!s || s.v !== 4 || !validOrder(s.order) || !Array.isArray(s.ledger) || !Array.isArray(s.rounds) || s.rounds.length !== ROUNDS.length) return null;
       if (typeof s.r !== 'number' || s.r < 0 || s.r > LAST) s.r = 0;
       if (s.maxStrikes !== 2) s.maxStrikes = 3;
       if (!s.gid) s.gid = newGid();
       s.started = !!s.started;
       return s;
     } catch (e) { return null; }
+  }
+  function validOrder(o) {
+    return Array.isArray(o) && o.length === ROUNDS.length && o.slice().sort((a, b) => a - b).every((v, i) => v === i);
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage unavailable: play continues */ } }
 
@@ -526,7 +547,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
       else if (e.type === 'steal') { if (e.a !== null) { found[e.a] = { team: e.to, pts: e.pts, stolen: true }; pot += e.pts; } resolved = e; }
       else if (e.type === 'stealFail') resolved = e;
     }
-    const allFound = Object.keys(found).length === ROUNDS[r].a.length;
+    const allFound = Object.keys(found).length === Q(r).a.length;
     let phase;
     if (resolved) phase = resolved.type === 'steal' ? 'stolen' : 'defended';
     else if (allFound) phase = 'cleared';
@@ -609,7 +630,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
   let popIndex = null;
 
   function award(i) {
-    const I = info(), rd = ROUNDS[S.r];
+    const I = info(), rd = Q(S.r);
     if (!(i >= 0 && i < rd.a.length)) return;
     if (I.found[i]) { nudge(i); toast('Already awarded ✓'); return; }
     if (I.over) { nudge(i); toast(S.r === LAST ? 'Round over. Tap 🏆 FINAL RESULTS' : 'Round over. Tap NEXT ROUND ▶'); return; }
@@ -630,7 +651,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
   }
 
   function undoMsg(e) {
-    const rd = ROUNDS[e.r];
+    const rd = Q(e.r);
     if (e.type === 'answer') return '↶ Removed “' + rd.a[e.a][0] + '” (−' + e.pts + ' ' + SHORT[e.team] + ')';
     if (e.type === 'steal') return e.a !== null ? '↶ Steal undone (“' + rd.a[e.a][0] + '”)' : '↶ Steal success undone';
     if (e.type === 'stealFail') return '↶ Steal fail undone';
@@ -801,7 +822,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
       toTop();
       commit();
     },
-    restartYes() { restart(); closeModals(); toast('New game. Good luck! 🪔'); },
+    restartYes() { restart(); closeModals(); toast('New game, questions shuffled. Good luck! 🪔'); },
     playAgain() { restart(); },
     finalBack() { S.final = false; commit(); },
 
@@ -843,7 +864,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
   };
 
   function restart() {
-    S = fresh(S.sound, S.maxStrikes);
+    S = fresh(S.sound, S.maxStrikes, S.order); // new game = new shuffled question order
     prevSc = null;
     notesRound = -1;
     $('#notes').open = false;
@@ -878,7 +899,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
   function render() {
     const sc = scores();
     const I = info();
-    const rd = ROUNDS[S.r];
+    const rd = Q(S.r);
     const m = multOf(S.r);
     const act = I.rs.active;
     const ph = I.phase;
@@ -904,7 +925,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
     $('#rnum').innerHTML = 'ROUND ' + (S.r + 1) + ' <small>of ' + ROUNDS.length + '</small>';
     const badge = $('#badge');
     if (m > 1) { badge.hidden = false; badge.className = 'badge double'; badge.textContent = '🔥 DOUBLE POINT ROUND 🔥'; }
-    else if (rd.fin) { badge.hidden = false; badge.className = 'badge fin'; badge.textContent = '🏆 FINAL ROUND'; }
+    else if (isFinal(S.r)) { badge.hidden = false; badge.className = 'badge fin'; badge.textContent = '🏆 FINAL ROUND'; }
     else badge.hidden = true;
     $('#qcard').classList.toggle('double', m > 1);
     $('#question').textContent = rd.q;
@@ -1060,7 +1081,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
   const joinUrl = () => location.origin + '/';
 
   function publicView() {
-    const I = info(), rd = ROUNDS[S.r], sc = scores(), act = I.rs.active, ph = I.phase, m = multOf(S.r);
+    const I = info(), rd = Q(S.r), sc = scores(), act = I.rs.active, ph = I.phase, m = multOf(S.r);
     let amount = 0, team = act;
     if (ph === 'strikes') { amount = I.banked[act]; team = other(act); }
     else if (ph === 'steal') amount = I.banked[I.rs.stealFrom];
@@ -1074,7 +1095,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
     });
     const view = {
       gid: S.gid, seq: performance.timeOrigin + performance.now(), started: !lobby(),
-      r: S.r, total: ROUNDS.length, q: rd.q, x: m, fin: !!rd.fin, last: S.r === LAST,
+      r: S.r, total: ROUNDS.length, q: rd.q, x: m, fin: isFinal(S.r), last: S.r === LAST,
       final: S.final, scores: sc,
       winner: sc.masala > sc.tadka ? 'masala' : sc.tadka > sc.masala ? 'tadka' : null,
       strikes: I.rs.strikes, maxStrikes: maxK(), active: act, phase: ph, over: I.over, pot: I.pot,

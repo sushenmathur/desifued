@@ -27,7 +27,7 @@ python tests/test_game.py     # expect: FAILURES: none        (57 checks)
 python tests/test_layout.py   # expect: LAYOUT FAILURES: none (320/375/390 px)
 ```
 
-Multiplayer: `python tests/test_multiplayer.py` (starts `node server.mjs` itself; about 60 s). `tests/run_all.sh` runs all three.
+Multiplayer: `python tests/test_multiplayer.py` (starts `node server.mjs` itself; about 60 s). `tests/test_shuffle.py` covers the question shuffle. `tests/run_all.sh` runs all four.
 The two host suites test offline play (`file://`). Served live, the host opens in the waiting room, so their live-mode coverage (incl. host 44 px targets in the waiting room) now lives in `test_multiplayer.py`.
 Cloud containers: pin Python Playwright to the version of the pre-installed browsers (`pip install playwright==1.63.0`) instead of running `playwright install`.
 
@@ -52,3 +52,4 @@ Sushen. He prefers concise, action-oriented updates and expects things to be ver
 - 2026-11-02 (Sushen): **Hosting = Render free web service only** (`render.yaml`, see `DEPLOY.md`). GitHub Pages was considered and rejected: it can't run the relay, and the repo is private.
   - Single instance only: game state lives in memory, and the host page re-sends it after a restart.
 - 2026-11-02 (Sushen): **Manual START GAME (waiting room)** for live games. The host opens in a waiting room (dock = ▶ START GAME, banner lists who's in each team); scoring and round controls are locked, and players see only "waiting" plus the team lists, with no question, tiles or buzzer, until the host starts. Starting with an empty team asks to confirm. RESTART / PLAY AGAIN go back to the waiting room. Offline (`file://`) play never waits. State is now `v: 3` (`started`); v1/v2 saves migrate.
+- 2026-11-02 (Sushen): **Shuffle questions on RESTART / PLAY AGAIN.** The first game uses the brief's order; each new game gets a fresh random order of all 15 (never the same as the last). Doubles stay at rounds 4, 8, 12 and the 🏆 final at 15, by position, whichever question lands there. `S.order` maps round → `ROUNDS` index; state `v: 4` (v3 saves migrate to the original order). Tested by `tests/test_shuffle.py`.

@@ -254,6 +254,20 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
 .banner.mp-lobby{background:linear-gradient(135deg,#132a6b,#0f1a48);border:1px solid var(--gold)}
 .banner.mp-lobby b{overflow-wrap:anywhere}
 .mp-lobby-team{display:block;margin:6px 0;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.06);line-height:1.35}
+/* ---------- Question packs: classes namespaced .pk-* ---------- */
+.pk-tag{display:inline-block;vertical-align:middle;margin-left:7px;padding:1px 6px;border-radius:6px;background:var(--red);color:#fff;font-size:.95em;letter-spacing:.04em;line-height:1.2}
+.pk-tag[hidden],.pk-pick[hidden]{display:none}
+.pk-pick{margin-top:12px;border-radius:20px;border:1px solid var(--gold);background:linear-gradient(180deg,#1a2a6c,var(--card));padding:12px}
+.pk-title{margin:0 2px 8px;font-family:var(--display);font-weight:800;font-size:18px;color:var(--gold);letter-spacing:.03em}
+.pk-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pk-opt{min-height:64px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:8px 10px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;text-align:left}
+.pk-opt b{font-family:var(--display);font-weight:800;font-size:18px;letter-spacing:.02em;line-height:1.1}
+.pk-opt span{font-size:12px;color:var(--muted);font-weight:700;line-height:1.25}
+.pk-opt.on{border-color:var(--gold);background:linear-gradient(180deg,#2a3a86,#16235c);box-shadow:0 0 0 2px rgba(245,197,66,.35)}
+.pk-opt.on b::after{content:" ✓";color:var(--gold)}
+.pk-opt.adult.on{border-color:var(--red);box-shadow:0 0 0 2px rgba(255,59,59,.35)}
+.pk-18{font-style:normal;font-family:var(--body);font-size:11px;font-weight:900;padding:1px 5px;border-radius:5px;background:var(--red);color:#fff;vertical-align:middle}
+.pk-note{margin:8px 2px 0;font-size:12.5px;color:var(--muted);line-height:1.35}
 .mp-pin{display:block;width:100%;min-height:52px;border-radius:14px;border:1px solid var(--line-strong);background:var(--card2);color:#fff;font:800 22px var(--display);text-align:center;letter-spacing:.2em}
 
 /* ---------- Motion ---------- */
@@ -294,8 +308,8 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
   <div class="toran" aria-hidden="true"></div>
   <header class="brand">
     <div class="brand-text">
-      <h1 class="logo"><span class="flag" aria-hidden="true">🇮🇳</span><span class="logo-lockup"><span class="logo-owner">SUSHEN’S</span><span class="word">DESI FEUD</span></span></h1>
-      <p class="tagline">Survey Says… Indian Family Edition!</p>
+      <h1 class="logo"><span class="flag" aria-hidden="true">🇮🇳</span><span class="logo-lockup"><span class="logo-owner">SUSHEN’S<span class="pk-tag" id="pkTag" hidden>18+</span></span><span class="word">DESI FEUD</span></span></h1>
+      <p class="tagline" id="tagline">Survey Says… Indian Family Edition!</p>
     </div>
     <button class="icon-btn" id="soundBtn" data-action="sound" aria-label="Sound on">🔊</button>
   </header>
@@ -311,6 +325,15 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
       <span class="tname">TEAM TADKA</span><span class="tscore">0</span><span class="tag">▶ PLAYING</span>
     </button>
   </div>
+
+  <section class="pk-pick" id="packPick" hidden aria-labelledby="pkTitle">
+    <h3 class="pk-title" id="pkTitle">Choose your questions</h3>
+    <div class="pk-opts">
+      <button class="pk-opt" data-action="pickPack" data-pack="original" aria-pressed="true"><b>Original</b><span>Family-friendly · 15 rounds</span></button>
+      <button class="pk-opt adult" data-action="pickPack" data-pack="after-dark" aria-pressed="false"><b>After Dark <em class="pk-18">18+</em></b><span>Cheeky + 90s · 15 rounds</span></button>
+    </div>
+    <p class="pk-note">Pick before the first answer. Changing pack starts a fresh game.</p>
+  </section>
 
   <section class="qcard" id="qcard" aria-live="polite">
     <div class="qmeta"><span class="rnum" id="rnum"></span><span class="badge" id="badge" hidden></span></div>
@@ -407,7 +430,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
 <div class="modal" id="confirmModal" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="cfTitle">
     <h3 class="sheet-title" id="cfTitle">Restart the game?</h3>
-    <p class="sheet-sub">Both scores go back to 0, every round resets and you return to Round 1. Host notes are cleared too.</p>
+    <p class="sheet-sub">Both scores go back to 0, every round resets and you return to Round 1. Host notes are cleared too. You can then pick a question pack.</p>
     <div class="sheet-actions">
       <button class="sbtn" data-action="closeModal">Keep playing</button>
       <button class="sbtn danger" id="restartYes" data-action="restartYes">Restart game</button>
@@ -463,19 +486,46 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
     { q: 'Name something Indian parents want their children to become.', fin: true, a: [['Doctor', 30], ['Engineer', 25], ['Successful', 15], ['Lawyer', 10], ['Businessperson', 8], ['Government officer', 7], ['Happy', 5]] }
   ];
 
+  /* Second question pack (inlined from desi-feud-after-dark.json). Same shape as ROUNDS. */
+  const AFTER_DARK = {
+    id: 'after-dark', name: 'After Dark', rating: '18+', tagline: 'Survey Says… Uncensored Family Edition!',
+    rounds: [
+      { q: 'Name something a desi couple does on their honeymoon… besides the obvious.', a: [['Take photos', 30], ['Sleep', 20], ['Order room service', 15], ['Have their first fight', 12], ['Call their parents', 10], ['Go shopping', 8], ['Sightseeing', 5]] },
+      { q: 'Name a 90s Bollywood song that made the whole family suddenly reach for the remote.', a: [['Choli Ke Peeche Kya Hai', 30], ['Tip Tip Barsa Paani', 20], ['Sexy Sexy Mujhe Log Bole', 15], ['Dhak Dhak Karne Laga', 12], ['Sarkai Lo Khatiya', 10], ['Jumma Chumma De De', 8], ['Tu Cheez Badi Hai Mast Mast', 5]] },
+      { q: 'Name something you’d hate your mum to find on your phone.', a: [['Chats with your partner', 25], ['Party photos', 20], ['Dating apps', 18], ['Search history', 15], ['Your bank spending', 10], ['Memes about her', 7], ['Partner saved as “Ramesh Plumber”', 5]] },
+      { q: 'Name something that happens at the sangeet after the elders go to bed.', x: 2, a: [['Drinking', 30], ['Dirty dancing', 20], ['Flirting', 15], ['Truth or dare', 12], ['Sneaking a smoke', 10], ['Hook-ups', 8], ['Someone ends up crying', 5]] },
+      { q: 'Name a 90s TV ad that made the whole family go awkwardly silent.', a: [['Kamasutra condoms', 30], ['Sanitary pad ads', 20], ['Liril waterfall ad', 15], ['Lux soap ad', 12], ['Underwear / banian ads', 10], ['Tuff Shoes ad', 8], ['Hair-removal cream ads', 5]] },
+      { q: 'Name a place desi couples go to make out because they can’t do it at home.', a: [['The car', 30], ['Back row of the cinema', 20], ['The park', 15], ['A friend’s flat', 12], ['The terrace', 10], ['The beach / Marine Drive', 8], ['A hotel room', 5]] },
+      { q: 'Name a 90s Bollywood star half of India had a poster of on their wall.', a: [['Madhuri Dixit', 25], ['Shah Rukh Khan', 20], ['Salman Khan', 15], ['Raveena Tandon', 12], ['Karisma Kapoor', 10], ['Aamir Khan', 10], ['Suniel Shetty', 8]] },
+      { q: 'Name something that gets left out when you tell your parents about the Goa trip.', x: 2, a: [['The drinking', 30], ['The clubs', 20], ['Who you shared a room with', 15], ['The scooter rentals', 12], ['How much you spent', 10], ['The casino', 8], ['Skinny dipping', 5]] },
+      { q: 'Name something that only ever happened in a 90s Bollywood romance.', a: [['Running around trees', 25], ['Rain song in a wet saree', 20], ['Dream song in Switzerland', 15], ['Two flowers touching instead of a kiss', 12], ['Hero beats up 20 goons alone', 10], ['Twins separated at birth', 10], ['Running through mustard fields', 8]] },
+      { q: 'Name something desi parents do when a kissing scene comes on TV.', a: [['Change the channel', 30], ['Send someone to get water', 20], ['Fake cough', 15], ['Suddenly read the newspaper', 12], ['Ask “What time is it?”', 10], ['Talk loudly about something else', 8], ['“This is why I don’t watch English movies”', 5]] },
+      { q: 'Name something a 90s desi dad kept locked in the Godrej almirah.', a: [['Cash', 25], ['A whisky bottle', 20], ['Gold jewellery', 15], ['Property papers', 12], ['Cigarettes', 10], ['VHS tapes he won’t explain', 10], ['Old love letters', 8]] },
+      { q: 'Name something you should never tell your in-laws after a few drinks.', x: 2, a: [['Your real opinion of them', 25], ['How much you earn', 20], ['Your ex’s name', 15], ['What you think of their cooking', 12], ['When you’re having kids', 10], ['Your political opinions', 10], ['That you’re not actually vegetarian', 8]] },
+      { q: 'Name a 90s TV show you’d still happily watch drunk.', a: [['Shaktimaan', 25], ['Antakshari', 20], ['Chitrahaar', 15], ['Chandrakanta', 12], ['Alif Laila', 10], ['Tu Tu Main Main', 10], ['Byomkesh Bakshi', 8]] },
+      { q: 'Name something desi relatives ask a newly married couple.', a: [['When’s the good news?', 30], ['How’s married life?', 20], ['Where did you go for the honeymoon?', 15], ['Are you living with the in-laws?', 12], ['How much did the wedding cost?', 10], ['Who does the cooking?', 8], ['Who’s the boss now?', 5]] },
+      { q: 'Name something married desi couples secretly fight about in the bedroom.', fin: true, a: [['The AC temperature', 30], ['Blanket hogging', 20], ['Snoring', 15], ['Scrolling on the phone in bed', 12], ['The in-laws', 10], ['Who switches off the light', 8], ['“Not tonight, I’m tired”', 5]] }
+    ]
+  };
+
+  const PACKS = {
+    original: { id: 'original', name: 'Original', rating: '', tagline: 'Survey Says… Indian Family Edition!', rounds: ROUNDS },
+    'after-dark': AFTER_DARK
+  };
+  const DEFAULT_PACK = 'original';
+
   const TEAM = { masala: 'TEAM MASALA', tadka: 'TEAM TADKA' };
   const SHORT = { masala: 'MASALA', tadka: 'TADKA' };
   const LAST = ROUNDS.length - 1;
   const KEY = 'desi-feud-v1';
   const other = t => (t === 'masala' ? 'tadka' : 'masala');
-  // Question order: S.order[r] = index into ROUNDS. The first game uses the brief's order; RESTART and
-  // PLAY AGAIN shuffle it. Double rounds and the final stay at their positions (rounds 4, 8, 12 and 15),
-  // taken from the original data, whichever question lands there.
-  const DOUBLE_AT = ROUNDS.map(q => q.x || 1);
-  const FINAL_AT = ROUNDS.findIndex(q => q.fin);
-  const Q = r => ROUNDS[S.order[r]];
-  const multOf = r => DOUBLE_AT[r];
-  const isFinal = r => r === FINAL_AT;
+  // Pack + question order: S.pack picks the pack, S.order[r] = index into its rounds. The first game uses
+  // the pack's own order; RESTART and PLAY AGAIN shuffle it. Double rounds and the final stay at the
+  // positions the pack defines (rounds 4, 8, 12 and 15 in both packs), whichever question lands there.
+  const PACK = () => PACKS[S.pack] || PACKS[DEFAULT_PACK];
+  const Q = r => PACK().rounds[S.order[r]];
+  const multOf = r => PACK().rounds[r].x || 1;
+  const isFinal = r => !!PACK().rounds[r].fin;
   function shuffled(prev) {
     const n = ROUNDS.length;
     const rnd = k => { try { const u = new Uint32Array(1); crypto.getRandomValues(u); return u[0] % k; } catch (e) { return Math.floor(Math.random() * k); } };
@@ -493,10 +543,15 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
      ledger = every scoring event, in order. Scores and "found" answers are derived from it,
      so undo is just "remove the last event for this round". */
   const newGid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-  function fresh(sound, maxStrikes, prevOrder) {
+  // o = { sound, maxStrikes, pack, shuffle (bool), prevOrder }. A fresh game shows the pack picker.
+  function fresh(o) {
+    o = o || {};
+    const pack = PACKS[o.pack] ? o.pack : DEFAULT_PACK;
     return {
-      v: 4, order: prevOrder ? shuffled(prevOrder) : ROUNDS.map((_, i) => i), r: 0, final: false, started: false, sound: sound !== false, ledger: [],
-      maxStrikes: maxStrikes === 2 ? 2 : 3, gid: newGid(),
+      v: 5, pack: pack, picking: true, shuffled: !!o.shuffle,
+      order: o.shuffle ? shuffled(o.prevOrder) : ROUNDS.map((_, i) => i),
+      r: 0, final: false, started: false, sound: o.sound !== false, ledger: [],
+      maxStrikes: o.maxStrikes === 2 ? 2 : 3, gid: newGid(),
       rounds: ROUNDS.map((_, i) => ({ active: i % 2 ? 'tadka' : 'masala', strikes: 0, stealing: false, stealFrom: null, notes: '', buzz: null, buzzN: 0 }))
     };
   }
@@ -505,10 +560,8 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
       const raw = localStorage.getItem(KEY);
       if (!raw) return null;
       const s = JSON.parse(raw);
-      if (s && s.v === 1) { s.v = 2; s.maxStrikes = 3; s.gid = newGid(); } // v1 save → v2: same game, new fields
-      if (s && s.v === 2) { s.v = 3; s.started = s.ledger.length > 0 || s.r > 0; } // v2 → v3: games in progress count as started
-      if (s && s.v === 3) { s.v = 4; s.order = ROUNDS.map((_, i) => i); }        // v3 → v4: original question order
-      if (!s || s.v !== 4 || !validOrder(s.order) || !Array.isArray(s.ledger) || !Array.isArray(s.rounds) || s.rounds.length !== ROUNDS.length) return null;
+      // v5 = question packs. Older saves (v1–v4) are not loaded: they start a fresh game.
+      if (!s || s.v !== 5 || !PACKS[s.pack] || !validOrder(s.order) || !Array.isArray(s.ledger) || !Array.isArray(s.rounds) || s.rounds.length !== ROUNDS.length) return null;
       if (typeof s.r !== 'number' || s.r < 0 || s.r > LAST) s.r = 0;
       if (s.maxStrikes !== 2) s.maxStrikes = 3;
       if (!s.gid) s.gid = newGid();
@@ -521,7 +574,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage unavailable: play continues */ } }
 
-  let S = load() || fresh(true);
+  let S = load() || fresh({ sound: true });
   const maxK = () => S.maxStrikes;            // strikes per round: 2 or 3 (host setting)
   const kWord = () => (maxK() === 2 ? 'TWO' : 'THREE');
   const kWordLc = () => (maxK() === 2 ? 'Two' : 'Three');
@@ -804,6 +857,19 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
 
     closeModal() { closeModals(); },
     restartAsk() { openModal('#confirmModal'); },
+    pickPack(b) {
+      const id = b.dataset.pack;
+      if (!PACKS[id]) return;
+      if (id !== S.pack) { // switching packs = a fresh game in that pack
+        S = fresh({ sound: S.sound, maxStrikes: S.maxStrikes, pack: id, shuffle: S.shuffled, prevOrder: S.order });
+        prevSc = null; notesRound = -1;
+      }
+      S.picking = false;
+      const P = PACKS[id];
+      toast(P.name + (P.rating ? ' ' + P.rating : '') + ' questions. Good luck! 🪔');
+      toTop();
+      commit();
+    },
     startGame() {
       if (!lobby()) return;
       const n = teamCounts();
@@ -864,7 +930,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
   };
 
   function restart() {
-    S = fresh(S.sound, S.maxStrikes, S.order); // new game = new shuffled question order
+    S = fresh({ sound: S.sound, maxStrikes: S.maxStrikes, pack: S.pack, shuffle: true, prevOrder: S.order }); // new game = new shuffled order
     prevSc = null;
     notesRound = -1;
     $('#notes').open = false;
@@ -1036,6 +1102,14 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
     $('#notesLabel').textContent = 'Host notes for Round ' + (S.r + 1);
     $('#notesDot').hidden = !(I.rs.notes || '').trim();
 
+    // Question pack: picker only on a fresh game, before anything has happened
+    if (S.picking && (S.ledger.length || S.r > 0 || S.rounds[0].strikes || S.final || (NET.on && S.started))) S.picking = false;
+    $('#packPick').hidden = !S.picking;
+    document.querySelectorAll('#packPick [data-pack]').forEach(b => { const on = b.dataset.pack === S.pack; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    $('#pkTag').hidden = !PACK().rating;
+    $('#pkTag').textContent = PACK().rating;
+    $('#tagline').textContent = PACK().tagline;
+
     // Sound
     $('#soundBtn').textContent = S.sound ? '🔊' : '🔇';
     $('#soundBtn').setAttribute('aria-label', S.sound ? 'Sound on. Tap to mute.' : 'Sound off. Tap to turn on.');
@@ -1094,7 +1168,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
       return { n: i + 1 };                                                              // hidden: no text, no points
     });
     const view = {
-      gid: S.gid, seq: performance.timeOrigin + performance.now(), started: !lobby(),
+      gid: S.gid, seq: performance.timeOrigin + performance.now(), started: !lobby(), pack: S.pack, rating: PACK().rating,
       r: S.r, total: ROUNDS.length, q: rd.q, x: m, fin: isFinal(S.r), last: S.r === LAST,
       final: S.final, scores: sc,
       winner: sc.masala > sc.tadka ? 'masala' : sc.tadka > sc.masala ? 'tadka' : null,

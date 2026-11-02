@@ -1,0 +1,546 @@
+{
+  "pack": "DESI FEUD: After Dark",
+  "id": "after-dark",
+  "version": 1,
+  "rating": "18+",
+  "tagline": "Survey Says… Uncensored Family Edition!",
+  "description": "Adults-only question pack: cheeky after-dark questions mixed with 90s Indian pop culture. Same shape as the original 15 rounds.",
+  "format": "Each round matches the game's ROUNDS entries: q = question, a = [answer, points] (7 answers, highest first, totalling 100), x: 2 = double points, fin: true = final round. 'round' and 'theme' are extra metadata.",
+  "doubleRounds": [
+    4,
+    8,
+    12
+  ],
+  "finalRound": 15,
+  "rounds": [
+    {
+      "round": 1,
+      "theme": "after-dark",
+      "q": "Name something a desi couple does on their honeymoon… besides the obvious.",
+      "a": [
+        [
+          "Take photos",
+          30
+        ],
+        [
+          "Sleep",
+          20
+        ],
+        [
+          "Order room service",
+          15
+        ],
+        [
+          "Have their first fight",
+          12
+        ],
+        [
+          "Call their parents",
+          10
+        ],
+        [
+          "Go shopping",
+          8
+        ],
+        [
+          "Sightseeing",
+          5
+        ]
+      ]
+    },
+    {
+      "round": 2,
+      "theme": "90s",
+      "q": "Name a 90s Bollywood song that made the whole family suddenly reach for the remote.",
+      "a": [
+        [
+          "Choli Ke Peeche Kya Hai",
+          30
+        ],
+        [
+          "Tip Tip Barsa Paani",
+          20
+        ],
+        [
+          "Sexy Sexy Mujhe Log Bole",
+          15
+        ],
+        [
+          "Dhak Dhak Karne Laga",
+          12
+        ],
+        [
+          "Sarkai Lo Khatiya",
+          10
+        ],
+        [
+          "Jumma Chumma De De",
+          8
+        ],
+        [
+          "Tu Cheez Badi Hai Mast Mast",
+          5
+        ]
+      ]
+    },
+    {
+      "round": 3,
+      "theme": "after-dark",
+      "q": "Name something you’d hate your mum to find on your phone.",
+      "a": [
+        [
+          "Chats with your partner",
+          25
+        ],
+        [
+          "Party photos",
+          20
+        ],
+        [
+          "Dating apps",
+          18
+        ],
+        [
+          "Search history",
+          15
+        ],
+        [
+          "Your bank spending",
+          10
+        ],
+        [
+          "Memes about her",
+          7
+        ],
+        [
+          "Partner saved as “Ramesh Plumber”",
+          5
+        ]
+      ]
+    },
+    {
+      "round": 4,
+      "theme": "after-dark",
+      "q": "Name something that happens at the sangeet after the elders go to bed.",
+      "x": 2,
+      "a": [
+        [
+          "Drinking",
+          30
+        ],
+        [
+          "Dirty dancing",
+          20
+        ],
+        [
+          "Flirting",
+          15
+        ],
+        [
+          "Truth or dare",
+          12
+        ],
+        [
+          "Sneaking a smoke",
+          10
+        ],
+        [
+          "Hook-ups",
+          8
+        ],
+        [
+          "Someone ends up crying",
+          5
+        ]
+      ]
+    },
+    {
+      "round": 5,
+      "theme": "90s",
+      "q": "Name a 90s TV ad that made the whole family go awkwardly silent.",
+      "a": [
+        [
+          "Kamasutra condoms",
+          30
+        ],
+        [
+          "Sanitary pad ads",
+          20
+        ],
+        [
+          "Liril waterfall ad",
+          15
+        ],
+        [
+          "Lux soap ad",
+          12
+        ],
+        [
+          "Underwear / banian ads",
+          10
+        ],
+        [
+          "Tuff Shoes ad",
+          8
+        ],
+        [
+          "Hair-removal cream ads",
+          5
+        ]
+      ]
+    },
+    {
+      "round": 6,
+      "theme": "after-dark",
+      "q": "Name a place desi couples go to make out because they can’t do it at home.",
+      "a": [
+        [
+          "The car",
+          30
+        ],
+        [
+          "Back row of the cinema",
+          20
+        ],
+        [
+          "The park",
+          15
+        ],
+        [
+          "A friend’s flat",
+          12
+        ],
+        [
+          "The terrace",
+          10
+        ],
+        [
+          "The beach / Marine Drive",
+          8
+        ],
+        [
+          "A hotel room",
+          5
+        ]
+      ]
+    },
+    {
+      "round": 7,
+      "theme": "90s",
+      "q": "Name a 90s Bollywood star half of India had a poster of on their wall.",
+      "a": [
+        [
+          "Madhuri Dixit",
+          25
+        ],
+        [
+          "Shah Rukh Khan",
+          20
+        ],
+        [
+          "Salman Khan",
+          15
+        ],
+        [
+          "Raveena Tandon",
+          12
+        ],
+        [
+          "Karisma Kapoor",
+          10
+        ],
+        [
+          "Aamir Khan",
+          10
+        ],
+        [
+          "Suniel Shetty",
+          8
+        ]
+      ]
+    },
+    {
+      "round": 8,
+      "theme": "after-dark",
+      "q": "Name something that gets left out when you tell your parents about the Goa trip.",
+      "x": 2,
+      "a": [
+        [
+          "The drinking",
+          30
+        ],
+        [
+          "The clubs",
+          20
+        ],
+        [
+          "Who you shared a room with",
+          15
+        ],
+        [
+          "The scooter rentals",
+          12
+        ],
+        [
+          "How much you spent",
+          10
+        ],
+        [
+          "The casino",
+          8
+        ],
+        [
+          "Skinny dipping",
+          5
+        ]
+      ]
+    },
+    {
+      "round": 9,
+      "theme": "90s",
+      "q": "Name something that only ever happened in a 90s Bollywood romance.",
+      "a": [
+        [
+          "Running around trees",
+          25
+        ],
+        [
+          "Rain song in a wet saree",
+          20
+        ],
+        [
+          "Dream song in Switzerland",
+          15
+        ],
+        [
+          "Two flowers touching instead of a kiss",
+          12
+        ],
+        [
+          "Hero beats up 20 goons alone",
+          10
+        ],
+        [
+          "Twins separated at birth",
+          10
+        ],
+        [
+          "Running through mustard fields",
+          8
+        ]
+      ]
+    },
+    {
+      "round": 10,
+      "theme": "after-dark",
+      "q": "Name something desi parents do when a kissing scene comes on TV.",
+      "a": [
+        [
+          "Change the channel",
+          30
+        ],
+        [
+          "Send someone to get water",
+          20
+        ],
+        [
+          "Fake cough",
+          15
+        ],
+        [
+          "Suddenly read the newspaper",
+          12
+        ],
+        [
+          "Ask “What time is it?”",
+          10
+        ],
+        [
+          "Talk loudly about something else",
+          8
+        ],
+        [
+          "“This is why I don’t watch English movies”",
+          5
+        ]
+      ]
+    },
+    {
+      "round": 11,
+      "theme": "90s",
+      "q": "Name something a 90s desi dad kept locked in the Godrej almirah.",
+      "a": [
+        [
+          "Cash",
+          25
+        ],
+        [
+          "A whisky bottle",
+          20
+        ],
+        [
+          "Gold jewellery",
+          15
+        ],
+        [
+          "Property papers",
+          12
+        ],
+        [
+          "Cigarettes",
+          10
+        ],
+        [
+          "VHS tapes he won’t explain",
+          10
+        ],
+        [
+          "Old love letters",
+          8
+        ]
+      ]
+    },
+    {
+      "round": 12,
+      "theme": "after-dark",
+      "q": "Name something you should never tell your in-laws after a few drinks.",
+      "x": 2,
+      "a": [
+        [
+          "Your real opinion of them",
+          25
+        ],
+        [
+          "How much you earn",
+          20
+        ],
+        [
+          "Your ex’s name",
+          15
+        ],
+        [
+          "What you think of their cooking",
+          12
+        ],
+        [
+          "When you’re having kids",
+          10
+        ],
+        [
+          "Your political opinions",
+          10
+        ],
+        [
+          "That you’re not actually vegetarian",
+          8
+        ]
+      ]
+    },
+    {
+      "round": 13,
+      "theme": "90s",
+      "q": "Name a 90s TV show you’d still happily watch drunk.",
+      "a": [
+        [
+          "Shaktimaan",
+          25
+        ],
+        [
+          "Antakshari",
+          20
+        ],
+        [
+          "Chitrahaar",
+          15
+        ],
+        [
+          "Chandrakanta",
+          12
+        ],
+        [
+          "Alif Laila",
+          10
+        ],
+        [
+          "Tu Tu Main Main",
+          10
+        ],
+        [
+          "Byomkesh Bakshi",
+          8
+        ]
+      ]
+    },
+    {
+      "round": 14,
+      "theme": "after-dark",
+      "q": "Name something desi relatives ask a newly married couple.",
+      "a": [
+        [
+          "When’s the good news?",
+          30
+        ],
+        [
+          "How’s married life?",
+          20
+        ],
+        [
+          "Where did you go for the honeymoon?",
+          15
+        ],
+        [
+          "Are you living with the in-laws?",
+          12
+        ],
+        [
+          "How much did the wedding cost?",
+          10
+        ],
+        [
+          "Who does the cooking?",
+          8
+        ],
+        [
+          "Who’s the boss now?",
+          5
+        ]
+      ]
+    },
+    {
+      "round": 15,
+      "theme": "after-dark",
+      "q": "Name something married desi couples secretly fight about in the bedroom.",
+      "fin": true,
+      "a": [
+        [
+          "The AC temperature",
+          30
+        ],
+        [
+          "Blanket hogging",
+          20
+        ],
+        [
+          "Snoring",
+          15
+        ],
+        [
+          "Scrolling on the phone in bed",
+          12
+        ],
+        [
+          "The in-laws",
+          10
+        ],
+        [
+          "Who switches off the light",
+          8
+        ],
+        [
+          "“Not tonight, I’m tired”",
+          5
+        ]
+      ]
+    }
+  ]
+}

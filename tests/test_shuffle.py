@@ -2,7 +2,7 @@
 
 First game keeps the brief's order. RESTART and PLAY AGAIN shuffle all 15 questions;
 double rounds stay at 4, 8, 12 (×2 applied to whichever question is there) and the
-🏆 final badge stays on round 15. The order survives a reload; a v3 save migrates.
+🏆 final badge stays on round 15. The order survives a reload; older saves (v4 and below) don't load.
 """
 from playwright.sync_api import sync_playwright
 import json, os, pathlib
@@ -68,11 +68,11 @@ with sync_playwright() as p:
     qs3 = check_shape(walk(), 'after play again')
     check('play again reshuffles (differs from previous game)', qs3 != qs2)
 
-    # A v3 save (before shuffling existed) keeps playing in the original order
+    # Older saves (v4 and below) are not loaded since packs arrived (v5): a fresh game starts instead
     st = json.loads(pg.evaluate("localStorage.getItem('desi-feud-v1')"))
-    st.pop('order'); st['v'] = 3; st['r'] = 0; st['rounds'][0]['notes'] = 'kept from v3'
+    st.pop('pack'); st['v'] = 4; st['r'] = 5
     pg.evaluate("s => localStorage.setItem('desi-feud-v1', s)", json.dumps(st)); pg.reload()
-    check('v3 save migrates (keeps its data) in the original order', 'overseas' in pg.text_content('#question') and pg.input_value('#notesText') == 'kept from v3')
+    check('v4 save not loaded: fresh game in the original order', 'overseas' in pg.text_content('#question') and 'ROUND 1' in pg.text_content('#rnum'))
     check('no JS errors', not errs, errs)
     b.close()
 

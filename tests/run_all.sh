@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Run both DESI FEUD suites one after the other; exit non-zero if either fails.
+cd "$(dirname "$0")/.." || exit 1
+status=0
+python3 tests/test_game.py   || status=1
+python3 tests/test_layout.py || status=1
+exit $status

@@ -41,6 +41,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .logo{margin:0;display:flex;align-items:center;gap:8px;font-family:var(--display);font-weight:800;font-style:italic;line-height:1;letter-spacing:.01em}
 .logo-lockup{display:flex;flex-direction:column;min-width:0}
 .logo-owner{display:block;font-size:max(10px,.36em);font-style:normal;font-weight:800;letter-spacing:.2em;line-height:1.1;margin:0 0 .12em .1em;color:var(--gold2)}
+.pk-tag{display:inline-block;vertical-align:middle;margin-left:6px;padding:1px 5px;border-radius:5px;background:var(--red);color:#fff;letter-spacing:.04em;line-height:1.2}
 .logo .flag{font-style:normal;font-size:.7em}
 .logo .word{background:linear-gradient(180deg,#fff6d6 0%,var(--gold) 52%,var(--saffron) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;padding-right:.08em}
 .c-masala{color:#ffb066}.c-tadka{color:#ff8cc4}
@@ -225,7 +226,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 <main class="wrap" id="gameView" hidden>
   <div class="toran" aria-hidden="true"></div>
   <header class="top">
-    <h1 class="logo"><span class="flag" aria-hidden="true">🇮🇳</span><span class="logo-lockup"><span class="logo-owner">SUSHEN’S</span><span class="word">DESI FEUD</span></span></h1>
+    <h1 class="logo"><span class="flag" aria-hidden="true">🇮🇳</span><span class="logo-lockup"><span class="logo-owner">SUSHEN’S<span class="pk-tag" id="pkTag" hidden>18+</span></span><span class="word">DESI FEUD</span></span></h1>
     <div class="me"><b id="meName"></b><span id="meTeam"></span><span class="live" id="live">○ CONNECTING</span></div>
   </header>
 
@@ -431,6 +432,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   let finalShown = false;
   function render() {
     if (!me || $('#gameView').hidden) return;
+    $('#pkTag').hidden = !(P && P.rating); if (P && P.rating) $('#pkTag').textContent = P.rating;
     const waiting = !P || P.started === false;   // waiting room: no question until the host taps START
     $('#wait').hidden = !waiting; $('#play').hidden = waiting;
     if (waiting) {

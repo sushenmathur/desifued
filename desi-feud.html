@@ -251,6 +251,9 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
 .mp-ib{flex:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font-size:17px;font-weight:800;display:grid;place-items:center}
 .mp-ib:active{background:#1d2c74}
 .mp-empty{min-height:36px;display:flex;align-items:center;padding:0 2px;color:var(--muted);font-size:13px;font-style:italic}
+.banner.mp-lobby{background:linear-gradient(135deg,#132a6b,#0f1a48);border:1px solid var(--gold)}
+.banner.mp-lobby b{overflow-wrap:anywhere}
+.mp-lobby-team{display:block;margin:6px 0;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.06);line-height:1.35}
 .mp-pin{display:block;width:100%;min-height:52px;border-radius:14px;border:1px solid var(--line-strong);background:var(--card2);color:#fff;font:800 22px var(--display);text-align:center;letter-spacing:.2em}
 
 /* ---------- Motion ---------- */
@@ -390,6 +393,17 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
   </div>
 </div>
 
+<div class="modal" id="startModal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="startTitle">
+    <h3 class="sheet-title" id="startTitle">Start the game?</h3>
+    <p class="sheet-sub" id="startSub">A team has no players yet. Start anyway?</p>
+    <div class="sheet-actions">
+      <button class="sbtn" data-action="closeModal">Wait</button>
+      <button class="sbtn primary" id="startYes" data-action="startYes">▶ Start game</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal" id="confirmModal" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="cfTitle">
     <h3 class="sheet-title" id="cfTitle">Restart the game?</h3>
@@ -464,7 +478,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
   const newGid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   function fresh(sound, maxStrikes) {
     return {
-      v: 2, r: 0, final: false, sound: sound !== false, ledger: [],
+      v: 3, r: 0, final: false, started: false, sound: sound !== false, ledger: [],
       maxStrikes: maxStrikes === 2 ? 2 : 3, gid: newGid(),
       rounds: ROUNDS.map((_, i) => ({ active: i % 2 ? 'tadka' : 'masala', strikes: 0, stealing: false, stealFrom: null, notes: '', buzz: null, buzzN: 0 }))
     };
@@ -475,10 +489,12 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
       if (!raw) return null;
       const s = JSON.parse(raw);
       if (s && s.v === 1) { s.v = 2; s.maxStrikes = 3; s.gid = newGid(); } // v1 save → v2: same game, new fields
-      if (!s || s.v !== 2 || !Array.isArray(s.ledger) || !Array.isArray(s.rounds) || s.rounds.length !== ROUNDS.length) return null;
+      if (s && s.v === 2) { s.v = 3; s.started = s.ledger.length > 0 || s.r > 0; } // v2 → v3: games in progress count as started
+      if (!s || s.v !== 3 || !Array.isArray(s.ledger) || !Array.isArray(s.rounds) || s.rounds.length !== ROUNDS.length) return null;
       if (typeof s.r !== 'number' || s.r < 0 || s.r > LAST) s.r = 0;
       if (s.maxStrikes !== 2) s.maxStrikes = 3;
       if (!s.gid) s.gid = newGid();
+      s.started = !!s.started;
       return s;
     } catch (e) { return null; }
   }
@@ -767,6 +783,24 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
 
     closeModal() { closeModals(); },
     restartAsk() { openModal('#confirmModal'); },
+    startGame() {
+      if (!lobby()) return;
+      const n = teamCounts();
+      const empty = ['masala', 'tadka'].filter(t => !n[t]);
+      if (empty.length) {
+        $('#startSub').textContent = (empty.length === 2 ? 'No players have joined yet.' : TEAM[empty[0]] + ' has no players yet.') + ' Start anyway?';
+        return openModal('#startModal');
+      }
+      A.startYes();
+    },
+    startYes() {
+      closeModals();
+      S.started = true;
+      fx.whoosh();
+      toast('Game on! 🪔 Buzzer is live');
+      toTop();
+      commit();
+    },
     restartYes() { restart(); closeModals(); toast('New game. Good luck! 🪔'); },
     playAgain() { restart(); },
     finalBack() { S.final = false; commit(); },
@@ -852,7 +886,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
     // Scoreboard
     ['masala', 'tadka'].forEach(t => {
       const el = $('#tile-' + t);
-      el.classList.toggle('active', act === t && !I.over);
+      el.classList.toggle('active', act === t && !I.over && !lobby());
       el.setAttribute('aria-label', TEAM[t] + ': ' + sc[t] + ' points' + (act === t ? ', playing' : ''));
       el.querySelector('.tscore').textContent = sc[t];
       el.querySelector('.tag').textContent = ph === 'steal' && act === t ? '🎯 STEALING' : '▶ PLAYING';
@@ -894,7 +928,16 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
     // Status banner
     const bn = $('#banner');
     let bh = '', bc = 'banner';
-    if (ph === 'play') {
+    const LOBBY = lobby();
+    if (LOBBY) {
+      const n = teamCounts();
+      const names = t => NET.players.filter(p => p.team === t).map(p => esc(p.name)).join(', ') || '<i>nobody yet</i>';
+      bc += ' mp-lobby';
+      bh = '<span class="big">👥 WAITING ROOM</span>Players are joining at <b>' + esc(joinUrl()) + '</b>. The question stays hidden from them until you start.'
+        + '<span class="mp-lobby-team"><b class="c-masala">MASALA · ' + n.masala + '</b> ' + names('masala') + '</span>'
+        + '<span class="mp-lobby-team"><b class="c-tadka">TADKA · ' + n.tadka + '</b> ' + names('tadka') + '</span>'
+        + 'Move players under <b>Players</b> below. Everyone in? Tap <b>▶ START GAME</b>.';
+    } else if (ph === 'play') {
       bc += ' hint';
       bh = I.rs.strikes
         ? 'Strike ' + I.rs.strikes + ' of ' + maxK() + '. Right answer? <b>Tap it below.</b> Wrong? <b>❌ STRIKE</b>.'
@@ -951,16 +994,19 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
     $('#c-sfail').disabled = ph !== 'steal';
     $('#c-undo').disabled = I.entries.length === 0;
     $('#c-prev').disabled = S.r === 0;
+    ['#c-next', '#c-plus', '#c-minus'].forEach(id => { $(id).disabled = LOBBY; }); // always enabled once the game is on
+    if (LOBBY) ['#c-swap', '#c-reset', '#c-steal', '#c-sok', '#c-sfail', '#c-undo', '#c-prev'].forEach(id => { $(id).disabled = true; });
 
     // Dock: the one big button always matches the next step
     const nextLabel = S.r === LAST ? '🏆 FINAL RESULTS' : 'NEXT ROUND ▶';
     let dh;
-    if (ph === 'play') dh = sm('undo', '↶', 'UNDO', !I.entries.length) + big('strike', 'strike', '❌ STRIKE') + sm('swap', '⇄', 'SWITCH');
+    if (LOBBY) { const n = teamCounts(); dh = big('startGame', 'next', '▶ START GAME', 'MASALA ' + n.masala + ' · TADKA ' + n.tadka); }
+    else if (ph === 'play') dh = sm('undo', '↶', 'UNDO', !I.entries.length) + big('strike', 'strike', '❌ STRIKE') + sm('swap', '⇄', 'SWITCH');
     else if (ph === 'strikes') dh = sm('undo', '↶', 'UNDO', !I.entries.length) + big('steal', 'stealgo', '🎯 STEAL', TEAM[other(act)]) + sm('resetStrikes', '↺', 'RESET');
     else if (ph === 'steal') dh = big('stealFail', 'no half', '✖ STEAL FAIL') + big('stealOk', 'ok half', '✅ STEAL SUCCESS');
     else dh = sm('undo', '↶', 'UNDO', !I.entries.length) + big('next', 'next', nextLabel);
     $('#dockInner').innerHTML = dh;
-    const key = ph + '|' + S.r + '|' + S.final;
+    const key = ph + '|' + S.r + '|' + S.final + '|' + LOBBY;
     if (lastDockKey !== null && key !== lastDockKey) dockLockUntil = performance.now() + 650;
     lastDockKey = key;
 
@@ -1001,8 +1047,17 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
 
   const buzzId = r => S.gid + ':' + r + '.' + (S.rounds[r].buzzN || 0);
   function buzzOpen(I) {
-    return NET.on && !S.final && I.phase === 'play' && I.entries.length === 0 && I.rs.strikes === 0 && !I.rs.buzz;
+    return NET.on && S.started && !S.final && I.phase === 'play' && I.entries.length === 0 && I.rs.strikes === 0 && !I.rs.buzz;
   }
+
+  // Waiting room: live games stay locked until the host taps START GAME. Offline play never waits.
+  function lobby() { return NET.on && !S.started && !S.final; }
+  function teamCounts() {
+    const n = { masala: 0, tadka: 0 };
+    NET.players.forEach(p => { if (n[p.team] !== undefined) n[p.team]++; });
+    return n;
+  }
+  const joinUrl = () => location.origin + '/';
 
   function publicView() {
     const I = info(), rd = ROUNDS[S.r], sc = scores(), act = I.rs.active, ph = I.phase, m = multOf(S.r);
@@ -1017,8 +1072,8 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
       if (I.over) return { n: i + 1, text: pair[0], pts: pair[1] * m, missed: true }; // round over: show the rest
       return { n: i + 1 };                                                              // hidden: no text, no points
     });
-    return {
-      gid: S.gid, seq: performance.timeOrigin + performance.now(),
+    const view = {
+      gid: S.gid, seq: performance.timeOrigin + performance.now(), started: !lobby(),
       r: S.r, total: ROUNDS.length, q: rd.q, x: m, fin: !!rd.fin, last: S.r === LAST,
       final: S.final, scores: sc,
       winner: sc.masala > sc.tadka ? 'masala' : sc.tadka > sc.masala ? 'tadka' : null,
@@ -1026,6 +1081,8 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
       amount: amount, team: team, tiles: tiles,
       buzz: { id: buzzId(S.r), open: buzzOpen(I), winner: I.rs.buzz || null }
     };
+    if (lobby()) { view.q = ''; view.tiles = []; view.pot = 0; } // nothing about the round leaks before START
+    return view;
   }
 
   function hostPost(path, body) {
@@ -1081,6 +1138,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
     });
     const n = NET.players.length;
     $('#mpTotal').textContent = n ? n + (n === 1 ? ' player' : ' players') + ' joined' : 'Waiting for players…';
+    if (lobby()) render(); // keep the waiting-room banner and START button counts current
   }
 
   function netStart() {
@@ -1090,7 +1148,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
         if (!j || j.app !== 'desi-feud') return;
         NET.on = true;
         $('#mpPanel').hidden = false;
-        $('#mpUrl').textContent = location.origin + '/';
+        $('#mpUrl').textContent = joinUrl();
         renderPlayers();
         const es = new EventSource('/api/events?role=host');
         es.onopen = () => { setLive(true); publish(); };
@@ -1140,11 +1198,13 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
   }
 
   /* ================= Events ================= */
+  const LOCKED = new Set(['award', 'strike', 'unstrike', 'pickTeam', 'swap', 'resetStrikes', 'steal', 'cancelSteal', 'stealOk', 'stealFail', 'undo', 'next', 'prev', 'adjust', 'reopenBuzz']);
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-action]');
     if (!b || b.disabled) return;
     // Guard: when the dock swaps buttons (e.g. 3rd strike → STEAL), ignore taps for a moment
     if (b.closest('.dock') && performance.now() < dockLockUntil) return;
+    if (lobby() && LOCKED.has(b.dataset.action)) { toast('Tap ▶ START GAME when everyone’s in'); return; }
     const fn = A[b.dataset.action];
     if (fn) fn(b);
   });

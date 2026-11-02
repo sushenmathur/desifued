@@ -144,6 +144,15 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 
 /* Waiting / flash / toast / final */
 .wait{margin-top:14px;border-radius:20px;border:1px dashed var(--line-strong);padding:26px 16px;text-align:center;color:var(--muted);font-size:15px;line-height:1.5}
+.wait b{color:#fff}
+.lobby-teams{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;text-align:left}
+.lobby-team{border-radius:14px;border:1px solid var(--line);border-top:3px solid var(--saffron);background:var(--card);padding:8px 10px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.lobby-team.tadka{border-top-color:var(--pink)}
+.lobby-team b{font-family:var(--display);font-size:13px;letter-spacing:.05em;color:#ffb066}
+.lobby-team.tadka b{color:#ff8cc4}
+.lobby-team.mine{box-shadow:0 0 0 2px var(--gold)}
+.lobby-team span{color:#fff;font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lobby-team span.none{color:var(--muted);font-weight:500;font-style:italic}
 .wait .diya{font-size:40px;display:block;margin-bottom:6px;animation:glowdiya 1.6s ease-in-out infinite alternate}
 .flash{position:fixed;inset:0;z-index:60;display:grid;place-items:center;pointer-events:none;opacity:0;background:rgba(150,0,10,.22)}
 .flash.show{animation:flashBg .95s ease-out}
@@ -228,7 +237,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 
   <p class="mates" id="mates"></p>
 
-  <div class="wait" id="wait"><span class="diya" aria-hidden="true">🪔</span>Waiting for the host to start the game…</div>
+  <div class="wait" id="wait" role="status"><span class="diya" aria-hidden="true">🪔</span><span id="waitMsg">Waiting for the host to start the game…</span><div class="lobby-teams" id="lobbyTeams"></div></div>
 
   <div id="play" hidden>
     <section class="qcard" id="qcard" aria-live="polite">
@@ -422,8 +431,21 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   let finalShown = false;
   function render() {
     if (!me || $('#gameView').hidden) return;
-    $('#wait').hidden = !!P; $('#play').hidden = !P;
-    if (!P) return;
+    const waiting = !P || P.started === false;   // waiting room: no question until the host taps START
+    $('#wait').hidden = !waiting; $('#play').hidden = waiting;
+    if (waiting) {
+      $('#waitMsg').innerHTML = P ? '<b>You’re in, ' + esc(me.name) + '!</b><br>Waiting for the host to start the game…' : 'Waiting for the host to open the game…';
+      $('#lobbyTeams').innerHTML = ['masala', 'tadka'].map(t => {
+        const list = players.filter(p => p.team === t);
+        return '<div class="lobby-team ' + t + (t === me.team ? ' mine' : '') + '"><b>' + SHORT[t] + ' · ' + list.length + '</b>'
+          + (list.length ? list.map(p => '<span>' + esc(p.name) + (p.id === me.id ? ' (you)' : '') + '</span>').join('') : '<span class="none">No one yet</span>') + '</div>';
+      }).join('');
+      if (P) ['masala', 'tadka'].forEach(t => { $('#tile-' + t).classList.remove('active'); $('#tile-' + t).querySelector('.tscore').textContent = P.scores[t]; });
+      $('#strikes').innerHTML = '';
+      $('#final').hidden = true; document.body.classList.remove('lock'); finalShown = false;
+      return;
+    }
+    if (prev && prev.started === false && prev.gid === P.gid) { toast('🪔 Game on! Good luck!'); vibe([60, 40, 60]); }
     const same = prev && prev.gid === P.gid && prev.r === P.r;
     const mineTeam = me.team, act = P.active, ph = P.phase;
 

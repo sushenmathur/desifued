@@ -27,7 +27,11 @@ python tests/test_game.py     # expect: FAILURES: none        (57 checks)
 python tests/test_layout.py   # expect: LAYOUT FAILURES: none (320/375/390 px)
 ```
 
-Run the two suites separately; each takes about 40–60 s. Screenshots are written to `$DESI_FEUD_SHOTS` (default `/tmp`).
+Multiplayer: `python tests/test_multiplayer.py` (starts `node server.mjs` itself; about 60 s). `tests/run_all.sh` runs all three.
+Also run the two host suites against the live server: `node server.mjs` then `DESI_FEUD_URL=http://127.0.0.1:8080/host python tests/test_game.py` (and the same for `test_layout.py`).
+Cloud containers: pin Python Playwright to the version of the pre-installed browsers (`pip install playwright==1.63.0`) instead of running `playwright install`.
+
+Run the suites separately; each takes about 40–60 s. Screenshots are written to `$DESI_FEUD_SHOTS` (default `/tmp`).
 
 ## Owner
 
@@ -45,3 +49,5 @@ Sushen. He prefers concise, action-oriented updates and expects things to be ver
   - The host page stays authoritative (ledger in localStorage) and still works fully offline from `file://` with no server.
   - Players get a separate `player.html` that never receives unrevealed answers (the host sends a sanitised public view), so view-source can't leak answers.
   - Optional `HOST_PIN` env var protects host-only endpoints on a public URL.
+- 2026-11-02 (Sushen): **Hosting = Render free web service only** (`render.yaml`, see `DEPLOY.md`). GitHub Pages was considered and rejected: it can't run the relay, and the repo is private.
+  - Single instance only: game state lives in memory, and the host page re-sends it after a restart.

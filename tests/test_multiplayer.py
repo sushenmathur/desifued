@@ -110,7 +110,8 @@ try:
         hdock('startGame')
         H.wait_for_function("!document.querySelector('#banner').textContent.includes('WAITING ROOM')")
         check('START GAME (both teams filled) starts without asking', H.is_hidden('#startModal'))
-        check('host buzzer line live after start', 'Buzzer is live' in H.text_content('#mpBuzz'))
+        check('host face-off panel after start', 'FACE-OFF' in H.text_content('#mpBuzz'))
+        check('host dock big button is BUZZER ON', H.is_visible('#dockInner [data-action="faceGo"]'))
         PR.wait_for_selector('#play:not([hidden])')
         check('players see question after start', PR.text_content('#question') == Q1 and not PR.is_visible('#wait'))
 
@@ -121,8 +122,21 @@ try:
         check('no answer text anywhere in player DOM', A0 not in PR.content() and A1 not in PR.content())
         check('player shows 3 strike slots', PR.eval_on_selector_all('#strikes .x', 'e=>e.length') == 3)
 
-        # ---------- buzzer ----------
-        check('buzzer visible on all players', all(pg.is_visible('#bzbtn') for _, pg in players.values()))
+        # ---------- face-off: host nominates one player per team, then switches the buzzer on ----------
+        pid = lambda pg: json.loads(pg.evaluate("localStorage.getItem('desi-feud-player')"))['id']
+        rid, prid = pid(RJ), pid(PR)
+        check('no BUZZ button for anyone before the host switches it on', not any(pg.is_visible('#bzbtn') for _, pg in players.values()))
+        H.click(f'#mpBuzz [data-action="facePick"][data-id="{rid}"]')
+        H.click(f'#mpBuzz [data-action="facePick"][data-id="{prid}"]')
+        check('host picked Raj and Priya', H.get_attribute(f'#mpBuzz [data-id="{rid}"]', 'aria-pressed') == 'true' and H.get_attribute(f'#mpBuzz [data-id="{prid}"]', 'aria-pressed') == 'true')
+        RJ.wait_for_selector('#bzface.bzface-me')
+        check('nominee sees “you’re in the face-off”', 'in the face-off' in RJ.text_content('#bzface'))
+        AN.wait_for_function("document.querySelector('#bzface') && document.querySelector('#bzface').textContent.includes('Raj')")
+        check('other players see who faces off (Raj vs Priya), no button', 'Priya' in AN.text_content('#bzface') and not AN.is_visible('#bzbtn'))
+        hdock('faceGo')
+        RJ.wait_for_selector('#bzbtn', state='visible'); PR.wait_for_selector('#bzbtn', state='visible')
+        check('BUZZER ON: only the two nominees get a BUZZ button', RJ.is_visible('#bzbtn') and PR.is_visible('#bzbtn') and not AN.is_visible('#bzbtn'))
+        check('host shows buzzer live for Raj vs Priya', 'Buzzer is live' in H.text_content('#mpBuzz') and 'Raj' in H.text_content('#mpBuzz') and 'Priya' in H.text_content('#mpBuzz'))
         RJ.click('#bzbtn')
         H.wait_for_function("document.querySelector('#mpBuzz').textContent.includes('Raj')", timeout=5000)
         check('host: buzz sets playing team to Raj\'s team', hactive() == teams['Raj'], hactive())
@@ -172,7 +186,9 @@ try:
         hdock('next')
         PR.wait_for_function("document.querySelector('#rnum').textContent.includes('ROUND 2')")
         check('next round: new question, tiles hidden', PR.eval_on_selector_all('#tiles .tile.hid', 'e=>e.length') == 7 and PR.text_content('#question') == Q2)
-        check('buzzer re-opens on new round', PR.is_visible('#bzbtn'))
+        H.wait_for_function("document.querySelector('#mpBuzz').textContent.includes('FACE-OFF')")
+        check('face-off panel returns on the new round (no buzzer until ON)', H.is_visible('#dockInner [data-action="faceGo"]') and not PR.is_visible('#bzbtn'))
+        hdock('faceGo')
         H.click('#mpStrikeSet [data-n="2"]')
         PR.wait_for_function("document.querySelectorAll('#strikes .x').length === 2")
         check('2-strike setting reaches players', True)
@@ -192,13 +208,20 @@ try:
         AN.wait_for_function("document.querySelector('#rnum') && document.querySelector('#rnum').textContent.includes('ROUND 2')")
         check('player reload stays joined and in sync', 'Anu' in AN.text_content('#meName'))
 
-        # ---------- re-open buzzer ----------
-        H.click('#c-reset'); H.wait_for_timeout(100)
-        AN.click('#bzbtn')
-        H.wait_for_function("document.querySelector('#mpBuzz').textContent.includes('Anu')")
+        # ---------- re-open buzzer (same two nominees) ----------
+        H.click('#c-reset')
+        want = len({team_of(pg) for _, pg in players.values()})   # one nominee per team that has players
+        for _ in range(50):   # a player who just reloaded may still be reconnecting
+            up = [(n, pg) for n, (_, pg) in players.items() if pg.is_visible('#bzbtn')]
+            if len(up) == want: break
+            H.wait_for_timeout(100)
+        check(f'round 2: one BUZZ button per team with players ({want})', len(up) == want, [n for n, _ in up])
+        n0, pg0 = up[0]
+        pg0.click('#bzbtn')
+        H.wait_for_function(f"document.querySelector('#mpBuzz').textContent.includes('{n0}')")
         H.click('#mpBuzz [data-action="reopenBuzz"]')
-        PR.wait_for_selector('#bzbtn', state='visible')
-        check('host can re-open the buzzer', PR.is_visible('#bzbtn'))
+        pg0.wait_for_selector('#bzbtn', state='visible')
+        check('host can re-open the buzzer for the same nominees', all(pg.is_visible('#bzbtn') for _, pg in up))
 
         # ---------- kick ----------
         aid = json.loads(AN.evaluate("localStorage.getItem('desi-feud-player')"))['id']
@@ -251,6 +274,26 @@ try:
             H.wait_for_timeout(700); H.click('#dockInner [data-action="undo"]')  # reset for the next width
             check(f'player layout {w}px', not bad, bad)
             ctx.close()
+
+        # ---------- festive landing + rules pop-up ----------
+        ctx, pg = phone(320, 568)
+        pg.goto(BASE + '/'); pg.wait_for_timeout(600)
+        check('landing: big “Welcome to SUSHEN’S DESI FEUD” heading', ' '.join(pg.text_content('h1.fw-hero').split()).startswith('Welcome to SUSHEN’S DESI FEUD'))
+        check('landing: name placeholder is “e.g. SuPar”', pg.get_attribute('#jname', 'placeholder') == 'e.g. SuPar')
+        px = pg.evaluate("() => { const c=document.querySelector('#fw'); const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data; let n=0; for (let i=3;i<d.length;i+=4) if (d[i]>0) n++; return n; }")
+        check('landing: fireworks are drawing', pg.is_visible('#fw') and px > 0, px)
+        pg.click('#joinView [data-rules="open"]')
+        check('rules pop-up opens from the landing page', pg.is_visible('#rules') and 'How to play' in pg.text_content('#rlTitle'))
+        check('rules explain the face-off nominees', 'nominate one player' in pg.text_content('#rules'))
+        rb = [t for t in pg.evaluate(JS_SMALL)]
+        check('rules pop-up at 320 px: 44 px targets, no overflow', not rb and pg.evaluate('document.documentElement.scrollWidth') <= 320, rb)
+        pg.keyboard.press('Escape'); check('rules close with Escape', pg.is_hidden('#rules'))
+        pg.fill('#jname', 'SuPar'); pg.click('#jbtn'); pg.wait_for_selector('#gameView:not([hidden])')
+        check('fireworks stop once the player joins', pg.is_hidden('#fw'))
+        pg.click('#gameView [data-rules="open"]')
+        check('rules link in the game view; strikes follow the host setting (3)', pg.is_visible('#rules') and pg.text_content('#rlStrikes') == 'Three strikes')
+        pg.click('#rules .rl-ok'); check('rules close with “Got it!”', pg.is_hidden('#rules'))
+        ctx.close()
         hctx.close()
         check('no JS errors on host or players', not errs, errs)
         b.close()
@@ -273,6 +316,12 @@ try:
             check('player names sanitised', st == 200 and '<' not in j['name'], j)
             st, _ = post(B2, '/api/kick', {'id': j['id']})
             check('HOST_PIN: kick without pin rejected', st == 401, st)
+            _, a = post(B2, '/api/join', {'name': 'SuPar'}); _, c = post(B2, '/api/join', {'name': 'Bystander'})
+            post(B2, '/api/state', {'gid': 'g', 'seq': 2, 'tiles': [], 'buzz': {'id': 'g:0.1', 'open': True, 'allowed': [a['id']]}}, {'x-host-pin': '4321'})
+            st, _ = post(B2, '/api/buzz', {'id': c['id'], 'buzzId': 'g:0.1'})
+            check('server: non-nominated player cannot buzz (403)', st == 403, st)
+            st, r = post(B2, '/api/buzz', {'id': a['id'], 'buzzId': 'g:0.1'})
+            check('server: nominated player buzzes first', st == 200 and r.get('first'), r)
         finally:
             proc2.kill()
 finally:

@@ -138,6 +138,7 @@ async function api(req, res, url) {
       if (!pl) return send(res, 403, { error: 'Join the game first' });
       const b = pub && pub.buzz;
       if (!b || !b.open || b.id !== body.buzzId || buzz.id !== b.id) return send(res, 200, { first: false, closed: true, winner: buzz.winner });
+      if (Array.isArray(b.allowed) && !b.allowed.includes(pl.id)) return send(res, 403, { error: 'Only the two face-off players can buzz' });
       if (buzz.winner) return send(res, 200, { first: false, winner: buzz.winner });
       buzz.winner = { pid: pl.id, name: pl.name, team: pl.team };
       broadcast('buzz', { id: buzz.id, ...buzz.winner });

@@ -109,6 +109,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .bzbtn small{font-family:var(--body);font-size:13px;font-weight:800;letter-spacing:.06em;opacity:.9}
 .bzbtn:active:not(:disabled){transform:translateY(8px);box-shadow:0 4px 0 #6d0810,0 10px 30px -8px rgba(255,40,40,.8)}
 .bzbtn:disabled{animation:none;filter:saturate(.4) brightness(.8)}
+.bzface{margin-top:12px;border-radius:16px;padding:12px 14px;text-align:center;background:rgba(245,197,66,.08);border:1px dashed var(--line-strong);display:flex;flex-direction:column;gap:4px}
+.bzface.bzface-live{border-style:solid;border-color:var(--gold)}
+.bzface.bzface-me{background:linear-gradient(135deg,#4d3200,#7d5200);border:1px solid var(--gold)}
+.bzface-t{font-family:var(--display);font-weight:800;font-size:15px;letter-spacing:.08em;color:var(--gold)}
+.bzface-vs{font-family:var(--display);font-weight:800;font-size:22px;line-height:1.2;overflow-wrap:anywhere}
+.bzface-vs small{font-family:var(--body);font-size:11px;font-weight:900;letter-spacing:.06em;color:var(--muted)}
+.bzface-vs i{font-style:normal;font-size:15px;color:var(--muted);padding:0 4px}
+.bzface-s{font-size:14px;font-weight:700;color:var(--gold2)}
 .bzhint{margin:0;color:var(--muted);font-size:13.5px;text-align:center}
 .bzres{width:100%;border-radius:16px;padding:12px 14px;text-align:center;font-family:var(--display);font-weight:800;font-size:22px;line-height:1.15;background:linear-gradient(135deg,#4d3200,#7d5200);border:1px solid var(--gold)}
 .bzres small{display:block;font-family:var(--body);font-size:14px;font-weight:700;color:var(--gold2);margin-top:4px}
@@ -176,6 +184,43 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .yours{margin:0;font-weight:800;font-size:17px;color:var(--gold2)}
 #confetti{position:fixed;inset:0;width:100%;height:100%;z-index:95;pointer-events:none}
 
+/* ---------- Festive landing: classes namespaced .fw-* ---------- */
+.fw-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#joinView{position:relative;z-index:1}
+.fw-hero{margin:0;display:flex;flex-direction:column;align-items:center;text-align:center;line-height:1}
+.fw-welcome{font-family:var(--display);font-style:italic;font-weight:800;font-size:clamp(22px,7vw,32px);letter-spacing:.04em;color:#fff;text-shadow:0 2px 14px rgba(255,143,31,.65);animation:fwRise .7s ease-out both}
+.fw-owner{margin-top:10px;font-family:var(--display);font-weight:800;font-size:clamp(15px,4.6vw,20px);letter-spacing:.32em;padding-left:.32em;color:var(--gold2);animation:fwRise .7s .12s ease-out both}
+.fw-title{display:block;margin-top:2px;font-family:var(--display);font-weight:800;font-style:italic;font-size:clamp(58px,19.5vw,96px);line-height:.95;letter-spacing:-.01em;padding:0 .08em;
+  background:linear-gradient(100deg,#fff6d6 0%,var(--gold) 30%,var(--saffron) 50%,var(--gold) 70%,#fff6d6 100%);background-size:220% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 4px 0 #7a2e00) drop-shadow(0 0 22px rgba(255,143,31,.55));
+  animation:fwRise .8s .24s ease-out both,fwShine 3.2s 1s linear infinite}
+.fw-flags{margin-top:12px;font-size:24px;letter-spacing:.35em;padding-left:.35em;animation:fwRise .7s .36s ease-out both}
+.fw-flags span{display:inline-block;animation:fwBob 1.8s ease-in-out infinite}
+.fw-flags span:nth-child(2){animation-delay:.3s}.fw-flags span:nth-child(3){animation-delay:.6s}
+.join .tagline{margin:0;font-size:16px;color:#dfe4ff}
+.join .jcard{background:linear-gradient(180deg,rgba(22,35,92,.88),rgba(15,26,72,.92));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 18px 50px -18px rgba(0,0,0,.8)}
+.join .jbtn{box-shadow:0 10px 30px -10px rgba(255,120,20,.9)}
+@keyframes fwRise{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes fwShine{from{background-position:110% 0}to{background-position:-110% 0}}
+@keyframes fwBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@media (max-height:700px){.join{gap:14px;padding-top:14px}.fw-title{font-size:clamp(52px,17vw,80px)}.fw-flags{margin-top:6px}}
+.rl-link{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line-strong);background:rgba(15,26,72,.7);color:var(--gold2);font-weight:800;font-size:14px}
+.rl-link:active{background:var(--card2)}
+.rl-row{display:flex;justify-content:center}
+.rl-modal{position:fixed;inset:0;z-index:85;background:rgba(2,5,20,.75);display:flex;align-items:flex-end;justify-content:center;padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px))}
+.rl-sheet{width:100%;max-width:520px;max-height:calc(100dvh - 24px);max-height:calc(100vh - 24px);overflow-y:auto;-webkit-overflow-scrolling:touch;border-radius:22px;border:1px solid var(--line-strong);background:var(--bg2);padding:16px 16px 14px;animation:rlUp .22s ease-out}
+.rl-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.rl-title{flex:1;margin:0;font-family:var(--display);font-weight:800;font-style:italic;font-size:26px;color:var(--gold)}
+.rl-x{flex:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:18px;font-weight:800}
+.rl-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.rl-list li{display:flex;gap:11px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.rl-ic{flex:none;width:30px;font-size:22px;line-height:1.2;text-align:center}
+.rl-list b{display:block;font-family:var(--display);font-weight:800;font-size:17px;letter-spacing:.02em;color:#fff;margin-bottom:2px}
+.rl-list p{margin:0;color:#d5dcff;font-size:14.5px;line-height:1.42}
+.rl-note{margin:12px 2px 2px;color:var(--muted);font-size:13px;line-height:1.4;text-align:center}
+.rl-ok{display:block;width:100%;margin-top:12px;min-height:54px;border-radius:16px;border:0;background:linear-gradient(180deg,#ffa53d,var(--saffron2));color:var(--ink);font-family:var(--display);font-weight:800;font-size:20px;letter-spacing:.04em}
+@keyframes rlUp{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
 @keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.035)}100%{transform:scale(1)}}
 @keyframes nudge{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 @keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.14)}100%{transform:scale(1)}}
@@ -205,20 +250,27 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 <body>
 
 <!-- ============ Landing / join ============ -->
+<canvas class="fw-canvas" id="fw" aria-hidden="true"></canvas>
 <main class="wrap" id="joinView">
   <div class="toran" aria-hidden="true"></div>
   <section class="join">
-    <h1 class="logo"><span class="flag" aria-hidden="true">🇮🇳</span><span class="logo-lockup"><span class="logo-owner">SUSHEN’S</span><span class="word">DESI FEUD</span></span></h1>
-    <p class="tagline">Survey Says… Indian Family Edition!</p>
+    <h1 class="fw-hero">
+      <span class="fw-welcome">Welcome to</span>
+      <span class="fw-owner">SUSHEN’S</span>
+      <span class="fw-title">DESI FEUD</span>
+      <span class="fw-flags" aria-hidden="true"><span>🪔</span><span>🇮🇳</span><span>🪔</span></span>
+    </h1>
+    <p class="tagline">Survey Says… Let the games begin!</p>
     <div class="jteams" aria-hidden="true"><span class="m">MASALA</span><span class="t">TADKA</span></div>
     <form class="jcard" id="joinForm" novalidate>
       <h2>Join the game</h2>
       <p>Enter your name. You’ll be placed in a team automatically.</p>
       <label for="jname">YOUR NAME</label>
-      <input class="jname" id="jname" name="name" type="text" maxlength="20" autocomplete="given-name" autocapitalize="words" enterkeyhint="go" placeholder="e.g. Priya" required>
+      <input class="jname" id="jname" name="name" type="text" maxlength="20" autocomplete="given-name" autocapitalize="words" enterkeyhint="go" placeholder="e.g. SuPar" required>
       <button class="jbtn" id="jbtn" type="submit">JOIN TEAM ▶</button>
       <p class="jerr" id="jerr" role="alert"></p>
     </form>
+    <div class="rl-row"><button class="rl-link" type="button" data-rules="open">📜 How to play</button></div>
   </section>
 </main>
 
@@ -251,16 +303,35 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
       <button class="bzbtn" id="bzbtn" type="button">⚡ BUZZ!<small>FACE-OFF</small></button>
       <p class="bzhint" id="bzhint">Know the top answer? Buzz first to win the round for your team!</p>
     </div>
+    <div class="bzface" id="bzface" role="status" hidden></div>
     <div class="bzres" id="bzres" role="status" hidden></div>
 
     <div class="banner" id="banner" role="status"></div>
     <ol class="tiles" id="tiles" aria-label="Survey answers"></ol>
   </div>
 
+  <div class="rl-row" style="margin-top:16px"><button class="rl-link" type="button" data-rules="open">📜 How to play</button></div>
   <p class="foot">Answers flip over as the host reveals them.<br><button class="linkbtn" id="leaveBtn" type="button">Not you? Leave the game</button></p>
 </main>
 
 <div class="flash" id="flash" aria-hidden="true"><div class="xs" id="flashXs"></div></div>
+<div class="rl-modal" id="rules" hidden>
+  <div class="rl-sheet" role="dialog" aria-modal="true" aria-labelledby="rlTitle">
+    <div class="rl-head"><h2 class="rl-title" id="rlTitle">How to play</h2><button class="rl-x" type="button" data-rules="close" aria-label="Close rules">✕</button></div>
+    <ol class="rl-list">
+      <li><span class="rl-ic" aria-hidden="true">👥</span><div><b>Two teams</b><p>Enter your name and you’re placed in TEAM MASALA or TEAM TADKA. The host keeps the teams even.</p></div></li>
+      <li><span class="rl-ic" aria-hidden="true">⚡</span><div><b>Face-off</b><p>Each round, both teams nominate one player for the face-off. When the host switches the buzzer on, only those two can buzz – the first to buzz wins the round for their team.</p></div></li>
+      <li><span class="rl-ic" aria-hidden="true">📋</span><div><b>Guess the survey</b><p>The playing team calls out answers to the host. Seven answers are hidden on the board – the more popular the answer, the more points. Right answers flip over on everyone’s phone and the points go straight to your team.</p></div></li>
+      <li><span class="rl-ic" aria-hidden="true">❌</span><div><b>Strikes</b><p>A wrong answer is a strike. <span id="rlStrikes">Three strikes</span> and the other team gets a chance to steal.</p></div></li>
+      <li><span class="rl-ic" aria-hidden="true">🎯</span><div><b>Steal</b><p>The other team huddles and gives ONE answer. If it’s on the board, they steal every point the first team won that round, plus that answer. If not, the first team keeps its points.</p></div></li>
+      <li><span class="rl-ic" aria-hidden="true">🎉</span><div><b>Clear the board</b><p>Find all seven answers before you run out of strikes and you keep the lot.</p></div></li>
+      <li><span class="rl-ic" aria-hidden="true">🔥</span><div><b>Double rounds</b><p>Rounds 4, 8 and 12 are worth double points.</p></div></li>
+      <li><span class="rl-ic" aria-hidden="true">🏆</span><div><b>Final round</b><p>Round 15 is the last. The team with the most points is crowned DESI FEUD Champions!</p></div></li>
+    </ol>
+    <p class="rl-note">Take turns answering within your team. The host’s call is final.</p>
+    <button class="rl-ok" type="button" data-rules="close">Got it! 🪔</button>
+  </div>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <section class="finale" id="final" hidden aria-labelledby="finalTitle">
@@ -322,9 +393,88 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
     clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
   }
 
+  /* ---------- Fireworks behind the landing page (canvas, no libraries) ---------- */
+  const fw = (function () {
+    const cv = $('#fw'), g = cv.getContext && cv.getContext('2d');
+    if (!g) return { start() {}, stop() {} };
+    const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const COLS = ['#ff8f1f', '#ffffff', '#22c06a', '#f5c542', '#ff4fa3', '#ffe08a'];
+    let W = 0, H = 0, dpr = 1, rockets = [], sparks = [], raf = 0, next = 0, on = false;
+    function size() {
+      dpr = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+      cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    const rand = (a, b) => a + Math.random() * (b - a);
+    function launch() {
+      rockets.push({ x: rand(W * 0.1, W * 0.9), y: H + 8, vx: rand(-0.5, 0.5), vy: -rand(9, 12), top: rand(H * 0.1, H * 0.5), c: COLS[(Math.random() * COLS.length) | 0] });
+    }
+    function burst(x, y, c) {
+      const n = W < 400 ? 60 : 80, ring = Math.random() < 0.3, c2 = Math.random() < 0.5 ? c : COLS[(Math.random() * COLS.length) | 0];
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2 + rand(-0.08, 0.08), sp = ring ? 4 : rand(1.2, 5);
+        sparks.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, c: i % 3 ? c : c2, life: 1, fade: rand(0.009, 0.015) });
+      }
+    }
+    function frame(t) {
+      if (!on) return;
+      g.globalCompositeOperation = 'destination-out';          // fade old frames, keep the page background visible
+      g.fillStyle = 'rgba(0,0,0,0.13)'; g.fillRect(0, 0, W, H);
+      g.globalCompositeOperation = 'lighter';
+      if (t > next) { launch(); if (Math.random() < 0.4) launch(); next = t + rand(550, 1100); }
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        const r = rockets[i]; r.x += r.vx; r.y += r.vy; r.vy = Math.min(r.vy + 0.06, -3.5);
+        g.fillStyle = r.c; g.beginPath(); g.arc(r.x, r.y, 2.2, 0, 6.283); g.fill();
+        if (r.y <= r.top) { burst(r.x, r.y, r.c); rockets.splice(i, 1); }
+      }
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const p = sparks[i]; p.x += p.vx; p.y += p.vy; p.vx *= 0.985; p.vy = p.vy * 0.985 + 0.045; p.life -= p.fade;
+        if (p.life <= 0) { sparks.splice(i, 1); continue; }
+        g.globalAlpha = Math.min(1, p.life * 1.4); g.fillStyle = p.c; g.beginPath(); g.arc(p.x, p.y, 2.4, 0, 6.283); g.fill();
+      }
+      g.globalAlpha = 1;
+      raf = requestAnimationFrame(frame);
+    }
+    function still() {                                          // reduced motion: a few frozen bursts, no animation
+      g.clearRect(0, 0, W, H); g.globalCompositeOperation = 'lighter';
+      [[0.22, 0.2], [0.78, 0.16], [0.5, 0.32]].forEach(([fx, fy], k) => {
+        const c = COLS[k * 2], n = 40;
+        for (let i = 0; i < n; i++) { const a = i / n * 6.283, d = 26 + (i % 4) * 9; g.globalAlpha = 0.7; g.fillStyle = c; g.beginPath(); g.arc(W * fx + Math.cos(a) * d, H * fy + Math.sin(a) * d, 1.8, 0, 6.283); g.fill(); }
+      });
+      g.globalAlpha = 1;
+    }
+    addEventListener('resize', () => { if (on) { size(); if (reduce) still(); } });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(raf); } else if (on && !reduce) { raf = requestAnimationFrame(frame); } });
+    return {
+      start() { if (on) return; on = true; cv.hidden = false; size(); if (reduce) still(); else { burst(W * 0.5, H * 0.22, '#f5c542'); raf = requestAnimationFrame(frame); } },
+      stop() { on = false; cancelAnimationFrame(raf); rockets = []; sparks = []; g.clearRect(0, 0, W, H); cv.hidden = true; }
+    };
+  })();
+
+  /* ---------- Rules pop-up ---------- */
+  let rulesFrom = null;
+  function openRules(btn) {
+    const k = P && P.maxStrikes === 2 ? 'Two strikes' : 'Three strikes';   // follows the host's 2/3 strikes setting
+    $('#rlStrikes').textContent = k;
+    rulesFrom = btn || null;
+    $('#rules').hidden = false; document.body.classList.add('lock');
+    $('#rules .rl-x').focus();
+  }
+  function closeRules() {
+    $('#rules').hidden = true;
+    if ($('#final').hidden) document.body.classList.remove('lock');
+    if (rulesFrom) rulesFrom.focus();
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-rules]');
+    if (b) return b.dataset.rules === 'open' ? openRules(b) : closeRules();
+    if (e.target.id === 'rules') closeRules();                            // tap outside the sheet
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#rules').hidden) closeRules(); });
+
   /* ---------- join / leave ---------- */
   function showJoin(err) {
     $('#gameView').hidden = true; $('#joinView').hidden = false; $('#final').hidden = true;
+    fw.start();
     document.body.classList.remove('lock');
     $('#jerr').textContent = err || '';
     $('#jbtn').disabled = false;
@@ -332,6 +482,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   }
   function showGame() {
     $('#joinView').hidden = true; $('#gameView').hidden = false;
+    fw.stop();
     renderMe(); render();
   }
   function join(name, rejoin) {
@@ -429,7 +580,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
     f.classList.remove('show'); void f.offsetWidth; f.classList.add('show');
   }
 
-  let finalShown = false;
+  let finalShown = false, upKey = null;
   function render() {
     if (!me || $('#gameView').hidden) return;
     $('#pkTag').hidden = !(P && P.rating); if (P && P.rating) $('#pkTag').textContent = P.rating;
@@ -478,8 +629,23 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 
     // Buzzer
     const win = (buzzWin && P.buzz && buzzWin.id === P.buzz.id) ? buzzWin : (P.buzz && P.buzz.winner ? P.buzz.winner : null);
-    const open = P.buzz && P.buzz.open && !win;
-    $('#buzz').hidden = !open;
+    // Face-off: only the two nominated players get a BUZZ! button; everyone else sees who's up.
+    const fb = P.buzz || {}, face = fb.face || {};
+    const nomi = ['masala', 'tadka'].filter(t => face[t]).map(t => ({ pid: face[t].pid, name: face[t].name, team: t }));
+    const iAmUp = nomi.some(x => x.pid === me.id);
+    const open = fb.open && !win;
+    $('#buzz').hidden = !(open && iAmUp);
+    const fc = $('#bzface');
+    if (!win && (fb.pending || open) && nomi.length && ph === 'play' && !P.over) {
+      fc.hidden = false;
+      fc.className = 'bzface' + (iAmUp ? ' bzface-me' : '') + (open ? ' bzface-live' : '');
+      fc.innerHTML = '<span class="bzface-t">⚡ FACE-OFF</span><span class="bzface-vs">'
+        + nomi.map(x => '<b class="c-' + x.team + '">' + esc(x.name) + (x.pid === me.id ? ' (you)' : '') + '</b> <small>' + SHORT[x.team] + '</small>').join(' <i>vs</i> ') + '</span>'
+        + '<span class="bzface-s">' + (iAmUp ? (open ? 'Your buzzer is live. Buzz now!' : 'You’re in the face-off! Get ready… the host will switch your buzzer on.')
+                                              : (open ? 'Buzzer is live!' : 'Waiting for the host to switch the buzzer on…')) + '</span>';
+      const key = P.gid + ':' + P.r;
+      if (iAmUp && upKey !== key) { upKey = key; vibe([80, 60, 80]); }
+    } else fc.hidden = true;
     $('#bzbtn').disabled = buzzing;
     const res = $('#bzres');
     if (win && ph === 'play' && !P.over) {

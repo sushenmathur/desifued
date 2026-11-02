@@ -67,7 +67,7 @@ with sync_playwright() as p:
     pg.click('#packPick [data-pack="after-dark"]')
     st = state()
     check('After Dark chosen: pack id stored in state', st and st['pack'] == 'after-dark', st and st.get('pack'))
-    check('save version bumped to 6', st and st['v'] == 6, st and st.get('v'))
+    check('save version is 7', st and st['v'] == 7, st and st.get('v'))
     check('switching pack starts a fresh game (0–0, round 1, no ledger)', sc() == (0, 0) and 'ROUND 1' in pg.text_content('#rnum') and st['ledger'] == [] and st['r'] == 0)
     check('After Dark question on round 1', pg.text_content('#question') in AD_Q, pg.text_content('#question'))
     check('18+ tag shown in header', pg.is_visible('#pkTag') and pg.text_content('#pkTag') == '18+')

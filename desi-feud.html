@@ -223,6 +223,34 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
 .finale .sbtn{min-height:58px;font-size:18px}
 #confetti{position:fixed;inset:0;width:100%;height:100%;z-index:95;pointer-events:none}
 
+/* ---------- Live multiplayer (host): all classes namespaced .mp-* ---------- */
+.mp-strikeset{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:5px 5px 5px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:800;font-size:14px}
+.mp-strikeset .mp-lbl{flex:1;min-width:0}
+.mp-strikeset button{flex:none;width:56px;min-height:48px;border-radius:11px;border:1px solid var(--line);background:var(--card2);font-family:var(--display);font-weight:800;font-size:21px}
+.mp-strikeset button.on{background:linear-gradient(180deg,#ff4d4d,#c4121f);border-color:transparent;color:#fff}
+.mp-buzz{margin-top:10px;padding:9px 12px;border-radius:14px;border:1px dashed var(--line-strong);background:rgba(245,197,66,.06);color:var(--gold2);font-size:14px;font-weight:700;line-height:1.35}
+.mp-buzz[hidden]{display:none}
+.mp-buzz.open{border-style:solid;border-color:var(--gold);animation:pulse 1.4s infinite}
+.mp-panel[hidden]{display:none}
+.mp-live{font-family:var(--body);font-size:11px;font-weight:900;letter-spacing:.06em;color:var(--muted);white-space:nowrap}
+.mp-live.on{color:#8ff0b8}
+.mp-join{margin:0 2px;color:var(--muted);font-size:13.5px;line-height:1.45;text-align:center}
+.mp-join b{color:#fff;font-size:16px;overflow-wrap:anywhere}
+.mp-total{margin:6px 2px 10px;text-align:center;font-size:12.5px;color:var(--muted)}
+.mp-team{margin-top:8px;border-radius:16px;border:1px solid var(--line);border-top:3px solid var(--saffron);background:var(--card);padding:8px 10px}
+.mp-team.tadka{border-top-color:var(--pink)}
+.mp-team h4{margin:2px 2px 6px;font-family:var(--display);font-weight:800;font-size:14px;letter-spacing:.05em;color:#ffb066}
+.mp-team.tadka h4{color:#ff8cc4}
+.mp-team ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.mp-pl{display:flex;align-items:center;gap:8px;min-height:46px}
+.mp-dot{flex:none;width:9px;height:9px;border-radius:50%;background:#59628a}
+.mp-dot.on{background:var(--green)}
+.mp-name{flex:1;min-width:0;font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mp-ib{flex:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font-size:17px;font-weight:800;display:grid;place-items:center}
+.mp-ib:active{background:#1d2c74}
+.mp-empty{min-height:36px;display:flex;align-items:center;padding:0 2px;color:var(--muted);font-size:13px;font-style:italic}
+.mp-pin{display:block;width:100%;min-height:52px;border-radius:14px;border:1px solid var(--line-strong);background:var(--card2);color:#fff;font:800 22px var(--display);text-align:center;letter-spacing:.2em}
+
 /* ---------- Motion ---------- */
 @keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.035)}100%{transform:scale(1)}}
 @keyframes nudge{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
@@ -285,6 +313,8 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
     <div class="qfoot"><span id="playing"></span><span id="pot"></span></div>
   </section>
 
+  <div class="mp-buzz" id="mpBuzz" role="status" hidden></div>
+
   <div class="banner" id="banner"></div>
 
   <ol class="answers" id="answers" aria-label="Survey answers"></ol>
@@ -302,7 +332,20 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
     <button class="ctl" id="c-minus" data-action="adjust" data-sign="-1">− POINTS</button>
     <button class="ctl" id="c-prev" data-action="prev">◀ PREVIOUS ROUND</button>
     <button class="ctl danger" id="c-restart" data-action="restartAsk">⟲ RESTART GAME</button>
+    <div class="mp-strikeset" id="mpStrikeSet" role="group" aria-label="Strikes per round">
+      <span class="mp-lbl">❌ Strikes per round</span>
+      <button data-action="setMax" data-n="2" aria-label="2 strikes per round">2</button>
+      <button data-action="setMax" data-n="3" aria-label="3 strikes per round">3</button>
+    </div>
   </div>
+
+  <section class="mp-panel" id="mpPanel" hidden aria-labelledby="mpTitle">
+    <h3 class="section-title" id="mpTitle">Players <span class="mp-live" id="mpLive">○ CONNECTING</span></h3>
+    <p class="mp-join">Players join on their phones at<br><b id="mpUrl"></b></p>
+    <p class="mp-total" id="mpTotal">Waiting for players</p>
+    <div class="mp-team masala"><h4>TEAM MASALA · <span id="mpCount-masala">0</span></h4><ul id="mpList-masala"></ul></div>
+    <div class="mp-team tadka"><h4>TEAM TADKA · <span id="mpCount-tadka">0</span></h4><ul id="mpList-tadka"></ul></div>
+  </section>
 
   <details class="notes" id="notes">
     <summary><span aria-hidden="true">📝</span><span class="grow" id="notesLabel">Host notes</span><span class="dot" id="notesDot" hidden></span><span class="chev" aria-hidden="true">▾</span></summary>
@@ -356,6 +399,18 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
   </div>
 </div>
 
+<div class="modal" id="pinModal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
+    <h3 class="sheet-title" id="pinTitle">Host PIN</h3>
+    <p class="sheet-sub">This game server is protected. Enter its HOST_PIN to control the game.</p>
+    <input class="mp-pin" id="pinInput" type="password" autocomplete="off" autocapitalize="off" aria-label="Host PIN">
+    <div class="sheet-actions">
+      <button class="sbtn" data-action="closeModal">Cancel</button>
+      <button class="sbtn primary" data-action="pinSave">Unlock</button>
+    </div>
+  </div>
+</div>
+
 <section class="finale" id="final" hidden aria-labelledby="finalTitle">
   <div class="final-inner">
     <div class="trophy" aria-hidden="true">🏆</div>
@@ -404,10 +459,12 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
   /* ================= State =================
      ledger = every scoring event, in order. Scores and "found" answers are derived from it,
      so undo is just "remove the last event for this round". */
-  function fresh(sound) {
+  const newGid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  function fresh(sound, maxStrikes) {
     return {
-      v: 1, r: 0, final: false, sound: sound !== false, ledger: [],
-      rounds: ROUNDS.map((_, i) => ({ active: i % 2 ? 'tadka' : 'masala', strikes: 0, stealing: false, stealFrom: null, notes: '' }))
+      v: 2, r: 0, final: false, sound: sound !== false, ledger: [],
+      maxStrikes: maxStrikes === 2 ? 2 : 3, gid: newGid(),
+      rounds: ROUNDS.map((_, i) => ({ active: i % 2 ? 'tadka' : 'masala', strikes: 0, stealing: false, stealFrom: null, notes: '', buzz: null, buzzN: 0 }))
     };
   }
   function load() {
@@ -415,14 +472,20 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
       const raw = localStorage.getItem(KEY);
       if (!raw) return null;
       const s = JSON.parse(raw);
-      if (!s || s.v !== 1 || !Array.isArray(s.ledger) || !Array.isArray(s.rounds) || s.rounds.length !== ROUNDS.length) return null;
+      if (s && s.v === 1) { s.v = 2; s.maxStrikes = 3; s.gid = newGid(); } // v1 save → v2: same game, new fields
+      if (!s || s.v !== 2 || !Array.isArray(s.ledger) || !Array.isArray(s.rounds) || s.rounds.length !== ROUNDS.length) return null;
       if (typeof s.r !== 'number' || s.r < 0 || s.r > LAST) s.r = 0;
+      if (s.maxStrikes !== 2) s.maxStrikes = 3;
+      if (!s.gid) s.gid = newGid();
       return s;
     } catch (e) { return null; }
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage unavailable: play continues */ } }
 
   let S = load() || fresh(true);
+  const maxK = () => S.maxStrikes;            // strikes per round: 2 or 3 (host setting)
+  const kWord = () => (maxK() === 2 ? 'TWO' : 'THREE');
+  const kWordLc = () => (maxK() === 2 ? 'Two' : 'Three');
 
   function scores() {
     const sc = { masala: 0, tadka: 0 };
@@ -450,7 +513,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
     if (resolved) phase = resolved.type === 'steal' ? 'stolen' : 'defended';
     else if (allFound) phase = 'cleared';
     else if (rs.stealing) phase = 'steal';
-    else if (rs.strikes >= 3) phase = 'strikes';
+    else if (rs.strikes >= S.maxStrikes) phase = 'strikes';
     else phase = 'play';
     const over = phase === 'stolen' || phase === 'defended' || phase === 'cleared';
     return { rs, entries, found, banked, resolved, phase, over, pot };
@@ -522,7 +585,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
   }
   function toTop() { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); } }
 
-  function commit() { save(); render(); }
+  function commit() { save(); render(); publish(); }
 
   /* ================= Game actions ================= */
   let popIndex = null;
@@ -532,7 +595,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
     if (!(i >= 0 && i < rd.a.length)) return;
     if (I.found[i]) { nudge(i); toast('Already awarded ✓'); return; }
     if (I.over) { nudge(i); toast(S.r === LAST ? 'Round over. Tap 🏆 FINAL RESULTS' : 'Round over. Tap NEXT ROUND ▶'); return; }
-    if (I.phase === 'strikes') { nudge(i); toast('Three strikes. Tap 🎯 STEAL first'); return; }
+    if (I.phase === 'strikes') { nudge(i); toast(kWordLc() + ' strikes. Tap 🎯 STEAL first'); return; }
     const pts = rd.a[i][1] * multOf(S.r);
     if (I.phase === 'steal') {
       const from = I.rs.stealFrom, to = I.rs.active, bank = I.banked[from];
@@ -565,7 +628,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
       const I = info();
       if (I.over) return toast('Round over');
       if (I.phase === 'steal') return toast('Wrong steal answer? Tap STEAL FAIL');
-      if (I.rs.strikes >= 3) return toast('Already 3 strikes. Tap 🎯 STEAL');
+      if (I.rs.strikes >= maxK()) return toast('Already ' + maxK() + ' strikes. Tap 🎯 STEAL');
       I.rs.strikes++;
       fx.buzz();
       flashStrikes(I.rs.strikes);
@@ -577,7 +640,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
       if (!(I.phase === 'play' || I.phase === 'strikes')) return toast('Strikes are locked right now');
       if (!I.rs.strikes) return toast('No strikes yet');
       I.rs.strikes--;
-      toast('Strike removed (' + I.rs.strikes + '/3)');
+      toast('Strike removed (' + I.rs.strikes + '/' + maxK() + ')');
       commit();
     },
 
@@ -608,7 +671,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
 
     steal() {
       const I = info();
-      if (I.phase !== 'strikes') return toast('STEAL unlocks after 3 strikes');
+      if (I.phase !== 'strikes') return toast('STEAL unlocks after ' + maxK() + ' strikes');
       I.rs.stealFrom = I.rs.active;
       I.rs.active = other(I.rs.active);
       I.rs.stealing = true;
@@ -706,6 +769,36 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
     playAgain() { restart(); },
     finalBack() { S.final = false; commit(); },
 
+    reopenBuzz() {
+      const I = info();
+      if (!(I.phase === 'play' && I.entries.length === 0 && I.rs.strikes === 0)) return toast('The buzzer only re-opens before any answer or strike');
+      I.rs.buzz = null;
+      I.rs.buzzN = (I.rs.buzzN || 0) + 1;
+      toast('⚡ Buzzer re-opened');
+      commit();
+    },
+    mpMove(b) {
+      hostPost('/api/move', { id: b.dataset.id, team: b.dataset.team }).then(() => toast('Moved to ' + TEAM[b.dataset.team])).catch(() => {});
+    },
+    mpKick(b) {
+      hostPost('/api/kick', { id: b.dataset.id }).then(() => toast('Player removed')).catch(() => {});
+    },
+    pinSave() {
+      NET.pin = $('#pinInput').value.trim();
+      try { localStorage.setItem(PIN_KEY, NET.pin); } catch (e) { /* ignore */ }
+      closeModals();
+      publish();
+    },
+
+    setMax(b) {
+      const n = +b.dataset.n === 2 ? 2 : 3;
+      if (S.maxStrikes === n) return;
+      S.maxStrikes = n;
+      S.rounds.forEach(rs => { if (rs.strikes > n) rs.strikes = n; });
+      toast(n + ' strikes per round');
+      commit();
+    },
+
     sound() {
       S.sound = !S.sound;
       commit();
@@ -714,7 +807,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
   };
 
   function restart() {
-    S = fresh(S.sound);
+    S = fresh(S.sound, S.maxStrikes);
     prevSc = null;
     notesRound = -1;
     $('#notes').open = false;
@@ -767,8 +860,9 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
 
     // Strikes
     const sx = $('#strikes');
-    Array.prototype.forEach.call(sx.children, (x, k) => x.classList.toggle('on', k < I.rs.strikes));
-    sx.setAttribute('aria-label', 'Strikes: ' + I.rs.strikes + ' of 3. Tap to remove one.');
+    Array.prototype.forEach.call(sx.children, (x, k) => { x.classList.toggle('on', k < I.rs.strikes); x.hidden = k >= maxK(); });
+    sx.setAttribute('aria-label', 'Strikes: ' + I.rs.strikes + ' of ' + maxK() + '. Tap to remove one.');
+    document.querySelectorAll('#mpStrikeSet [data-n]').forEach(b => { const on = +b.dataset.n === maxK(); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
 
     // Question card
     $('#rnum').innerHTML = 'ROUND ' + (S.r + 1) + ' <small>of ' + ROUNDS.length + '</small>';
@@ -782,17 +876,30 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
       : (ph === 'steal' ? '🎯 <b class="c-' + act + '">' + TEAM[act] + '</b> stealing' : '▶ <b class="c-' + act + '">' + TEAM[act] + '</b> playing');
     $('#pot').innerHTML = 'Round pot <b>' + I.pot + '</b>';
 
+    // Live buzzer status (only when players are connected through server.mjs)
+    const bz = $('#mpBuzz');
+    if (!NET.on || S.final) bz.hidden = true;
+    else if (buzzOpen(I)) {
+      bz.hidden = false; bz.className = 'mp-buzz open';
+      bz.innerHTML = '⚡ <b>Buzzer is live.</b> First team to buzz plays this round.';
+    } else if (I.rs.buzz) {
+      const canRe = ph === 'play' && I.entries.length === 0 && I.rs.strikes === 0;
+      bz.hidden = false; bz.className = 'mp-buzz';
+      bz.innerHTML = '⚡ <b class="c-' + I.rs.buzz.team + '">' + esc(I.rs.buzz.name) + '</b> buzzed first for ' + SHORT[I.rs.buzz.team]
+        + (canRe ? '<button class="linkbtn" data-action="reopenBuzz">Re-open buzzer</button>' : '');
+    } else bz.hidden = true;
+
     // Status banner
     const bn = $('#banner');
     let bh = '', bc = 'banner';
     if (ph === 'play') {
       bc += ' hint';
       bh = I.rs.strikes
-        ? 'Strike ' + I.rs.strikes + ' of 3. Right answer? <b>Tap it below.</b> Wrong? <b>❌ STRIKE</b>.'
+        ? 'Strike ' + I.rs.strikes + ' of ' + maxK() + '. Right answer? <b>Tap it below.</b> Wrong? <b>❌ STRIKE</b>.'
         : 'Answer called out? <b>Tap it below.</b> Wrong? <b>❌ STRIKE</b>.' + (m > 1 ? ' Points are doubled automatically.' : '');
     } else if (ph === 'strikes') {
       bc += ' alert';
-      bh = '<span class="big">🚨 THREE STRIKES! STEAL CHANCE</span><b class="c-' + other(act) + '">' + TEAM[other(act)] + '</b> can steal <b>' + I.banked[act] + '</b> points. Tap <b>🎯 STEAL</b>.';
+      bh = '<span class="big">🚨 ' + kWord() + ' STRIKES! STEAL CHANCE</span><b class="c-' + other(act) + '">' + TEAM[other(act)] + '</b> can steal <b>' + I.banked[act] + '</b> points. Tap <b>🎯 STEAL</b>.';
     } else if (ph === 'steal') {
       const from = I.rs.stealFrom;
       bc += ' steal';
@@ -882,6 +989,118 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
     }
   }
 
+  /* ================= Live mode =================
+     Switches on only when this page is served by server.mjs (probe /api/hello). From file:// or
+     anywhere else the game is exactly the offline host controller. The host stays authoritative:
+     it sends a public view (unrevealed answers stripped) after every change. */
+  const PIN_KEY = 'desi-feud-pin';
+  const NET = { on: false, live: false, players: [], pin: '', timer: null };
+  try { NET.pin = localStorage.getItem(PIN_KEY) || ''; } catch (e) { /* ignore */ }
+
+  const buzzId = r => S.gid + ':' + r + '.' + (S.rounds[r].buzzN || 0);
+  function buzzOpen(I) {
+    return NET.on && !S.final && I.phase === 'play' && I.entries.length === 0 && I.rs.strikes === 0 && !I.rs.buzz;
+  }
+
+  function publicView() {
+    const I = info(), rd = ROUNDS[S.r], sc = scores(), act = I.rs.active, ph = I.phase, m = multOf(S.r);
+    let amount = 0, team = act;
+    if (ph === 'strikes') { amount = I.banked[act]; team = other(act); }
+    else if (ph === 'steal') amount = I.banked[I.rs.stealFrom];
+    else if (ph === 'stolen') { amount = I.resolved.bank + I.resolved.pts; team = I.resolved.to; }
+    else if (ph === 'defended') { amount = I.banked[I.resolved.from]; team = I.resolved.from; }
+    const tiles = rd.a.map((pair, i) => {
+      const f = I.found[i];
+      if (f) return { n: i + 1, text: pair[0], pts: f.pts, team: f.team, stolen: !!f.stolen };
+      if (I.over) return { n: i + 1, text: pair[0], pts: pair[1] * m, missed: true }; // round over: show the rest
+      return { n: i + 1 };                                                              // hidden: no text, no points
+    });
+    return {
+      gid: S.gid, seq: performance.timeOrigin + performance.now(),
+      r: S.r, total: ROUNDS.length, q: rd.q, x: m, fin: !!rd.fin, last: S.r === LAST,
+      final: S.final, scores: sc,
+      winner: sc.masala > sc.tadka ? 'masala' : sc.tadka > sc.masala ? 'tadka' : null,
+      strikes: I.rs.strikes, maxStrikes: maxK(), active: act, phase: ph, over: I.over, pot: I.pot,
+      amount: amount, team: team, tiles: tiles,
+      buzz: { id: buzzId(S.r), open: buzzOpen(I), winner: I.rs.buzz || null }
+    };
+  }
+
+  function hostPost(path, body) {
+    return fetch(path, { method: 'POST', headers: { 'content-type': 'application/json', 'x-host-pin': NET.pin }, body: JSON.stringify(body) })
+      .then(r => {
+        if (r.status === 401) { askPin(); throw new Error('pin'); }
+        if (!r.ok) throw new Error('http ' + r.status);
+        return r.json();
+      });
+  }
+  function publish() {
+    if (!NET.on) return;
+    clearTimeout(NET.timer);
+    NET.timer = setTimeout(() => {
+      hostPost('/api/state', publicView()).then(() => setLive(true)).catch(e => { if (e.message !== 'pin') setLive(false); });
+    }, 0);
+  }
+  function setLive(on) {
+    NET.live = on;
+    const el = $('#mpLive');
+    el.textContent = on ? '● LIVE' : '○ RECONNECTING';
+    el.classList.toggle('on', on);
+  }
+  function askPin() {
+    if (document.querySelectorAll('.modal:not([hidden])').length) return;
+    $('#pinInput').value = '';
+    openModal('#pinModal');
+    setTimeout(() => $('#pinInput').focus(), 50);
+  }
+
+  function onBuzz(b) {
+    if (!b || b.id !== buzzId(S.r)) return;
+    const I = info();
+    if (!buzzOpen(I)) return;
+    I.rs.buzz = { name: String(b.name).slice(0, 20), team: b.team === 'tadka' ? 'tadka' : 'masala', pid: String(b.pid || '') };
+    I.rs.active = I.rs.buzz.team;
+    fx.ding();
+    toast('⚡ ' + I.rs.buzz.name + ' buzzed first · ' + TEAM[I.rs.buzz.team] + ' plays');
+    commit();
+  }
+
+  function renderPlayers() {
+    ['masala', 'tadka'].forEach(t => {
+      const list = NET.players.filter(p => p.team === t);
+      $('#mpCount-' + t).textContent = list.length;
+      $('#mpList-' + t).innerHTML = list.length ? list.map(p => {
+        const n = esc(p.name), id = esc(p.id);
+        return '<li class="mp-pl"><span class="mp-dot' + (p.online ? ' on' : '') + '" aria-hidden="true"></span>'
+          + '<span class="mp-name">' + n + '</span>'
+          + '<button class="mp-ib" data-action="mpMove" data-id="' + id + '" data-team="' + other(t) + '" aria-label="Move ' + n + ' to ' + TEAM[other(t)] + '">⇄</button>'
+          + '<button class="mp-ib" data-action="mpKick" data-id="' + id + '" aria-label="Remove ' + n + '">✕</button></li>';
+      }).join('') : '<li class="mp-empty">No players yet</li>';
+    });
+    const n = NET.players.length;
+    $('#mpTotal').textContent = n ? n + (n === 1 ? ' player' : ' players') + ' joined' : 'Waiting for players…';
+  }
+
+  function netStart() {
+    fetch('/api/hello', { cache: 'no-store' })
+      .then(r => (r.ok ? r.json() : null))
+      .then(j => {
+        if (!j || j.app !== 'desi-feud') return;
+        NET.on = true;
+        $('#mpPanel').hidden = false;
+        $('#mpUrl').textContent = location.origin + '/';
+        renderPlayers();
+        const es = new EventSource('/api/events?role=host');
+        es.onopen = () => { setLive(true); publish(); };
+        es.onerror = () => setLive(false);
+        es.addEventListener('players', ev => { try { NET.players = JSON.parse(ev.data) || []; } catch (e) { NET.players = []; } renderPlayers(); });
+        es.addEventListener('buzz', ev => { try { onBuzz(JSON.parse(ev.data)); } catch (e) { /* ignore */ } });
+        render();
+        publish();
+      })
+      .catch(() => { /* offline / not served by server.mjs: plain host controller */ });
+  }
+
   /* ================= Confetti ================= */
   function confetti() {
     if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -928,7 +1147,10 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
     if (fn) fn(b);
   });
   document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m) closeModals(); }));
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModals(); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeModals();
+    if (e.key === 'Enter' && e.target && e.target.id === 'pinInput') A.pinSave();
+  });
   $('#adjAmt').addEventListener('input', e => { adj.amt = Math.min(999, Math.max(0, parseInt(e.target.value, 10) || 0)); paintAdj(); });
   $('#notesText').addEventListener('input', e => {
     S.rounds[S.r].notes = e.target.value;
@@ -937,6 +1159,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
   });
 
   render();
+  if (/^https?:$/.test(location.protocol)) netStart();
 })();
 </script>
 </body>

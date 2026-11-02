@@ -36,4 +36,12 @@ Sushen. He prefers concise, action-oriented updates and expects things to be ver
 ## Decisions
 
 - 2026-11-02: v1 shipped as a single offline HTML file, published as a claude.ai artifact.
-- *(Add Phase 2 direction and sync choice here.)*
+- 2026-11-02 (Phase 2, Sushen): **Direction = multiplayer player view on each player's own phone**, not a TV board.
+  - Landing page asks for a name; JOIN auto-balances the player into the smaller team. The host sees the player list and can move or remove players.
+  - Player view shows the question with **hidden answers** that flip when the host taps them, plus scores and strikes.
+  - **Face-off buzzer at the start of every round**: the first buzz sets the playing team; the host can still override with SWITCH.
+  - **Strikes per round configurable by the host: 2 or 3** (default 3). This relaxes the fixed "3 strikes" rule at Sushen's request.
+- 2026-11-02 (Phase 2, Sushen): **Sync = zero-dependency Node relay deployed to a free cloud host** (Render/Fly/Railway). This **relaxes "no backend / no internet"** for multiplayer only.
+  - The host page stays authoritative (ledger in localStorage) and still works fully offline from `file://` with no server.
+  - Players get a separate `player.html` that never receives unrevealed answers (the host sends a sanitised public view), so view-source can't leak answers.
+  - Optional `HOST_PIN` env var protects host-only endpoints on a public URL.

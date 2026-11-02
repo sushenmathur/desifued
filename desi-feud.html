@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#060b24">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>DESI FEUD · Survey Says… Indian Family Edition!</title>
+<title>Sushen’s DESI FEUD · Survey Says… Indian Family Edition!</title>
 <style>
 :root{
   --bg:#060b24;
@@ -59,6 +59,8 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
 .brand{display:flex;align-items:center;gap:10px;padding:8px 0 10px}
 .brand-text{flex:1;min-width:0}
 .logo{margin:0;display:flex;align-items:center;gap:8px;font-family:var(--display);font-weight:800;font-style:italic;font-size:clamp(30px,9vw,42px);line-height:1;letter-spacing:.01em}
+.logo-lockup{display:flex;flex-direction:column;min-width:0}
+.logo-owner{display:block;font-size:max(10px,.36em);font-style:normal;font-weight:800;letter-spacing:.2em;line-height:1.1;margin:0 0 .12em .1em;color:var(--gold2)}
 .logo .flag{font-style:normal;font-size:.7em}
 .logo .word{background:linear-gradient(180deg,#fff6d6 0%,var(--gold) 52%,var(--saffron) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;padding-right:.08em}
 .tagline{margin:5px 0 0;color:var(--muted);font-size:14px;font-style:italic}
@@ -289,7 +291,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
   <div class="toran" aria-hidden="true"></div>
   <header class="brand">
     <div class="brand-text">
-      <h1 class="logo"><span class="flag" aria-hidden="true">🇮🇳</span><span class="word">DESI FEUD</span></h1>
+      <h1 class="logo"><span class="flag" aria-hidden="true">🇮🇳</span><span class="logo-lockup"><span class="logo-owner">SUSHEN’S</span><span class="word">DESI FEUD</span></span></h1>
       <p class="tagline">Survey Says… Indian Family Edition!</p>
     </div>
     <button class="icon-btn" id="soundBtn" data-action="sound" aria-label="Sound on">🔊</button>
@@ -414,7 +416,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
 <section class="finale" id="final" hidden aria-labelledby="finalTitle">
   <div class="final-inner">
     <div class="trophy" aria-hidden="true">🏆</div>
-    <h2 class="final-title" id="finalTitle">DESI FEUD CHAMPIONS</h2>
+    <h2 class="final-title" id="finalTitle">SUSHEN’S<br>DESI FEUD CHAMPIONS</h2>
     <div class="fs masala" id="fs-masala"><span class="fsn">TEAM MASALA</span><span class="fsv"><span class="n">0</span> <small>POINTS</small></span></div>
     <div class="fs tadka" id="fs-tadka"><span class="fsn">TEAM TADKA</span><span class="fsv"><span class="n">0</span> <small>POINTS</small></span></div>
     <p class="winner" id="winner"></p>

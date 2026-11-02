@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#060b24">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>DESI FEUD · Player</title>
+<title>Sushen’s DESI FEUD · Player</title>
 <!-- Player view. Holds NO survey answers: it only shows what the host has revealed. -->
 <style>
 :root{
@@ -39,6 +39,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .wrap{max-width:560px;margin:0 auto;padding:0 12px calc(28px + env(safe-area-inset-bottom,0px))}
 .toran{height:16px;margin:0 -12px;border-top:2px solid var(--gold);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='54' height='16' viewBox='0 0 54 16'%3E%3Cpath d='M0 0h18L9 14z' fill='%23ff8f1f'/%3E%3Cpath d='M18 0h18l-9 14z' fill='%23ffffff'/%3E%3Cpath d='M36 0h18l-9 14z' fill='%2322c06a'/%3E%3C/svg%3E") repeat-x center top}
 .logo{margin:0;display:flex;align-items:center;gap:8px;font-family:var(--display);font-weight:800;font-style:italic;line-height:1;letter-spacing:.01em}
+.logo-lockup{display:flex;flex-direction:column;min-width:0}
+.logo-owner{display:block;font-size:max(10px,.36em);font-style:normal;font-weight:800;letter-spacing:.2em;line-height:1.1;margin:0 0 .12em .1em;color:var(--gold2)}
 .logo .flag{font-style:normal;font-size:.7em}
 .logo .word{background:linear-gradient(180deg,#fff6d6 0%,var(--gold) 52%,var(--saffron) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;padding-right:.08em}
 .c-masala{color:#ffb066}.c-tadka{color:#ff8cc4}
@@ -196,7 +198,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 <main class="wrap" id="joinView">
   <div class="toran" aria-hidden="true"></div>
   <section class="join">
-    <h1 class="logo"><span class="flag" aria-hidden="true">🇮🇳</span><span class="word">DESI FEUD</span></h1>
+    <h1 class="logo"><span class="flag" aria-hidden="true">🇮🇳</span><span class="logo-lockup"><span class="logo-owner">SUSHEN’S</span><span class="word">DESI FEUD</span></span></h1>
     <p class="tagline">Survey Says… Indian Family Edition!</p>
     <div class="jteams" aria-hidden="true"><span class="m">MASALA</span><span class="t">TADKA</span></div>
     <form class="jcard" id="joinForm" novalidate>
@@ -214,7 +216,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 <main class="wrap" id="gameView" hidden>
   <div class="toran" aria-hidden="true"></div>
   <header class="top">
-    <h1 class="logo"><span class="flag" aria-hidden="true">🇮🇳</span><span class="word">DESI FEUD</span></h1>
+    <h1 class="logo"><span class="flag" aria-hidden="true">🇮🇳</span><span class="logo-lockup"><span class="logo-owner">SUSHEN’S</span><span class="word">DESI FEUD</span></span></h1>
     <div class="me"><b id="meName"></b><span id="meTeam"></span><span class="live" id="live">○ CONNECTING</span></div>
   </header>
 
@@ -254,7 +256,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 <section class="finale" id="final" hidden aria-labelledby="finalTitle">
   <div class="final-inner">
     <div class="trophy" aria-hidden="true">🏆</div>
-    <h2 class="final-title" id="finalTitle">DESI FEUD CHAMPIONS</h2>
+    <h2 class="final-title" id="finalTitle">SUSHEN’S<br>DESI FEUD CHAMPIONS</h2>
     <div class="fs masala" id="fs-masala"><span class="fsn">TEAM MASALA</span><span class="fsv"><span class="n">0</span> <small>POINTS</small></span></div>
     <div class="fs tadka" id="fs-tadka"><span class="fsn">TEAM TADKA</span><span class="fsv"><span class="n">0</span> <small>POINTS</small></span></div>
     <p class="winner" id="winner"></p>

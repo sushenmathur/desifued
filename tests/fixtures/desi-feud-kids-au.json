@@ -1,0 +1,546 @@
+{
+  "pack": "DESI FEUD: Kids Edition",
+  "id": "kids-au",
+  "version": 1,
+  "rating": "Kids 6–10",
+  "tagline": "Survey Says… Kids Edition!",
+  "description": "Simple, everyday questions for Australian kids aged 6–10. Not Indian-themed. Short answers that are easy for kids to guess and for the host to match.",
+  "format": "Each round matches the game's ROUNDS entries: q = question, a = [answer, points] (7 answers, highest first, totalling 100), x: 2 = double points, fin: true = final round. 'round' and 'theme' are extra metadata.",
+  "doubleRounds": [
+    4,
+    8,
+    12
+  ],
+  "finalRound": 15,
+  "rounds": [
+    {
+      "round": 1,
+      "theme": "kids",
+      "q": "Name an Australian animal.",
+      "a": [
+        [
+          "Kangaroo",
+          30
+        ],
+        [
+          "Koala",
+          25
+        ],
+        [
+          "Wombat",
+          12
+        ],
+        [
+          "Emu",
+          10
+        ],
+        [
+          "Platypus",
+          10
+        ],
+        [
+          "Kookaburra",
+          8
+        ],
+        [
+          "Echidna",
+          5
+        ]
+      ]
+    },
+    {
+      "round": 2,
+      "theme": "kids",
+      "q": "Name something you take to the beach.",
+      "a": [
+        [
+          "Sunscreen",
+          25
+        ],
+        [
+          "Towel",
+          20
+        ],
+        [
+          "Bucket and spade",
+          15
+        ],
+        [
+          "Hat",
+          12
+        ],
+        [
+          "Boogie board",
+          10
+        ],
+        [
+          "Snacks",
+          10
+        ],
+        [
+          "Thongs",
+          8
+        ]
+      ]
+    },
+    {
+      "round": 3,
+      "theme": "kids",
+      "q": "Name something you’d find in a school lunchbox.",
+      "a": [
+        [
+          "Sandwich",
+          30
+        ],
+        [
+          "Fruit",
+          20
+        ],
+        [
+          "Muesli bar",
+          15
+        ],
+        [
+          "Yoghurt",
+          12
+        ],
+        [
+          "Chips",
+          10
+        ],
+        [
+          "Cheese and crackers",
+          8
+        ],
+        [
+          "Water bottle",
+          5
+        ]
+      ]
+    },
+    {
+      "round": 4,
+      "theme": "kids",
+      "q": "Name a cartoon kids love to watch.",
+      "x": 2,
+      "a": [
+        [
+          "Bluey",
+          35
+        ],
+        [
+          "SpongeBob SquarePants",
+          15
+        ],
+        [
+          "Pokémon",
+          15
+        ],
+        [
+          "Paw Patrol",
+          12
+        ],
+        [
+          "Peppa Pig",
+          10
+        ],
+        [
+          "Octonauts",
+          8
+        ],
+        [
+          "Gabby’s Dollhouse",
+          5
+        ]
+      ]
+    },
+    {
+      "round": 5,
+      "theme": "kids",
+      "q": "Name something you do at a birthday party.",
+      "a": [
+        [
+          "Eat cake",
+          30
+        ],
+        [
+          "Play games",
+          20
+        ],
+        [
+          "Open presents",
+          15
+        ],
+        [
+          "Sing Happy Birthday",
+          12
+        ],
+        [
+          "Pass the parcel",
+          10
+        ],
+        [
+          "Eat fairy bread",
+          8
+        ],
+        [
+          "Bounce on the jumping castle",
+          5
+        ]
+      ]
+    },
+    {
+      "round": 6,
+      "theme": "kids",
+      "q": "Name a sport Aussie kids play.",
+      "a": [
+        [
+          "Soccer",
+          25
+        ],
+        [
+          "Cricket",
+          20
+        ],
+        [
+          "AFL",
+          15
+        ],
+        [
+          "Netball",
+          12
+        ],
+        [
+          "Swimming",
+          10
+        ],
+        [
+          "Basketball",
+          10
+        ],
+        [
+          "Rugby league",
+          8
+        ]
+      ]
+    },
+    {
+      "round": 7,
+      "theme": "kids",
+      "q": "Name something that’s green.",
+      "a": [
+        [
+          "Grass",
+          30
+        ],
+        [
+          "Frog",
+          20
+        ],
+        [
+          "Leaves",
+          15
+        ],
+        [
+          "Broccoli",
+          12
+        ],
+        [
+          "Green apple",
+          10
+        ],
+        [
+          "Crocodile",
+          8
+        ],
+        [
+          "Peas",
+          5
+        ]
+      ]
+    },
+    {
+      "round": 8,
+      "theme": "kids",
+      "q": "Name something you do before bed.",
+      "x": 2,
+      "a": [
+        [
+          "Brush your teeth",
+          35
+        ],
+        [
+          "Put on pyjamas",
+          20
+        ],
+        [
+          "Have a bath or shower",
+          15
+        ],
+        [
+          "Read a book",
+          12
+        ],
+        [
+          "Go to the toilet",
+          8
+        ],
+        [
+          "Say goodnight",
+          5
+        ],
+        [
+          "Turn off the light",
+          5
+        ]
+      ]
+    },
+    {
+      "round": 9,
+      "theme": "kids",
+      "q": "Name a flavour of ice-cream.",
+      "a": [
+        [
+          "Chocolate",
+          30
+        ],
+        [
+          "Vanilla",
+          25
+        ],
+        [
+          "Strawberry",
+          15
+        ],
+        [
+          "Cookies and cream",
+          10
+        ],
+        [
+          "Mint choc chip",
+          8
+        ],
+        [
+          "Bubblegum",
+          7
+        ],
+        [
+          "Rainbow",
+          5
+        ]
+      ]
+    },
+    {
+      "round": 10,
+      "theme": "kids",
+      "q": "Name something you’d find at a playground.",
+      "a": [
+        [
+          "Slide",
+          30
+        ],
+        [
+          "Swings",
+          25
+        ],
+        [
+          "Monkey bars",
+          15
+        ],
+        [
+          "Sandpit",
+          12
+        ],
+        [
+          "Seesaw",
+          8
+        ],
+        [
+          "Flying fox",
+          5
+        ],
+        [
+          "Climbing net",
+          5
+        ]
+      ]
+    },
+    {
+      "round": 11,
+      "theme": "kids",
+      "q": "Name a job you want when you grow up.",
+      "a": [
+        [
+          "Vet",
+          20
+        ],
+        [
+          "Police officer",
+          18
+        ],
+        [
+          "Teacher",
+          15
+        ],
+        [
+          "Doctor",
+          14
+        ],
+        [
+          "Firefighter",
+          13
+        ],
+        [
+          "YouTuber",
+          12
+        ],
+        [
+          "Astronaut",
+          8
+        ]
+      ]
+    },
+    {
+      "round": 12,
+      "theme": "kids",
+      "q": "Name something you eat at a barbecue.",
+      "x": 2,
+      "a": [
+        [
+          "Sausages",
+          35
+        ],
+        [
+          "Burgers",
+          20
+        ],
+        [
+          "Steak",
+          12
+        ],
+        [
+          "Chicken",
+          10
+        ],
+        [
+          "Salad",
+          10
+        ],
+        [
+          "Corn on the cob",
+          8
+        ],
+        [
+          "Prawns",
+          5
+        ]
+      ]
+    },
+    {
+      "round": 13,
+      "theme": "kids",
+      "q": "Name something fun to do on a rainy day.",
+      "a": [
+        [
+          "Watch TV",
+          25
+        ],
+        [
+          "Play board games",
+          20
+        ],
+        [
+          "Jump in puddles",
+          15
+        ],
+        [
+          "Build a cubby house",
+          12
+        ],
+        [
+          "Colouring in",
+          10
+        ],
+        [
+          "Play video games",
+          10
+        ],
+        [
+          "Bake cookies",
+          8
+        ]
+      ]
+    },
+    {
+      "round": 14,
+      "theme": "kids",
+      "q": "Name an Aussie animal or bug you stay away from.",
+      "a": [
+        [
+          "Spiders",
+          30
+        ],
+        [
+          "Snakes",
+          20
+        ],
+        [
+          "Swooping magpies",
+          15
+        ],
+        [
+          "Mosquitoes",
+          12
+        ],
+        [
+          "Crocodiles",
+          10
+        ],
+        [
+          "Jellyfish",
+          8
+        ],
+        [
+          "Bull ants",
+          5
+        ]
+      ]
+    },
+    {
+      "round": 15,
+      "theme": "kids",
+      "q": "Name the best thing about summer in Australia.",
+      "fin": true,
+      "a": [
+        [
+          "Going to the beach",
+          30
+        ],
+        [
+          "Ice-cream",
+          20
+        ],
+        [
+          "Swimming pool",
+          15
+        ],
+        [
+          "School holidays",
+          12
+        ],
+        [
+          "Christmas",
+          10
+        ],
+        [
+          "Backyard cricket",
+          8
+        ],
+        [
+          "Mangoes",
+          5
+        ]
+      ]
+    }
+  ]
+}

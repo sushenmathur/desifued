@@ -9,6 +9,11 @@ from playwright.sync_api import sync_playwright
 import json, os, pathlib, socket, subprocess, time, urllib.request, urllib.error
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+# Expected questions/answers come from the default Family pack (first game = pack order).
+R = json.loads((ROOT / 'tests' / 'fixtures' / 'desi-feud-family-v2.json').read_text(encoding='utf-8'))['rounds']
+Q1, Q2 = R[0]['q'], R[1]['q']
+A0, A1 = R[0]['a'][0][0], R[0]['a'][1][0]
+P0, P2 = R[0]['a'][0][1], R[0]['a'][2][1]
 fails = []
 def check(name, cond, extra=''):
     print(('PASS ' if cond else 'FAIL ') + name + (('  ' + str(extra)) if extra != '' else ''))
@@ -60,7 +65,7 @@ try:
         # ---------- waiting room (host) ----------
         check('host opens in the waiting room', 'WAITING ROOM' in H.text_content('#banner'), H.text_content('#banner')[:60])
         check('host dock big button is START GAME', H.is_visible('#dockInner [data-action="startGame"]'))
-        check('host still sees every answer in the waiting room', H.eval_on_selector_all('#answers .ans', 'e=>e.length') == 7 and 'Spices' in H.text_content('#answers'))
+        check('host still sees every answer in the waiting room', H.eval_on_selector_all('#answers .ans', 'e=>e.length') == 7 and A0 in H.text_content('#answers'))
         check('buzzer not live before start', H.is_hidden('#mpBuzz'))
         H.click('#answers [data-i="0"]')
         check('scoring locked before start', int(H.text_content('#tile-masala .tscore')) == 0 and int(H.text_content('#tile-tadka .tscore')) == 0)
@@ -94,7 +99,7 @@ try:
         PR.wait_for_function("document.querySelectorAll('#lobbyTeams .lobby-team span:not(.none)').length === 3")
         check('player sees waiting room with all 3 names', PR.is_visible('#wait') and all(n in PR.text_content('#lobbyTeams') for n in ['Priya', 'Raj', 'Anu']))
         check('player waiting room says you are in', 'You’re in, Priya' in PR.text_content('#waitMsg'))
-        check('no question or tiles before start', not PR.is_visible('#play') and 'overseas' not in PR.content() and PR.eval_on_selector_all('#tiles .tile', 'e=>e.length') == 0)
+        check('no question or tiles before start', not PR.is_visible('#play') and Q1 not in PR.content() and PR.eval_on_selector_all('#tiles .tile', 'e=>e.length') == 0)
         check('no buzzer before start', not PR.is_visible('#bzbtn'))
         H.wait_for_function("document.querySelector('#banner').textContent.includes('Anu')")
         check('host waiting room lists joined players', all(n in H.text_content('#banner') for n in ['Priya', 'Raj', 'Anu']))
@@ -107,13 +112,13 @@ try:
         check('START GAME (both teams filled) starts without asking', H.is_hidden('#startModal'))
         check('host buzzer line live after start', 'Buzzer is live' in H.text_content('#mpBuzz'))
         PR.wait_for_selector('#play:not([hidden])')
-        check('players see question after start', 'overseas' in PR.text_content('#question') and not PR.is_visible('#wait'))
+        check('players see question after start', PR.text_content('#question') == Q1 and not PR.is_visible('#wait'))
 
         # ---------- hidden answers ----------
         PR.wait_for_selector('#tiles .tile')
-        check('player sees question', 'overseas' in PR.text_content('#question'))
+        check('player sees question', PR.text_content('#question') == Q1)
         check('player sees 7 hidden tiles', PR.eval_on_selector_all('#tiles .tile.hid', 'e=>e.length') == 7)
-        check('no answer text anywhere in player DOM', 'Spices' not in PR.content() and 'Pickle' not in PR.content())
+        check('no answer text anywhere in player DOM', A0 not in PR.content() and A1 not in PR.content())
         check('player shows 3 strike slots', PR.eval_on_selector_all('#strikes .x', 'e=>e.length') == 3)
 
         # ---------- buzzer ----------
@@ -133,13 +138,13 @@ try:
         # ---------- reveal / undo ----------
         H.click('#answers [data-i="0"]')
         PR.wait_for_selector('#tiles [data-i="0"].found')
-        check('reveal: tile 0 shows Spices / Masala 30', 'Spices / Masala' in PR.text_content('#tiles [data-i="0"]') and PR.text_content('#tiles [data-i="0"] .tpts') == '30')
-        check('reveal: player score matches host', int(PR.text_content(f'#tile-{bt} .tscore')) == 30)
-        check('still hidden: tile 1 text not on player', 'Pickle' not in PR.content())
+        check(f'reveal: tile 0 shows {A0} {P0}', A0 in PR.text_content('#tiles [data-i="0"]') and PR.text_content('#tiles [data-i="0"] .tpts') == str(P0))
+        check('reveal: player score matches host', int(PR.text_content(f'#tile-{bt} .tscore')) == P0)
+        check('still hidden: tile 1 text not on player', A1 not in PR.content())
         check('host buzzer line closed after first answer', 'Re-open' not in H.text_content('#mpBuzz'))
         hdock('undo')
         PR.wait_for_selector('#tiles [data-i="0"].hid')
-        check('undo hides tile again on player', 'Spices' not in PR.content())
+        check('undo hides tile again on player', A0 not in PR.content())
 
         # ---------- strikes + steal ----------
         H.click('#answers [data-i="0"]')
@@ -150,9 +155,9 @@ try:
         hdock('steal')
         PR.wait_for_function("document.querySelector('#banner').textContent.includes('IS STEALING')")
         check('player steal banner names stealing team', ('TEAM ' + ('TADKA' if bt == 'masala' else 'MASALA')) in PR.text_content('#banner'))
-        H.click('#answers [data-i="2"]')  # Snacks / Food 18
+        H.click('#answers [data-i="2"]')  # third answer
         PR.wait_for_function("document.querySelector('#banner').textContent.includes('STOLEN')")
-        check('player STOLEN banner with 48 points', '48' in PR.text_content('#banner'), PR.text_content('#banner'))
+        check(f'player STOLEN banner with {P0 + P2} points', str(P0 + P2) in PR.text_content('#banner'), PR.text_content('#banner'))
         check('round over reveals remaining answers as NOT FOUND', PR.eval_on_selector_all('#tiles .tile.missed', 'e=>e.length') == 5)
         hs = hsc()
         check('player scores equal host scores', (int(PR.text_content('#tile-masala .tscore')), int(PR.text_content('#tile-tadka .tscore'))) == hs, hs)
@@ -166,7 +171,7 @@ try:
         # ---------- next round + 2 strikes setting ----------
         hdock('next')
         PR.wait_for_function("document.querySelector('#rnum').textContent.includes('ROUND 2')")
-        check('next round: new question, tiles hidden', PR.eval_on_selector_all('#tiles .tile.hid', 'e=>e.length') == 7 and 'wedding' in PR.text_content('#question'))
+        check('next round: new question, tiles hidden', PR.eval_on_selector_all('#tiles .tile.hid', 'e=>e.length') == 7 and PR.text_content('#question') == Q2)
         check('buzzer re-opens on new round', PR.is_visible('#bzbtn'))
         H.click('#mpStrikeSet [data-n="2"]')
         PR.wait_for_function("document.querySelectorAll('#strikes .x').length === 2")

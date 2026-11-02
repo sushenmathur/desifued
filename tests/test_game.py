@@ -1,6 +1,13 @@
 from playwright.sync_api import sync_playwright
-import os, pathlib
-URL = os.environ.get('DESI_FEUD_URL') or (pathlib.Path(__file__).resolve().parents[1] / 'desi-feud.html').as_uri()
+import json, os, pathlib
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+URL = os.environ.get('DESI_FEUD_URL') or (ROOT / 'desi-feud.html').as_uri()
+# Expected questions and points come from the default Family pack data (first game = pack order).
+R = json.loads((ROOT / 'tests' / 'fixtures' / 'desi-feud-family-v2.json').read_text(encoding='utf-8'))['rounds']
+def A(r, i): return R[r]['a'][i][0]      # answer text, round r (0-based), answer i
+def P(r, i): return R[r]['a'][i][1]      # base points
+P00, P01, P02 = P(0, 0), P(0, 1), P(0, 2)
+D0, D6 = P(3, 0), P(3, 6)                # round 4 (double): first and last answers
 fails = []
 def check(name, cond, extra=''):
     print(('PASS ' if cond else 'FAIL ') + name + (('  ' + str(extra)) if extra else ''))
@@ -28,19 +35,19 @@ with sync_playwright() as p:
 
     # 1 Initial
     check('initial scores 0-0', sc() == (0,0))
-    check('round 1 question', 'overseas' in pg.text_content('#question'))
+    check('round 1 question', pg.text_content('#question') == R[0]['q'], pg.text_content('#question'))
     check('masala active at start', active() == 'masala')
-    check('all 7 answers visible with points', pg.eval_on_selector_all('#answers .ans', 'e=>e.length') == 7 and pg.text_content('#answers [data-i="0"] .pval') == '30')
+    check('all 7 answers visible with points', pg.eval_on_selector_all('#answers .ans', 'e=>e.length') == 7 and pg.text_content('#answers [data-i="0"] .pval') == str(P00))
 
     # 2 Award + no double score
-    ans(0); check('award Spices 30 to masala', sc() == (30,0), sc())
+    ans(0); check(f'award {A(0,0)} {P00} to masala', sc() == (P00,0), sc())
     check('answer marked found', found(0))
     ans(0); ans(0)
-    check('re-tap does not score twice', sc() == (30,0), sc())
-    ans(1); check('award Pickle 20', sc() == (50,0))
+    check('re-tap does not score twice', sc() == (P00,0), sc())
+    ans(1); check(f'award {A(0,1)} {P01}', sc() == (P00+P01,0))
 
     # 3 Undo
-    ctl('#c-undo'); check('undo removes last answer', sc() == (30,0) and not found(1) and found(0), sc())
+    ctl('#c-undo'); check('undo removes last answer', sc() == (P00,0) and not found(1) and found(0), sc())
 
     # 4 Strikes + dock lock + steal success via answer
     dock('strike', 0); dock('strike', 0)
@@ -50,20 +57,20 @@ with sync_playwright() as p:
     check('three-strikes banner', 'THREE STRIKES' in banner(), banner())
     pg.click('#dockInner [data-action="steal"]')  # immediate accidental tap must be ignored
     check('dock lock ignores instant tap', active() == 'masala' and 'THREE STRIKES' in banner())
-    ans(2); check('answers locked at 3 strikes before STEAL', sc() == (30,0) and not found(2))
+    ans(2); check('answers locked at 3 strikes before STEAL', sc() == (P00,0) and not found(2))
     check('steal control enabled', pg.is_enabled('#c-steal'))
     dock('steal')
     check('steal switches to tadka', active() == 'tadka' and 'STEALING' in banner(), banner())
-    ans(2)  # Snacks 18
-    check('steal success: tadka gets 30+18, masala 0', sc() == (0,48), sc())
+    ans(2)  # third answer
+    check(f'steal success: tadka gets {P00}+{P02}, masala 0', sc() == (0,P00+P02), sc())
     check('stolen banner', 'STOLEN' in banner())
-    ans(3); check('no scoring after round over', sc() == (0,48) and not found(3))
+    ans(3); check('no scoring after round over', sc() == (0,P00+P02) and not found(3))
 
     # 5 Undo steal -> steal mode, then steal fail
     ctl('#c-undo')
-    check('undo steal restores scores + steal mode', sc() == (30,0) and 'STEALING' in banner() and active() == 'tadka', (sc(), banner()))
+    check('undo steal restores scores + steal mode', sc() == (P00,0) and 'STEALING' in banner() and active() == 'tadka', (sc(), banner()))
     ctl('#c-sfail')
-    check('steal fail: masala keeps 30', sc() == (30,0) and 'STEAL FAILED' in banner())
+    check(f'steal fail: masala keeps {P00}', sc() == (P00,0) and 'STEAL FAILED' in banner())
     # undo steal fail then cancel steal
     ctl('#c-undo'); check('undo steal fail -> steal mode', 'STEALING' in banner())
     pg.click('#banner [data-action="cancelSteal"]')
@@ -75,27 +82,27 @@ with sync_playwright() as p:
     # 6 Steal success button (no answer)
     dock('strike',0); dock('strike',0)
     dock('steal'); ctl('#c-sok')
-    check('STEAL SUCCESS button transfers bank only', sc() == (0,30), sc())
+    check('STEAL SUCCESS button transfers bank only', sc() == (0,P00), sc())
 
     # 7 Next round / alternate team
     dock('next')
-    check('round 2', 'ROUND 2' in pg.text_content('#rnum') and 'wedding' in pg.text_content('#question'))
+    check('round 2', 'ROUND 2' in pg.text_content('#rnum') and pg.text_content('#question') == R[1]['q'])
     check('round 2 starts tadka', active() == 'tadka')
     check('round 2 strikes reset', nstrikes() == 0)
     ctl('#c-swap'); check('switch team -> masala', active() == 'masala')
     pg.click('#tile-tadka'); check('tap tile -> tadka', active() == 'tadka')
-    check('undo disabled when round has nothing (cannot touch previous round)', not pg.is_enabled('#c-undo') and sc() == (0,30))
+    check('undo disabled when round has nothing (cannot touch previous round)', not pg.is_enabled('#c-undo') and sc() == (0,P00))
 
     # 8 Double points round 4
     ctl('#c-next'); ctl('#c-next')
     check('round 4 double badge', 'DOUBLE POINT ROUND' in pg.text_content('#badge') and pg.is_visible('#badge'))
-    check('double row shows 30 × 2 = 60', '30 × 2' in pg.text_content('#answers [data-i="0"] .pmul') and pg.text_content('#answers [data-i="0"] .pval') == '60')
+    check(f'double row shows {D0} × 2 = {D0*2}', f'{D0} × 2' in pg.text_content('#answers [data-i="0"] .pmul') and pg.text_content('#answers [data-i="0"] .pval') == str(D0*2))
     a0 = active()
     ans(0)
-    exp = (0, 90) if a0 == 'tadka' else (60, 30)
-    check('Biryani adds 60 on double round', sc() == exp, (a0, sc()))
-    ans(6); exp2 = (exp[0], exp[1]+10) if a0=='tadka' else (exp[0]+10, exp[1])
-    check('Gulab Jamun adds 10 (5x2)', sc() == exp2, sc())
+    exp = (0, P00 + D0*2) if a0 == 'tadka' else (D0*2, P00)
+    check(f'{A(3,0)} adds {D0*2} on double round', sc() == exp, (a0, sc()))
+    ans(6); exp2 = (exp[0], exp[1]+D6*2) if a0=='tadka' else (exp[0]+D6*2, exp[1])
+    check(f'{A(3,6)} adds {D6*2} ({D6}x2)', sc() == exp2, sc())
 
     # 9 Manual adjust
     before = sc()
@@ -124,7 +131,7 @@ with sync_playwright() as p:
 
     # 13 Go to final
     for _ in range(10): ctl('#c-next')
-    check('round 15 final badge', 'FINAL ROUND' in pg.text_content('#badge') and 'become' in pg.text_content('#question'))
+    check('round 15 final badge', 'FINAL ROUND' in pg.text_content('#badge') and pg.text_content('#question') == R[14]['q'])
     check('next label is FINAL RESULTS', 'FINAL RESULTS' in pg.text_content('#c-next'))
     ctl('#c-next')
     check('final screen visible', pg.is_visible('#final'))

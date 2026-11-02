@@ -57,8 +57,15 @@ try:
         H.wait_for_selector('#mpPanel:not([hidden])', timeout=30000)
         H.wait_for_function("document.querySelector('#mpLive').classList.contains('on')", timeout=30000)
         check('host live panel shown with join URL', H.text_content('#mpUrl').strip() == BASE + '/')
-        check('host buzzer line live at round start', 'Buzzer is live' in H.text_content('#mpBuzz'))
+        # ---------- waiting room (host) ----------
+        check('host opens in the waiting room', 'WAITING ROOM' in H.text_content('#banner'), H.text_content('#banner')[:60])
+        check('host dock big button is START GAME', H.is_visible('#dockInner [data-action="startGame"]'))
+        check('host still sees every answer in the waiting room', H.eval_on_selector_all('#answers .ans', 'e=>e.length') == 7 and 'Spices' in H.text_content('#answers'))
+        check('buzzer not live before start', H.is_hidden('#mpBuzz'))
+        H.click('#answers [data-i="0"]')
+        check('scoring locked before start', int(H.text_content('#tile-masala .tscore')) == 0 and int(H.text_content('#tile-tadka .tscore')) == 0)
 
+        HOST_SMALL = """() => [...document.querySelectorAll('button, summary')].filter(b => { const r=b.getBoundingClientRect(); const s=getComputedStyle(b); return r.width>0 && s.display!=='none' && (r.height<44 || r.width<44); }).map(b => (b.id||b.className||b.textContent).slice(0,30))"""
         def hsc(): return int(H.text_content('#tile-masala .tscore')), int(H.text_content('#tile-tadka .tscore'))
         def hactive(): return 'masala' if 'active' in H.get_attribute('#tile-masala', 'class') else 'tadka'
         def hdock(a): H.wait_for_timeout(700); H.click(f'#dockInner [data-action="{a}"]')
@@ -82,6 +89,25 @@ try:
         check('host sees 3 players', H.eval_on_selector_all('#mpPanel .mp-pl', 'e=>e.length') == 3)
         PR = players['Priya'][1]; RJ = players['Raj'][1]; AN = players['Anu'][1]
         check('player marked as own team on scoreboard', 'mine' in PR.get_attribute('#tile-' + teams['Priya'], 'class'))
+
+        # ---------- waiting room (players) ----------
+        PR.wait_for_function("document.querySelectorAll('#lobbyTeams .lobby-team span:not(.none)').length === 3")
+        check('player sees waiting room with all 3 names', PR.is_visible('#wait') and all(n in PR.text_content('#lobbyTeams') for n in ['Priya', 'Raj', 'Anu']))
+        check('player waiting room says you are in', 'You’re in, Priya' in PR.text_content('#waitMsg'))
+        check('no question or tiles before start', not PR.is_visible('#play') and 'overseas' not in PR.content() and PR.eval_on_selector_all('#tiles .tile', 'e=>e.length') == 0)
+        check('no buzzer before start', not PR.is_visible('#bzbtn'))
+        H.wait_for_function("document.querySelector('#banner').textContent.includes('Anu')")
+        check('host waiting room lists joined players', all(n in H.text_content('#banner') for n in ['Priya', 'Raj', 'Anu']))
+        H.set_viewport_size({'width': 320, 'height': 568}); H.wait_for_timeout(200)
+        hb = H.evaluate(HOST_SMALL) ; hsw = H.evaluate('document.documentElement.scrollWidth')
+        check('host waiting room layout at 320px (no overflow, 44px targets)', not hb and hsw <= 320, (hb, hsw))
+        H.set_viewport_size({'width': 390, 'height': 844})
+        hdock('startGame')
+        H.wait_for_function("!document.querySelector('#banner').textContent.includes('WAITING ROOM')")
+        check('START GAME (both teams filled) starts without asking', H.is_hidden('#startModal'))
+        check('host buzzer line live after start', 'Buzzer is live' in H.text_content('#mpBuzz'))
+        PR.wait_for_selector('#play:not([hidden])')
+        check('players see question after start', 'overseas' in PR.text_content('#question') and not PR.is_visible('#wait'))
 
         # ---------- hidden answers ----------
         PR.wait_for_selector('#tiles .tile')
@@ -190,6 +216,11 @@ try:
         shots = os.environ.get('DESI_FEUD_SHOTS', '/tmp')
         hctx, H = phone(); H.goto(BASE + '/host', timeout=90000); H.evaluate(SET_HOST); H.reload()
         H.wait_for_function("document.querySelector('#mpLive').classList.contains('on')")
+        H.wait_for_timeout(500)
+        while H.query_selector('#mpPanel [data-action="mpKick"]'):  # clear players left over from the game above
+            n = H.eval_on_selector_all('#mpPanel [data-action="mpKick"]', 'e=>e.length')
+            H.click('#mpPanel [data-action="mpKick"]')
+            H.wait_for_function(f"document.querySelectorAll('#mpPanel [data-action=mpKick]').length < {n}")
         for w, h in [(320, 568), (375, 667), (390, 844)]:
             ctx, pg = phone(w, h)
             pg.goto(BASE + '/')
@@ -200,7 +231,15 @@ try:
                 bad.extend((label, t) for t in pg.evaluate(JS_SMALL))
                 pg.screenshot(path=f'{shots}/p_{w}_{label}.png')
             lay('join')
-            pg.fill('#jname', f'P{w}'); pg.click('#jbtn'); pg.wait_for_selector('#tiles .tile'); pg.wait_for_timeout(300)
+            pg.fill('#jname', f'P{w}'); pg.click('#jbtn'); pg.wait_for_selector('#gameView:not([hidden])')
+            if w == 320:
+                pg.wait_for_selector('#lobbyTeams .lobby-team span:not(.none)'); pg.wait_for_timeout(300)
+                lay('lobby')
+                H.wait_for_timeout(700); H.click('#dockInner [data-action="startGame"]')
+                H.wait_for_selector('#startModal:not([hidden])')
+                check('START with an empty team asks to confirm', 'has no players yet' in H.text_content('#startSub'), H.text_content('#startSub'))
+                H.click('#startYes')
+            pg.wait_for_selector('#tiles .tile'); pg.wait_for_timeout(300)
             lay('buzz')
             H.click('#answers [data-i="1"]'); pg.wait_for_selector('#tiles [data-i="1"].found'); pg.wait_for_timeout(700)
             lay('reveal')

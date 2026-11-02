@@ -28,7 +28,7 @@ python tests/test_layout.py   # expect: LAYOUT FAILURES: none (320/375/390 px)
 ```
 
 Multiplayer: `python tests/test_multiplayer.py` (starts `node server.mjs` itself; about 60 s). `tests/run_all.sh` runs all three.
-Also run the two host suites against the live server: `node server.mjs` then `DESI_FEUD_URL=http://127.0.0.1:8080/host python tests/test_game.py` (and the same for `test_layout.py`).
+The two host suites test offline play (`file://`). Served live, the host opens in the waiting room, so their live-mode coverage (incl. host 44 px targets in the waiting room) now lives in `test_multiplayer.py`.
 Cloud containers: pin Python Playwright to the version of the pre-installed browsers (`pip install playwright==1.63.0`) instead of running `playwright install`.
 
 Run the suites separately; each takes about 40–60 s. Screenshots are written to `$DESI_FEUD_SHOTS` (default `/tmp`).
@@ -51,3 +51,4 @@ Sushen. He prefers concise, action-oriented updates and expects things to be ver
   - Optional `HOST_PIN` env var protects host-only endpoints on a public URL.
 - 2026-11-02 (Sushen): **Hosting = Render free web service only** (`render.yaml`, see `DEPLOY.md`). GitHub Pages was considered and rejected: it can't run the relay, and the repo is private.
   - Single instance only: game state lives in memory, and the host page re-sends it after a restart.
+- 2026-11-02 (Sushen): **Manual START GAME (waiting room)** for live games. The host opens in a waiting room (dock = ▶ START GAME, banner lists who's in each team); scoring and round controls are locked, and players see only "waiting" plus the team lists, with no question, tiles or buzzer, until the host starts. Starting with an empty team asks to confirm. RESTART / PLAY AGAIN go back to the waiting room. Offline (`file://`) play never waits. State is now `v: 3` (`started`); v1/v2 saves migrate.

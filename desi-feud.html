@@ -232,6 +232,15 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
 .mp-strikeset button.on{background:linear-gradient(180deg,#ff4d4d,#c4121f);border-color:transparent;color:#fff}
 .mp-buzz{margin-top:10px;padding:9px 12px;border-radius:14px;border:1px dashed var(--line-strong);background:rgba(245,197,66,.06);color:var(--gold2);font-size:14px;font-weight:700;line-height:1.35}
 .mp-buzz[hidden]{display:none}
+.mp-face{border-style:solid;border-color:var(--gold);color:#fff}
+.mp-face-t{display:block;font-family:var(--display);font-weight:800;font-size:18px;color:var(--gold);letter-spacing:.04em;margin-bottom:2px}
+.mp-face-row{display:flex;align-items:flex-start;gap:8px;margin-top:8px}
+.mp-face-team{flex:none;width:62px;padding-top:12px;font-family:var(--display);font-weight:800;font-size:13px;letter-spacing:.05em}
+.mp-face-chips{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:6px}
+.mp-face-chips i{padding-top:12px;color:var(--muted)}
+.mp-chip{min-height:44px;min-width:44px;max-width:100%;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:#fff;font-weight:800;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mp-chip.masala.on{background:linear-gradient(165deg,var(--saffron),var(--saffron2));border-color:#fff6;color:var(--ink)}
+.mp-chip.tadka.on{background:linear-gradient(165deg,var(--pink),var(--pink2));border-color:#fff6}
 .mp-buzz.open{border-style:solid;border-color:var(--gold);animation:pulse 1.4s infinite}
 .mp-panel[hidden]{display:none}
 .mp-live{font-family:var(--body);font-size:11px;font-weight:900;letter-spacing:.06em;color:var(--muted);white-space:nowrap}
@@ -573,11 +582,11 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
     o = o || {};
     const pack = PACKS[o.pack] ? o.pack : DEFAULT_PACK;
     return {
-      v: 6, pack: pack, picking: true, shuffled: !!o.shuffle,
+      v: 7, pack: pack, picking: true, shuffled: !!o.shuffle,
       order: o.shuffle ? shuffled(o.prevOrder) : ROUND_IDX.slice(),
       r: 0, final: false, started: false, sound: o.sound !== false, ledger: [],
       maxStrikes: o.maxStrikes === 2 ? 2 : 3, gid: newGid(),
-      rounds: ROUND_IDX.map(i => ({ active: i % 2 ? 'tadka' : 'masala', strikes: 0, stealing: false, stealFrom: null, notes: '', buzz: null, buzzN: 0 }))
+      rounds: ROUND_IDX.map(i => ({ active: i % 2 ? 'tadka' : 'masala', strikes: 0, stealing: false, stealFrom: null, notes: '', buzz: null, buzzN: 0, face: {}, live: null }))
     };
   }
   function load() {
@@ -586,7 +595,8 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
       if (!raw) return null;
       const s = JSON.parse(raw);
       // v6 = Family / Kids / After Dark packs. Older saves (v1–v5) are not loaded: they start a fresh game.
-      if (!s || s.v !== 6 || !PACKS[s.pack] || !validOrder(s.order) || !Array.isArray(s.ledger) || !Array.isArray(s.rounds) || s.rounds.length !== NROUNDS) return null;
+      // v7 = face-off nominees per round (rs.face / rs.live). Older saves don't load.
+      if (!s || s.v !== 7 || !PACKS[s.pack] || !validOrder(s.order) || !Array.isArray(s.ledger) || !Array.isArray(s.rounds) || s.rounds.length !== NROUNDS) return null;
       if (typeof s.r !== 'number' || s.r < 0 || s.r > LAST) s.r = 0;
       if (s.maxStrikes !== 2) s.maxStrikes = 3;
       if (!s.gid) s.gid = newGid();
@@ -909,7 +919,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
       closeModals();
       S.started = true;
       fx.whoosh();
-      toast('Game on! 🪔 Buzzer is live');
+      toast('Game on! 🪔 Pick the face-off players');
       toTop();
       commit();
     },
@@ -917,6 +927,31 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
     playAgain() { restart(); },
     finalBack() { S.final = false; commit(); },
 
+    facePick(b) {
+      const I = info();
+      if (!faceoffPending(I)) return;
+      I.rs.face = Object.assign({}, I.rs.face, { [b.dataset.team]: b.dataset.id });
+      commit();
+    },
+    faceGo() {
+      const I = info();
+      if (!faceoffPending(I)) return;
+      const n = nominees(S.r);
+      if (!n.masala && !n.tadka) return toast('No players to face off yet');
+      I.rs.live = n;                                  // freeze the two contestants for this buzz
+      I.rs.buzzN = (I.rs.buzzN || 0) + 1;
+      fx.whoosh();
+      toast('⚡ Buzzer on: ' + [n.masala, n.tadka].filter(Boolean).map(x => x.name).join(' vs '));
+      commit();
+    },
+    faceCancel() {
+      const I = info();
+      if (!buzzOpen(I)) return;
+      I.rs.live = null;
+      I.rs.buzzN = (I.rs.buzzN || 0) + 1;
+      toast('Buzzer off');
+      commit();
+    },
     reopenBuzz() {
       const I = info();
       if (!(I.phase === 'play' && I.entries.length === 0 && I.rs.strikes === 0)) return toast('The buzzer only re-opens before any answer or strike');
@@ -1026,10 +1061,21 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
 
     // Live buzzer status (only when players are connected through server.mjs)
     const bz = $('#mpBuzz');
+    const vs = n => [n.masala && '<b class="c-masala">' + esc(n.masala.name) + '</b>', n.tadka && '<b class="c-tadka">' + esc(n.tadka.name) + '</b>'].filter(Boolean).join(' vs ');
     if (!NET.on || S.final) bz.hidden = true;
-    else if (buzzOpen(I)) {
+    else if (faceoffPending(I)) {
+      const n = nominees(S.r);
+      bz.hidden = false; bz.className = 'mp-buzz mp-face';
+      bz.innerHTML = '<span class="mp-face-t">⚡ FACE-OFF</span>Each team nominates one player. Tap a name to change, then <b>⚡ BUZZER ON</b>.'
+        + ['masala', 'tadka'].map(t => {
+          const list = NET.players.filter(p => p.team === t);
+          return '<div class="mp-face-row"><span class="mp-face-team c-' + t + '">' + SHORT[t] + '</span><span class="mp-face-chips">'
+            + (list.length ? list.map(p => '<button class="mp-chip ' + t + (n[t] && n[t].pid === p.id ? ' on' : '') + '" data-action="facePick" data-team="' + t + '" data-id="' + esc(p.id) + '" aria-pressed="' + (n[t] && n[t].pid === p.id ? 'true' : 'false') + '">' + esc(p.name) + '</button>').join('') : '<i>No players</i>')
+            + '</span></div>';
+        }).join('');
+    } else if (buzzOpen(I)) {
       bz.hidden = false; bz.className = 'mp-buzz open';
-      bz.innerHTML = '⚡ <b>Buzzer is live.</b> First team to buzz plays this round.';
+      bz.innerHTML = '⚡ <b>Buzzer is live:</b> ' + vs(I.rs.live) + '. First to buzz plays the round.<button class="linkbtn" data-action="faceCancel">Buzzer off</button>';
     } else if (I.rs.buzz) {
       const canRe = ph === 'play' && I.entries.length === 0 && I.rs.strikes === 0;
       bz.hidden = false; bz.className = 'mp-buzz';
@@ -1113,12 +1159,13 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
     const nextLabel = S.r === LAST ? '🏆 FINAL RESULTS' : 'NEXT ROUND ▶';
     let dh;
     if (LOBBY) { const n = teamCounts(); dh = big('startGame', 'next', '▶ START GAME', 'MASALA ' + n.masala + ' · TADKA ' + n.tadka); }
+    else if (faceoffPending(I)) { const n = nominees(S.r); dh = sm('undo', '↶', 'UNDO', true) + big('faceGo', 'stealgo', '⚡ BUZZER ON', [n.masala, n.tadka].filter(Boolean).map(x => x.name).join(' vs ')) + sm('swap', '⇄', 'SWITCH'); }
     else if (ph === 'play') dh = sm('undo', '↶', 'UNDO', !I.entries.length) + big('strike', 'strike', '❌ STRIKE') + sm('swap', '⇄', 'SWITCH');
     else if (ph === 'strikes') dh = sm('undo', '↶', 'UNDO', !I.entries.length) + big('steal', 'stealgo', '🎯 STEAL', TEAM[other(act)]) + sm('resetStrikes', '↺', 'RESET');
     else if (ph === 'steal') dh = big('stealFail', 'no half', '✖ STEAL FAIL') + big('stealOk', 'ok half', '✅ STEAL SUCCESS');
     else dh = sm('undo', '↶', 'UNDO', !I.entries.length) + big('next', 'next', nextLabel);
     $('#dockInner').innerHTML = dh;
-    const key = ph + '|' + S.r + '|' + S.final + '|' + LOBBY;
+    const key = ph + '|' + S.r + '|' + S.final + '|' + LOBBY + '|' + faceoffPending(I) + '|' + buzzOpen(I);
     if (lastDockKey !== null && key !== lastDockKey) dockLockUntil = performance.now() + 650;
     lastDockKey = key;
 
@@ -1167,7 +1214,23 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
 
   const buzzId = r => S.gid + ':' + r + '.' + (S.rounds[r].buzzN || 0);
   function buzzOpen(I) {
-    return NET.on && S.started && !S.final && I.phase === 'play' && I.entries.length === 0 && I.rs.strikes === 0 && !I.rs.buzz;
+    return NET.on && S.started && !S.final && I.phase === 'play' && I.entries.length === 0 && I.rs.strikes === 0 && !I.rs.buzz && !!I.rs.live;
+  }
+  /* Face-off (Family Feud rules): each team nominates ONE player; the host switches the buzzer on for just
+     those two. Default nominee rotates through each team's players by round; the host taps a name to change it. */
+  function faceoffPending(I) {
+    return NET.on && S.started && !S.final && I.phase === 'play' && I.entries.length === 0 && I.rs.strikes === 0
+      && !I.rs.buzz && !I.rs.live && NET.players.length > 0;
+  }
+  function nominees(r) {
+    const rs = S.rounds[r], out = {};
+    ['masala', 'tadka'].forEach(t => {
+      const list = NET.players.filter(p => p.team === t);
+      const pick = rs.face && list.find(p => p.id === rs.face[t]);
+      const p = pick || (list.length ? list[r % list.length] : null);
+      out[t] = p ? { pid: p.id, name: p.name } : null;
+    });
+    return out;
   }
 
   // Waiting room: live games stay locked until the host taps START GAME. Offline play never waits.
@@ -1199,7 +1262,9 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
       winner: sc.masala > sc.tadka ? 'masala' : sc.tadka > sc.masala ? 'tadka' : null,
       strikes: I.rs.strikes, maxStrikes: maxK(), active: act, phase: ph, over: I.over, pot: I.pot,
       amount: amount, team: team, tiles: tiles,
-      buzz: { id: buzzId(S.r), open: buzzOpen(I), winner: I.rs.buzz || null }
+      buzz: { id: buzzId(S.r), open: buzzOpen(I), winner: I.rs.buzz || null,
+              pending: faceoffPending(I), face: I.rs.live || (faceoffPending(I) ? nominees(S.r) : null),
+              allowed: buzzOpen(I) ? [I.rs.live.masala, I.rs.live.tadka].filter(Boolean).map(x => x.pid) : [] }
     };
     if (lobby()) { view.q = ''; view.tiles = []; view.pot = 0; } // nothing about the round leaks before START
     return view;
@@ -1258,7 +1323,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
     });
     const n = NET.players.length;
     $('#mpTotal').textContent = n ? n + (n === 1 ? ' player' : ' players') + ' joined' : 'Waiting for players…';
-    if (lobby()) render(); // keep the waiting-room banner and START button counts current
+    if (lobby() || faceoffPending(info())) { render(); publish(); } // keep waiting room / face-off picks current
   }
 
   function netStart() {
@@ -1318,7 +1383,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
   }
 
   /* ================= Events ================= */
-  const LOCKED = new Set(['award', 'strike', 'unstrike', 'pickTeam', 'swap', 'resetStrikes', 'steal', 'cancelSteal', 'stealOk', 'stealFail', 'undo', 'next', 'prev', 'adjust', 'reopenBuzz']);
+  const LOCKED = new Set(['award', 'strike', 'unstrike', 'pickTeam', 'swap', 'resetStrikes', 'steal', 'cancelSteal', 'stealOk', 'stealFail', 'undo', 'next', 'prev', 'adjust', 'reopenBuzz', 'facePick', 'faceGo', 'faceCancel']);
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-action]');
     if (!b || b.disabled) return;

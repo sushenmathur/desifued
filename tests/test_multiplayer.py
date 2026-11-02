@@ -36,7 +36,12 @@ def post(base, path, body, headers=None):
         with urllib.request.urlopen(req, timeout=3) as r: return r.status, json.loads(r.read() or b'{}')
     except urllib.error.HTTPError as e: return e.code, json.loads(e.read() or b'{}')
 
-proc, BASE = start_server()
+# DESI_FEUD_BASE=https://<name>.onrender.com runs against a deployed server instead of a local one
+# (DESI_FEUD_PIN = its HOST_PIN, if set). It plays a full game there, so don't run it mid-party.
+REMOTE = os.environ.get('DESI_FEUD_BASE', '').rstrip('/')
+PIN = os.environ.get('DESI_FEUD_PIN', '')
+proc, BASE = (None, REMOTE) if REMOTE else start_server()
+SET_HOST = 'localStorage.clear(); localStorage.setItem("desi-feud-pin", ' + json.dumps(PIN) + ')'
 try:
     with sync_playwright() as p:
         b = p.chromium.launch()
@@ -48,9 +53,9 @@ try:
             return ctx, pg
 
         hctx, H = phone()
-        H.goto(BASE + '/host'); H.evaluate('localStorage.clear()'); H.reload()
-        H.wait_for_selector('#mpPanel:not([hidden])', timeout=5000)
-        H.wait_for_function("document.querySelector('#mpLive').classList.contains('on')", timeout=5000)
+        H.goto(BASE + '/host', timeout=90000); H.evaluate(SET_HOST); H.reload()
+        H.wait_for_selector('#mpPanel:not([hidden])', timeout=30000)
+        H.wait_for_function("document.querySelector('#mpLive').classList.contains('on')", timeout=30000)
         check('host live panel shown with join URL', H.text_content('#mpUrl').strip() == BASE + '/')
         check('host buzzer line live at round start', 'Buzzer is live' in H.text_content('#mpBuzz'))
 
@@ -183,7 +188,7 @@ try:
         # ---------- player layout ----------
         JS_SMALL = """() => [...document.querySelectorAll('button, input')].filter(b => { const r=b.getBoundingClientRect(); const s=getComputedStyle(b); return r.width>0 && s.display!=='none' && s.visibility!=='hidden' && (r.height<44 || r.width<44); }).map(b => (b.id||b.className||b.textContent).slice(0,30) + ' ' + Math.round(b.getBoundingClientRect().width)+'x'+Math.round(b.getBoundingClientRect().height))"""
         shots = os.environ.get('DESI_FEUD_SHOTS', '/tmp')
-        hctx, H = phone(); H.goto(BASE + '/host'); H.evaluate('localStorage.clear()'); H.reload()
+        hctx, H = phone(); H.goto(BASE + '/host', timeout=90000); H.evaluate(SET_HOST); H.reload()
         H.wait_for_function("document.querySelector('#mpLive').classList.contains('on')")
         for w, h in [(320, 568), (375, 667), (390, 844)]:
             ctx, pg = phone(w, h)
@@ -207,23 +212,27 @@ try:
         b.close()
 
     # ---------- HOST_PIN ----------
-    proc2, B2 = start_server({'HOST_PIN': '4321'})
-    try:
-        view = {'gid': 'g', 'seq': 1, 'tiles': [], 'buzz': {'id': 'g:0.0', 'open': True}}
-        st, _ = post(B2, '/api/state', view)
-        check('HOST_PIN: state without pin rejected (401)', st == 401, st)
-        st, _ = post(B2, '/api/state', view, {'x-host-pin': '0000'})
-        check('HOST_PIN: wrong pin rejected', st == 401, st)
-        st, _ = post(B2, '/api/state', view, {'x-host-pin': '4321'})
-        check('HOST_PIN: correct pin accepted', st == 200, st)
-        st, j = post(B2, '/api/join', {'name': '<b>Hacker</b>'})
-        check('player names sanitised', st == 200 and '<' not in j['name'], j)
-        st, _ = post(B2, '/api/kick', {'id': j['id']})
-        check('HOST_PIN: kick without pin rejected', st == 401, st)
-    finally:
-        proc2.kill()
+    if REMOTE:
+        st, _ = post(BASE, '/api/kick', {'id': 'nobody'})
+        check('deployed: host endpoints ' + ('protected by HOST_PIN' if PIN else 'open, no HOST_PIN set'), (st == 401) == bool(PIN), st)
+    else:
+        proc2, B2 = start_server({'HOST_PIN': '4321'})
+        try:
+            view = {'gid': 'g', 'seq': 1, 'tiles': [], 'buzz': {'id': 'g:0.0', 'open': True}}
+            st, _ = post(B2, '/api/state', view)
+            check('HOST_PIN: state without pin rejected (401)', st == 401, st)
+            st, _ = post(B2, '/api/state', view, {'x-host-pin': '0000'})
+            check('HOST_PIN: wrong pin rejected', st == 401, st)
+            st, _ = post(B2, '/api/state', view, {'x-host-pin': '4321'})
+            check('HOST_PIN: correct pin accepted', st == 200, st)
+            st, j = post(B2, '/api/join', {'name': '<b>Hacker</b>'})
+            check('player names sanitised', st == 200 and '<' not in j['name'], j)
+            st, _ = post(B2, '/api/kick', {'id': j['id']})
+            check('HOST_PIN: kick without pin rejected', st == 401, st)
+        finally:
+            proc2.kill()
 finally:
-    proc.kill()
+    if proc: proc.kill()
 
 print('\nFAILURES:', fails if fails else 'none')
 raise SystemExit(1 if fails else 0)

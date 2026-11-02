@@ -1,0 +1,9 @@
+{
+  "name": "desi-feud",
+  "version": "2.0.0",
+  "private": true,
+  "description": "DESI FEUD party game: host controller + player phones via a zero-dependency relay",
+  "type": "module",
+  "scripts": { "start": "node server.mjs" },
+  "engines": { "node": ">=18" }
+}

@@ -1,1 +1,9 @@
-# desifued
+# DESI FEUD
+
+Host-controlled, Family Feud–style Indian party game for phones.
+
+- `desi-feud.html`: host controller (works offline on its own)
+- `player.html`: player phones (join, buzzer, live board)
+- `server.mjs`: zero-dependency relay that serves both and keeps them in sync
+
+Deploy: see [DEPLOY.md](DEPLOY.md). Project rules: [CLAUDE.md](CLAUDE.md).

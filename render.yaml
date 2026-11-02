@@ -1,0 +1,15 @@
+# Render blueprint: one free web service runs the relay and serves both pages.
+#   https://<service>.onrender.com/host  → host controller (your iPhone)
+#   https://<service>.onrender.com/      → player join page (everyone else)
+services:
+  - type: web
+    name: desi-feud
+    runtime: node
+    plan: free
+    buildCommand: echo "no dependencies to install"
+    startCommand: node server.mjs
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: HOST_PIN        # set this in the Render dashboard so only you can run the game
+        sync: false

@@ -1,0 +1,53 @@
+# DESI FEUD
+
+DESI FEUD is a host-controlled, Family Feud–style Indian party game. It runs from the host's iPhone for 6 players in person: TEAM MASALA vs TEAM TADKA, 15 rounds, with doubles in rounds 4, 8 and 12.
+
+v1 is complete and tested. Start with `plans/handoffs/HANDOFF_desi-feud-host-game_2026-11-02.md`, then `plans/handoffs/PLAN_desi-feud-host-game_2026-11-02.md`.
+
+## Hard rules (from the owner's brief)
+
+- **One self-contained HTML file** (`desi-feud.html`). No backend, database, login, API, internet, CDN, web fonts or external libraries, unless Sushen explicitly relaxes this. Record any such decision below.
+- The **host view always shows every answer and its points**. Never hide them behind a reveal. A player-facing view, if built, is a separate view.
+- **One-handed phone use:**
+  - works from 320 px wide up, with no horizontal scroll
+  - every touch target is at least 44 px
+  - no hover-dependent interactions
+  - the bottom dock's big button always shows the next step
+- **Undo** reverses the last scoring action in the current round only. Keep the ledger-derived state model (see the handoff). Don't switch to snapshot undo.
+- **Keep the 650 ms dock tap-guard** (`dockLockUntil`). It stops a fast extra tap from hitting a button that just appeared.
+- **Namespace any new CSS classes.** A `.final` class collision once turned the Round 15 badge into a full-screen overlay.
+- If you change `ROUNDS` or the state shape, bump `KEY` (`desi-feud-v1`) or `S.v`.
+- Use Australian English in UI copy and docs. Use typographic punctuation in visible text (’ “ ” …).
+
+## Test before and after every change
+
+```
+pip install playwright && python -m playwright install chromium
+python tests/test_game.py     # expect: FAILURES: none        (57 checks)
+python tests/test_layout.py   # expect: LAYOUT FAILURES: none (320/375/390 px)
+```
+
+Multiplayer: `python tests/test_multiplayer.py` (starts `node server.mjs` itself; about 60 s). `tests/run_all.sh` runs all three.
+Also run the two host suites against the live server: `node server.mjs` then `DESI_FEUD_URL=http://127.0.0.1:8080/host python tests/test_game.py` (and the same for `test_layout.py`).
+Cloud containers: pin Python Playwright to the version of the pre-installed browsers (`pip install playwright==1.63.0`) instead of running `playwright install`.
+
+Run the suites separately; each takes about 40–60 s. Screenshots are written to `$DESI_FEUD_SHOTS` (default `/tmp`).
+
+## Owner
+
+Sushen. He prefers concise, action-oriented updates and expects things to be verified, not just claimed.
+
+## Decisions
+
+- 2026-11-02: v1 shipped as a single offline HTML file, published as a claude.ai artifact.
+- 2026-11-02 (Phase 2, Sushen): **Direction = multiplayer player view on each player's own phone**, not a TV board.
+  - Landing page asks for a name; JOIN auto-balances the player into the smaller team. The host sees the player list and can move or remove players.
+  - Player view shows the question with **hidden answers** that flip when the host taps them, plus scores and strikes.
+  - **Face-off buzzer at the start of every round**: the first buzz sets the playing team; the host can still override with SWITCH.
+  - **Strikes per round configurable by the host: 2 or 3** (default 3). This relaxes the fixed "3 strikes" rule at Sushen's request.
+- 2026-11-02 (Phase 2, Sushen): **Sync = zero-dependency Node relay deployed to a free cloud host** (Render/Fly/Railway). This **relaxes "no backend / no internet"** for multiplayer only.
+  - The host page stays authoritative (ledger in localStorage) and still works fully offline from `file://` with no server.
+  - Players get a separate `player.html` that never receives unrevealed answers (the host sends a sanitised public view), so view-source can't leak answers.
+  - Optional `HOST_PIN` env var protects host-only endpoints on a public URL.
+- 2026-11-02 (Sushen): **Hosting = Render free web service only** (`render.yaml`, see `DEPLOY.md`). GitHub Pages was considered and rejected: it can't run the relay, and the repo is private.
+  - Single instance only: game state lives in memory, and the host page re-sends it after a restart.

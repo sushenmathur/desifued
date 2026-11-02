@@ -234,6 +234,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
 .mp-buzz[hidden]{display:none}
 .mp-face{border-style:solid;border-color:var(--gold);color:#fff}
 .mp-face-t{display:block;font-family:var(--display);font-weight:800;font-size:18px;color:var(--gold);letter-spacing:.04em;margin-bottom:2px}
+.mp-face-hide{display:block;margin-top:4px;font-size:12.5px;color:var(--muted)}
 .mp-face-row{display:flex;align-items:flex-start;gap:8px;margin-top:8px}
 .mp-face-team{flex:none;width:62px;padding-top:12px;font-family:var(--display);font-weight:800;font-size:13px;letter-spacing:.05em}
 .mp-face-chips{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:6px}
@@ -582,11 +583,11 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
     o = o || {};
     const pack = PACKS[o.pack] ? o.pack : DEFAULT_PACK;
     return {
-      v: 7, pack: pack, picking: true, shuffled: !!o.shuffle,
+      v: 8, pack: pack, picking: true, shuffled: !!o.shuffle,
       order: o.shuffle ? shuffled(o.prevOrder) : ROUND_IDX.slice(),
       r: 0, final: false, started: false, sound: o.sound !== false, ledger: [],
       maxStrikes: o.maxStrikes === 2 ? 2 : 3, gid: newGid(),
-      rounds: ROUND_IDX.map(i => ({ active: i % 2 ? 'tadka' : 'masala', strikes: 0, stealing: false, stealFrom: null, notes: '', buzz: null, buzzN: 0, face: {}, live: null }))
+      rounds: ROUND_IDX.map(i => ({ active: i % 2 ? 'tadka' : 'masala', strikes: 0, stealing: false, stealFrom: null, notes: '', buzz: null, buzzN: 0, face: {}, live: null, shown: false }))
     };
   }
   function load() {
@@ -595,8 +596,8 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
       if (!raw) return null;
       const s = JSON.parse(raw);
       // v6 = Family / Kids / After Dark packs. Older saves (v1–v5) are not loaded: they start a fresh game.
-      // v7 = face-off nominees per round (rs.face / rs.live). Older saves don't load.
-      if (!s || s.v !== 7 || !PACKS[s.pack] || !validOrder(s.order) || !Array.isArray(s.ledger) || !Array.isArray(s.rounds) || s.rounds.length !== NROUNDS) return null;
+      // v8 = question hidden from players until BUZZER ON (rs.shown). Older saves don't load.
+      if (!s || s.v !== 8 || !PACKS[s.pack] || !validOrder(s.order) || !Array.isArray(s.ledger) || !Array.isArray(s.rounds) || s.rounds.length !== NROUNDS) return null;
       if (typeof s.r !== 'number' || s.r < 0 || s.r > LAST) s.r = 0;
       if (s.maxStrikes !== 2) s.maxStrikes = 3;
       if (!s.gid) s.gid = newGid();
@@ -939,6 +940,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
       const n = nominees(S.r);
       if (!n.masala && !n.tadka) return toast('No players to face off yet');
       I.rs.live = n;                                  // freeze the two contestants for this buzz
+      I.rs.shown = true;                              // BUZZER ON also reveals the question to every player
       I.rs.buzzN = (I.rs.buzzN || 0) + 1;
       fx.whoosh();
       toast('⚡ Buzzer on: ' + [n.masala, n.tadka].filter(Boolean).map(x => x.name).join(' vs '));
@@ -1067,6 +1069,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
       const n = nominees(S.r);
       bz.hidden = false; bz.className = 'mp-buzz mp-face';
       bz.innerHTML = '<span class="mp-face-t">⚡ FACE-OFF</span>Each team nominates one player. Tap a name to change, then <b>⚡ BUZZER ON</b>.'
+        + (I.rs.shown ? '' : '<span class="mp-face-hide">🤫 Players can’t see the question until you tap BUZZER ON.</span>')
         + ['masala', 'tadka'].map(t => {
           const list = NET.players.filter(p => p.team === t);
           return '<div class="mp-face-row"><span class="mp-face-team c-' + t + '">' + SHORT[t] + '</span><span class="mp-face-chips">'
@@ -1267,6 +1270,8 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
               allowed: buzzOpen(I) ? [I.rs.live.masala, I.rs.live.tadka].filter(Boolean).map(x => x.pid) : [] }
     };
     if (lobby()) { view.q = ''; view.tiles = []; view.pot = 0; } // nothing about the round leaks before START
+    // Face-off: players get the question only when the host taps BUZZER ON (all at once, nominees and everyone else)
+    else if (faceoffPending(I) && !I.rs.shown) { view.q = ''; view.qHidden = true; }
     return view;
   }
 

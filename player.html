@@ -100,6 +100,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .badge.double{background:linear-gradient(90deg,#ff3d00,var(--saffron));color:#fff;animation:glow 1.4s ease-in-out infinite alternate}
 .badge.fin{background:linear-gradient(90deg,var(--gold2),var(--gold));color:#2a1a00}
 .question{margin:9px 0 9px;font-size:clamp(20px,5.8vw,26px);line-height:1.22;font-weight:800}
+.question.q-hidden{font-size:18px;font-weight:700;font-style:italic;color:var(--muted)}
 .qfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:9px}
 .qfoot b{color:#fff}
 
@@ -622,7 +623,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
     else if (P.fin) { badge.hidden = false; badge.className = 'badge fin'; badge.textContent = '🏆 FINAL ROUND'; }
     else badge.hidden = true;
     $('#qcard').classList.toggle('double', P.x > 1);
-    $('#question').textContent = P.q;
+    $('#question').textContent = P.qHidden ? '🤫 The question appears when the host switches on the face-off buzzer…' : P.q;
+    $('#question').classList.toggle('q-hidden', !!P.qHidden);
     $('#playing').innerHTML = P.over ? '✔ Round complete'
       : (ph === 'steal' ? '🎯 <b class="c-' + act + '">' + TEAM[act] + '</b> stealing' : '▶ <b class="c-' + act + '">' + TEAM[act] + '</b> playing');
     $('#pot').innerHTML = 'Round pot <b>' + P.pot + '</b>';
@@ -659,7 +661,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
     // Banner
     const bn = $('#banner'); let bh = '', bc = 'banner';
     const kw = P.maxStrikes === 2 ? 'TWO' : 'THREE';
-    if (ph === 'play') {
+    if (ph === 'play' && (fb.pending || fb.open) && !win) {
+      bc += ' hint';
+      bh = P.qHidden ? 'Face-off first! Get ready…' : '<b>Face-off!</b> The first of the two players to buzz wins the round for their team.';
+    } else if (ph === 'play') {
       if (act === mineTeam) { bc += ' up'; bh = '<span class="big">▶ YOUR TEAM IS UP!</span>Call out answers to the host.' + (P.strikes ? ' Strike ' + P.strikes + ' of ' + P.maxStrikes + '.' : ''); }
       else { bc += ' hint'; bh = '<b class="c-' + act + '">' + TEAM[act] + '</b> is answering.' + (P.strikes ? ' Strike ' + P.strikes + ' of ' + P.maxStrikes + '.' : ' Get ready to steal!'); }
     } else if (ph === 'strikes') {

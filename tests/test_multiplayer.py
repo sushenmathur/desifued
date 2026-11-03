@@ -310,6 +310,16 @@ try:
         check('rules explain the face-off nominees', 'nominate one player' in pg.text_content('#rules'))
         rb = [t for t in pg.evaluate(JS_SMALL)]
         check('rules pop-up at 320 px: 44 px targets, no overflow', not rb and pg.evaluate('document.documentElement.scrollWidth') <= 320, rb)
+        # iPhone regression: Safari's visible area is shorter than 100vh (address bar + toolbar). Imitate a
+        # 120 px toolbar: the sheet's top must stay on screen and the sheet must scroll to its last line.
+        pg.evaluate("document.querySelector('#rules').style.bottom = '120px'"); pg.wait_for_timeout(100)
+        geo = pg.evaluate("""() => { const m = document.querySelector('#rules').getBoundingClientRect(), sh = document.querySelector('.rl-sheet'), r = sh.getBoundingClientRect();
+            return { mTop: m.top, mBottom: m.bottom, top: r.top, bottom: r.bottom, scrollable: sh.scrollHeight > sh.clientHeight }; }""")
+        check('rules (iPhone toolbar): title stays on screen, sheet fits the visible area', geo['top'] >= geo['mTop'] and geo['bottom'] <= geo['mBottom'] and pg.is_visible('#rlTitle'), geo)
+        pg.evaluate("document.querySelector('.rl-sheet').scrollTo(0, 1e6)"); pg.wait_for_timeout(100)
+        ok = pg.evaluate("() => { const b = document.querySelector('#rules .rl-ok').getBoundingClientRect(), m = document.querySelector('#rules').getBoundingClientRect(); return b.bottom <= m.bottom + 1 && b.top >= m.top; }")
+        check('rules (iPhone toolbar): sheet scrolls down to “Got it!”', geo['scrollable'] and ok)
+        pg.evaluate("document.querySelector('#rules').style.bottom = ''")
         pg.keyboard.press('Escape'); check('rules close with Escape', pg.is_hidden('#rules'))
         pg.fill('#jname', 'SuPar'); pg.click('#jbtn'); pg.wait_for_selector('#gameView:not([hidden])')
         check('fireworks stop once the player joins', pg.is_hidden('#fw'))

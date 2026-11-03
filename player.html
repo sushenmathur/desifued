@@ -398,7 +398,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
     try { const o = c.createOscillator(), g = c.createGain(); g.gain.value = 0.0001; o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + 0.03); } catch (e) { /* ignore */ }
     setTimeout(renderSound, 60);
   }
-  ['pointerdown', 'touchend', 'keydown'].forEach(ev => document.addEventListener(ev, unlockAudio, { passive: true, capture: true }));
+  ['touchend', 'pointerup', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, unlockAudio, { passive: true, capture: true })); // iOS counts these as taps
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { audio(); setTimeout(renderSound, 200); } });
   function renderSound() {
     const chip = $('#sndChip'), btn = $('#sndBtn');

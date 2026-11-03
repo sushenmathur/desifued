@@ -43,6 +43,7 @@ try:
         P.goto(BASE + '/'); P.fill('#jname', 'SuPar'); P.tap('#jbtn'); P.wait_for_selector('#gameView:not([hidden])')
         P.wait_for_timeout(400)
         osc = lambda: P.evaluate('window.__osc.slice()')
+        DING = ['sine', 'sine', 'triangle']   # the reveal bell (plays as the answer panel flips)
         def after(fn, wait=900):
             n = len(osc()); fn(); P.wait_for_timeout(wait); return osc()[n:]
         state = lambda: P.evaluate("() => { try { return window.__ctxState || null } catch (e) { return null } }")
@@ -53,7 +54,7 @@ try:
         hdock('faceGo'); P.wait_for_timeout(500)
 
         new = after(lambda: H.click('#answers [data-i="0"]'))
-        check('correct answer → ding on the player phone', new.count('triangle') == 2 and 'sawtooth' not in new, new)
+        check('correct answer → ding on the player phone', new == DING, new)
         new = after(lambda: hdock('strike'))
         check('strike → buzzer on the player phone', 'sawtooth' in new, new)
         check('strike → full-screen ❌ flash', 'show' in P.get_attribute('#flash', 'class'))
@@ -74,7 +75,7 @@ try:
         check('steal success → steal fanfare (4 notes)', new.count('triangle') == 4, new)
         H.click('#c-undo'); P.wait_for_timeout(500)
         new = after(lambda: H.click('#c-sfail'))
-        check('steal fail → fail sound (2 notes)', new.count('triangle') == 2 and len(new) == 2, new)
+        check('steal fail → fail sound (2 notes)', new == ['triangle', 'triangle'], new)
 
         # sound switch
         P.click('#sndBtn')
@@ -84,7 +85,7 @@ try:
         check('sound off → no ding', new == [], new)
         P.click('#sndBtn')
         new = after(lambda: H.click('#answers [data-i="1"]'))
-        check('sound back on → ding again', new.count('triangle') == 2, new)
+        check('sound back on → ding again', new == DING, new)
 
         # reload: no tap yet → chip; tap the chip → unlocked
         P.reload(); P.wait_for_selector('#gameView:not([hidden])'); P.wait_for_timeout(800)
@@ -92,7 +93,7 @@ try:
         P.tap('#sndChip'); P.wait_for_timeout(400)
         check('tapping the chip turns sound on and hides it', P.is_hidden('#sndChip'))
         new = after(lambda: H.click('#answers [data-i="2"]'))
-        check('after unlocking, correct answers ding', new.count('triangle') == 2, new)
+        check('after unlocking, correct answers ding', new == DING, new)
 
         # final → win tune
         while 'FINAL RESULTS' not in H.text_content('#c-next'): H.click('#c-next')

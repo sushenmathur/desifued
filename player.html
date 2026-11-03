@@ -298,6 +298,37 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 @keyframes flashBg{0%{opacity:0}12%{opacity:1}70%{opacity:1}100%{opacity:0}}
 @keyframes flashX{0%{transform:scale(.5)}18%{transform:scale(1.08)}30%{transform:scale(1)}100%{transform:scale(1)}}
 @keyframes glow{from{box-shadow:0 0 6px rgba(255,90,0,.35)}to{box-shadow:0 0 18px rgba(255,90,0,.85)}}
+/* ---------- Ding and Flip answer board (classes .df-*) ----------
+   Each answer is a two-sided panel: front = blue board panel with a gold number oval; back = the answer.
+   A correct answer flips the panel on its X axis (like the TV board) and the ding plays as it turns. */
+#tiles .tile{display:block;min-height:0;padding:0;border:0;border-radius:14px;background:none;perspective:900px}
+.df-in{display:grid;transform-style:preserve-3d;-webkit-transform-style:preserve-3d}
+.df-face{grid-area:1/1;min-height:58px;border-radius:14px;display:flex;align-items:center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.df-front{justify-content:center;border:2px solid var(--ff-gold3);background:linear-gradient(180deg,var(--ff-blue2) 0%,var(--ff-blue3) 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.18),inset 0 -6px 14px rgba(0,0,0,.35)}
+.df-num{display:grid;place-items:center;min-width:64px;height:40px;padding:0 14px;border-radius:50%;border:2px solid var(--ff-gold2);background:radial-gradient(ellipse at 50% 30%,var(--ff-blue1),var(--ff-blue2) 70%);font-family:var(--serif);font-weight:900;font-size:24px;line-height:1;color:var(--ff-gold1);text-shadow:0 2px 0 var(--ff-edge)}
+.df-back{transform:rotateX(180deg);gap:12px;padding:8px 8px 8px 12px;border:2px solid var(--ff-gold2);background:linear-gradient(180deg,var(--ff-blue1) 0%,var(--ff-blue2) 55%,var(--ff-blue3) 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.3);overflow:hidden;position:relative}
+.df-back .ttext{flex:1;min-width:0;font-size:17px;font-weight:800;line-height:1.2;letter-spacing:.01em;color:var(--text);text-shadow:0 1px 2px rgba(0,0,0,.5);overflow-wrap:anywhere}
+.df-back .tstat{display:block;margin-top:3px;font-size:11.5px;font-weight:800;letter-spacing:.04em}
+.df-back .tpts{flex:none;min-width:52px;height:42px;display:grid;place-items:center;padding:0 8px;border-radius:10px;background:var(--ff-blue3);border:2px solid var(--ff-gold3);font-family:var(--serif);font-weight:900;font-size:24px;color:var(--ff-gold1);font-variant-numeric:tabular-nums}
+#tiles .tile.found .df-in,#tiles .tile.missed .df-in{transform:rotateX(180deg)}       /* open: back face showing */
+#tiles .tile.found.t-masala .tstat{color:var(--saffron)}
+#tiles .tile.found.t-tadka .tstat{color:var(--pink)}
+#tiles .tile.found.df-stolen .df-back{border-color:var(--gold2);box-shadow:0 0 0 2px rgba(var(--gold-rgb),.5),inset 0 2px 0 rgba(255,255,255,.3)}
+#tiles .tile.missed .df-back{background:linear-gradient(180deg,var(--card2),var(--card));border-color:var(--line-strong);border-style:dashed}
+#tiles .tile.missed .ttext{color:var(--muted);text-shadow:none}
+#tiles .tile.missed .tstat{color:var(--muted)}
+#tiles .tile.missed .tpts{color:var(--muted);border-color:var(--line-strong);background:transparent}
+/* the flip itself: a slight overshoot, like a board panel settling */
+#tiles .tile.df-flip .df-in{animation:dfFlip .62s var(--df-d,0s) cubic-bezier(.35,1.45,.55,1) both}
+#tiles .tile.df-unflip .df-in{animation:dfUnflip .45s ease-in both}
+/* after the flip: a gold shine sweeps across the answer and the points pop */
+#tiles .tile.found.df-flip .df-back::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(var(--gold2-rgb),.55) 50%,transparent 70%);background-size:250% 100%;background-position:150% 0;animation:dfShine .7s calc(var(--df-d,0s) + .5s) ease-out both;pointer-events:none}
+#tiles .tile.found.df-flip .tpts{animation:dfPop .4s calc(var(--df-d,0s) + .45s) cubic-bezier(.2,1.8,.4,1) both}
+@keyframes dfFlip{from{transform:rotateX(0)}to{transform:rotateX(180deg)}}
+@keyframes dfUnflip{from{transform:rotateX(180deg)}to{transform:rotateX(0)}}
+@keyframes dfShine{from{background-position:150% 0}to{background-position:-50% 0}}
+@keyframes dfPop{0%{transform:scale(.6)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){#tiles .tile .df-in,#tiles .tile .df-back::after,#tiles .tile .tpts{animation:none !important}}
 @keyframes flip{0%{transform:rotateX(90deg)}60%{transform:rotateX(-12deg)}100%{transform:rotateX(0)}}
 @keyframes shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
 @keyframes bzpulse{0%,100%{box-shadow:0 12px 0 #6d0810,0 0 0 0 rgba(255,80,80,.7)}50%{box-shadow:0 12px 0 #6d0810,0 0 0 18px rgba(255,80,80,0)}}
@@ -491,12 +522,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   }
   // Same sounds as the host phone
   const fx = {
-    ding() { tone(880, 0, 0.16, 'triangle', 0.25); tone(1320, 0.08, 0.34, 'triangle', 0.22); },
+    ding() { tone(1318.5, 0, 1.1, 'sine', 0.3); tone(2637, 0, 0.55, 'sine', 0.09); tone(1975.5, 0.01, 0.8, 'triangle', 0.07); }, // bell
     buzz() { tone(140, 0, 0.6, 'sawtooth', 0.16); tone(147, 0, 0.6, 'square', 0.07); },
     steal() { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.09, 0.24, 'triangle', 0.2)); },
     fail() { tone(392, 0, 0.25, 'triangle', 0.18); tone(311, 0.2, 0.45, 'triangle', 0.18); },
     win() { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, i * 0.13, 0.32, 'triangle', 0.2)); }
   };
+  // Named sound + a page event, so tests (and anything else) can tell which effect played.
+  const sfx = name => { fx[name](); try { window.dispatchEvent(new CustomEvent('desifeud:sfx', { detail: name })); } catch (e) { /* ignore */ } };
   const buzzSound = () => { tone(660, 0, 0.12, 'square', 0.12); tone(990, 0.1, 0.25, 'square', 0.12); };
   const vibe = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) { /* ignore */ } };
 
@@ -720,19 +753,21 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
     render();
   }
   // Sounds, flashes and flips happen once per host update (not on every re-render, e.g. a player joining).
-  let flipNow = new Set(), bumpNow = new Set();
+  let flipNow = new Set(), unflipNow = new Set(), bumpNow = new Set(), tileBase = [];
+  const DF_MID = 280;   // ms: the ding lands as the panel turns edge-on
   function effects(a, b) {
     if (!a || !b || a.gid !== b.gid || b.started === false) return;
-    if (!a.final && b.final) { fx.win(); return; }
+    if (!a.final && b.final) { sfx('win'); return; }
     if (a.r !== b.r) return;
     ['masala', 'tadka'].forEach(t => { if (a.scores[t] !== b.scores[t]) bumpNow.add(t); });
-    if (b.strikes > a.strikes) { flash(b.strikes); vibe(200); fx.buzz(); }
+    if (b.strikes > a.strikes) { flash(b.strikes); vibe(200); sfx('buzz'); }
     let found = 0, stolen = false;
     b.tiles.forEach((t, i) => {
       if (t.text && !(a.tiles[i] && a.tiles[i].text)) { flipNow.add(i); if (!t.missed) { found++; if (t.stolen) stolen = true; } }
+      else if (!t.text && a.tiles[i] && a.tiles[i].text) unflipNow.add(i);          // undo: the panel flips back
     });
-    if (stolen) fx.steal(); else if (found) fx.ding();
-    if (a.phase !== 'defended' && b.phase === 'defended') fx.fail();
+    if (stolen) setTimeout(() => sfx('steal'), DF_MID); else if (found) setTimeout(() => { sfx('ding'); vibe(30); }, DF_MID);
+    if (a.phase !== 'defended' && b.phase === 'defended') sfx('fail');
   }
 
   /* ---------- buzzer ---------- */
@@ -861,14 +896,33 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
     bn.className = bc; bn.innerHTML = bh;
 
     // Tiles
-    $('#tiles').innerHTML = P.tiles.map((t, i) => {
-      const fresh = flipNow.has(i) ? ' flip' : '';
-      if (!t.text) return '<li class="tile hid" data-i="' + i + '"><span class="num">' + t.n + '</span><span class="blank" aria-label="Hidden answer"></span></li>';
-      if (t.missed) return '<li class="tile missed' + fresh + '" data-i="' + i + '"><span class="num">' + t.n + '</span><span class="ttext">' + esc(t.text) + '<span class="tstat">NOT FOUND</span></span><span class="tpts">' + t.pts + '</span></li>';
-      return '<li class="tile found t-' + t.team + fresh + '" data-i="' + i + '"><span class="num">✓</span><span class="ttext">' + esc(t.text)
-        + '<span class="tstat">' + (t.stolen ? '🎯 STOLEN' : '✓ FOUND') + ' · ' + SHORT[t.team] + ' +' + t.pts + '</span></span><span class="tpts">' + t.pts + '</span></li>';
-    }).join('');
-    flipNow.clear();
+    // Only redraw panels that changed, so a flip in progress isn't cut short by another update
+    // (e.g. a second answer tapped quickly, or a player joining mid-flip).
+    let missedK = 0;
+    const list = $('#tiles');
+    const html = P.tiles.map((t, i) => {
+      const front = '<div class="df-face df-front"><span class="df-num" aria-hidden="true">' + t.n + '</span></div>';
+      let cls, back = '', label;
+      if (!t.text) { cls = 'tile hid'; label = 'Answer ' + t.n + ': hidden'; }
+      else if (t.missed) {
+        cls = 'tile missed'; label = 'Answer ' + t.n + ': ' + t.text + ', not found, ' + t.pts + ' points';
+        back = '<span class="ttext">' + esc(t.text) + '<span class="tstat">NOT FOUND</span></span><span class="tpts">' + t.pts + '</span>';
+      } else {
+        cls = 'tile found t-' + t.team + (t.stolen ? ' df-stolen' : ''); label = 'Answer ' + t.n + ': ' + t.text + ', ' + t.pts + ' points to ' + TEAM[t.team];
+        back = '<span class="ttext">' + esc(t.text) + '<span class="tstat">' + (t.stolen ? '🎯 STOLEN' : '✓ FOUND') + ' · ' + SHORT[t.team] + ' +' + t.pts + '</span></span><span class="tpts">' + t.pts + '</span>';
+      }
+      let anim = '';
+      if (flipNow.has(i)) anim = ' df-flip' + (t.missed ? '" style="--df-d:' + (0.18 * missedK++) + 's' : '');   // round end: one by one
+      else if (unflipNow.has(i)) anim = ' df-unflip';
+      const tail = '" data-i="' + i + '" aria-label="' + esc(label) + '"><div class="df-in">' + front
+        + '<div class="df-face df-back" aria-hidden="true">' + back + '</div></div></li>';
+      return { base: '<li class="' + cls + tail, full: '<li class="' + cls + anim + tail, anim: !!anim };
+    });
+    const sameShape = list.children.length === html.length && tileBase.length === html.length;
+    if (!sameShape) { list.innerHTML = html.map(h => h.full).join(''); }
+    else html.forEach((h, i) => { if (h.anim || tileBase[i] !== h.base) list.children[i].outerHTML = h.full; });
+    tileBase = html.map(h => h.base);
+    flipNow.clear(); unflipNow.clear();
 
     // Final
     const fin = $('#final');

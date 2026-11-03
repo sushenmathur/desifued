@@ -27,7 +27,7 @@ python tests/test_game.py     # expect: FAILURES: none        (57 checks)
 python tests/test_layout.py   # expect: LAYOUT FAILURES: none (320/375/390 px)
 ```
 
-Multiplayer: `python tests/test_multiplayer.py` (starts `node server.mjs` itself; about 60 s). `tests/test_shuffle.py` covers question dealing, `tests/test_packs.py` the category picker, `tests/test_all_packs.py` checks the inline library against the fixture and plays all 90 questions (6 games per category), `tests/test_skip.py` covers SKIP QUESTION, `tests/test_player_sound.py` the player-phone sounds and `tests/test_host_sound.py` the host-phone sounds. `tests/run_all.sh` runs all nine. The tests read expected questions and points from `tests/fixtures/desi-feud-library-top5.json`, so they don't hard-code pack content.
+Multiplayer: `python tests/test_multiplayer.py` (starts `node server.mjs` itself; about 60 s). `tests/test_shuffle.py` covers question dealing, `tests/test_packs.py` the category picker, `tests/test_all_packs.py` checks the inline library against the fixture and plays all 90 questions (6 games per category), `tests/test_skip.py` covers SKIP QUESTION, `tests/test_player_sound.py` the player-phone sounds, `tests/test_host_sound.py` the host-phone sounds and `tests/test_reveal.py` the Ding and Flip reveal. `tests/run_all.sh` runs all ten. The tests read expected questions and points from `tests/fixtures/desi-feud-library-top5.json`, so they don't hard-code pack content.
 The two host suites test offline play (`file://`). Served live, the host opens in the waiting room, so their live-mode coverage (incl. host 44 px targets in the waiting room) now lives in `test_multiplayer.py`.
 Cloud containers: pin Python Playwright to the version of the pre-installed browsers (`pip install playwright==1.63.0`) instead of running `playwright install`.
 
@@ -69,4 +69,12 @@ Sushen. He prefers concise, action-oriented updates and expects things to be ver
   - **Dealing:** the first game in a category plays its first set's questions 1–5 in order. RESTART and PLAY AGAIN deal 5 random questions from the category, never from the previous game, and with no repeats until all 30 have been used (`S.seen`).
   - **SKIP QUESTION** now swaps in a random category question that isn't in this game (unseen first). The skipped one goes back into the library.
   - State is `S.qids` (5 question ids) plus `S.seen`, and `S.v` is 9, so older 7-answer saves don't load. How to play now says five answers, doubles on rounds 3 and 5, and round 5 as the final.
+- 2026-11-03 (Sushen, mockup approved): **"Ding and Flip" answer reveal on players' phones.** Each answer is a two-sided Family Feud board panel: the front is a blue panel with a gold-rimmed number oval, the back is the answer and its points.
+  - A correct answer flips the panel on its X axis (`dfFlip`, with a slight overshoot), and a bright bell `ding` plays about 280 ms in (mid-turn). Then a gold shine sweeps across and the points pop.
+  - A steal flips with the steal fanfare. Undo flips the panel back (`dfUnflip`). At round end, unfound answers flip open one by one (0.18 s apart) as NOT FOUND, with no ding.
+  - Reduced motion: no flip, but the answer still opens and dings.
+  - Only panels that changed are redrawn (`tileBase`), so a flip in progress isn't cut short by another update.
+  - The host page is unchanged. Players' phones still never receive unrevealed answers.
+  - Sounds go through `sfx(name)`, which also fires a `desifeud:sfx` page event used by the tests. Classes are namespaced `.df-*`.
+  - Tested by `tests/test_reveal.py` (fails on the old page); `test_player_sound.py` now expects the bell.
 

@@ -312,7 +312,7 @@ try:
         check('rules pop-up at 320 px: 44 px targets, no overflow', not rb and pg.evaluate('document.documentElement.scrollWidth') <= 320, rb)
         # iPhone regression: Safari's visible area is shorter than 100vh (address bar + toolbar). Imitate a
         # 120 px toolbar: the sheet's top must stay on screen and the sheet must scroll to its last line.
-        pg.evaluate("document.querySelector('#rules').style.bottom = '120px'"); pg.wait_for_timeout(100)
+        pg.evaluate("document.querySelector('#rules').style.bottom = '120px'"); pg.wait_for_timeout(450)  # let the 0.22 s slide-up finish
         geo = pg.evaluate("""() => { const m = document.querySelector('#rules').getBoundingClientRect(), sh = document.querySelector('.rl-sheet'), r = sh.getBoundingClientRect();
             return { mTop: m.top, mBottom: m.bottom, top: r.top, bottom: r.bottom, scrollable: sh.scrollHeight > sh.clientHeight }; }""")
         check('rules (iPhone toolbar): title stays on screen, sheet fits the visible area', geo['top'] >= geo['mTop'] and geo['bottom'] <= geo['mBottom'] and pg.is_visible('#rlTitle'), geo)
@@ -327,6 +327,11 @@ try:
         pg.click('#gameView [data-rules="open"]')
         check('rules link in the game view; strikes follow the host setting (3)', pg.is_visible('#rules') and pg.text_content('#rlStrikes') == 'Three strikes')
         pg.click('#rules .rl-ok'); check('rules close with “Got it!”', pg.is_hidden('#rules'))
+        # bug: after Leave, the empty name box showed a stale “JOIN AS SUPAR ▶”
+        pg.click('#leaveBtn'); pg.wait_for_selector('#joinView:not([hidden])')
+        check('leave: name box empty and JOIN label reset (no stale “JOIN AS SUPAR”)', pg.input_value('#jname') == '' and pg.text_content('#jbtn') == 'JOIN TEAM ▶', (pg.input_value('#jname'), pg.text_content('#jbtn')))
+        pg.reload(); pg.wait_for_selector('#joinView:not([hidden])')
+        check('leave + reload: still a blank form with “JOIN TEAM ▶”', pg.input_value('#jname') == '' and pg.text_content('#jbtn') == 'JOIN TEAM ▶', (pg.input_value('#jname'), pg.text_content('#jbtn')))
         ctx.close()
         rctx = b.new_context(viewport={'width': 320, 'height': 568}, reduced_motion='reduce'); rp = rctx.new_page()
         rp.goto(BASE + '/'); rp.wait_for_timeout(250)

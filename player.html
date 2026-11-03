@@ -593,6 +593,13 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   });
   $('#sndChip').addEventListener('click', () => { unlockAudio(); fx.ding(); });
 
+  /* The JOIN label always mirrors the name box, however its value changed (typing, Leave clearing it,
+     pre-fill on rejoin, browser form restore) — never a stale "JOIN AS <old name>". */
+  function syncJoinLabel() {
+    const n = $('#jname').value.replace(/\s+/g, ' ').trim();
+    $('#jbtn').textContent = n ? 'JOIN AS ' + (n.length > 12 ? n.slice(0, 11) + '…' : n).toUpperCase() + ' ▶' : 'JOIN TEAM ▶';
+  }
+
   /* ---------- Landing extras (DESIGN.md §7) ---------- */
   (function landing() {
     const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -617,11 +624,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
     }, { passive: true });
     card.addEventListener('pointerleave', () => { card.style.setProperty('--mx', '50%'); card.style.setProperty('--my', '0%'); });
     const inp = $('#jname'), btn = $('#jbtn');       // personalised CTA label
-    inp.addEventListener('input', () => {
-      const n = inp.value.replace(/\s+/g, ' ').trim();
-      btn.textContent = n ? 'JOIN AS ' + (n.length > 12 ? n.slice(0, 11) + '…' : n).toUpperCase() + ' ▶' : 'JOIN TEAM ▶';
-      inp.classList.remove('lp-bad');
-    });
+    inp.addEventListener('input', () => { syncJoinLabel(); inp.classList.remove('lp-bad'); });
+    window.addEventListener('pageshow', syncJoinLabel);   // Safari can restore the old field value on Back
     const tok = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();   // colours from tokens
     const at = (el, c) => { const r = el.getBoundingClientRect(); fw.burstAt(r.left + r.width / 2, r.top + r.height / 2, c); };
     btn.addEventListener('click', () => { if (inp.value.trim()) at(btn, tok('--saffron')); else inp.classList.add('lp-bad'); });
@@ -639,6 +643,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
     $('#jerr').textContent = err || '';
     $('#jbtn').disabled = false;
     if (me && me.name) $('#jname').value = me.name;
+    $('#jname').classList.remove('lp-bad');
+    syncJoinLabel();
   }
   function showGame() {
     $('#joinView').hidden = true; $('#gameView').hidden = false;

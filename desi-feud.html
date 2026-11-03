@@ -675,10 +675,21 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
       const C = window.AudioContext || window.webkitAudioContext;
       if (!C) return null;
       actx = actx || new C();
-      if (actx.state === 'suspended') actx.resume();
+      if (actx.state !== 'running') { const r = actx.resume(); if (r && r.catch) r.catch(() => {}); } // 'suspended' or iOS 'interrupted'
       return actx;
     } catch (e) { return null; }
   }
+  /* iPhone audio: Web Audio only starts inside a tap, iOS re-locks it ("interrupted") after the phone sleeps,
+     and the silent switch mutes it by default. So: unlock/resume on every tap, and play as 'playback' audio,
+     which sounds even with the silent switch on. (Trade-off: music playing from this same phone pauses.) */
+  function unlockAudio() {
+    if (!S.sound || (actx && actx.state === 'running')) return;
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* ignore */ }
+    const c = ac(); if (!c) return;
+    try { const o = c.createOscillator(), g = c.createGain(); g.gain.value = 0.0001; o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + 0.03); } catch (e) { /* ignore */ }
+  }
+  ['touchend', 'pointerup', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, unlockAudio, { passive: true, capture: true }));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) ac(); });
   function tone(freq, start, dur, type, vol, endFreq) {
     const c = ac(); if (!c) return;
     try {
@@ -1028,7 +1039,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
     sound() {
       S.sound = !S.sound;
       commit();
-      if (S.sound) fx.ding();
+      if (S.sound) { unlockAudio(); fx.ding(); }
     }
   };
 

@@ -209,6 +209,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .rl-link{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line-strong);background:rgba(15,26,72,.7);color:var(--gold2);font-weight:800;font-size:14px}
 .rl-link:active{background:var(--card2)}
 .rl-row{display:flex;justify-content:center}
+.snd-row{gap:8px;flex-wrap:wrap}
+.snd-chip{display:block;width:100%;min-height:44px;margin:2px 0 8px;border-radius:12px;border:1px solid var(--gold);background:rgba(245,197,66,.14);color:var(--gold2);font-weight:800;font-size:14px;animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(245,197,66,.55)}50%{box-shadow:0 0 0 7px rgba(245,197,66,0)}}
 .rl-modal{position:fixed;inset:0;z-index:85;background:rgba(2,5,20,.75);display:flex;align-items:flex-end;justify-content:center;padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px))}
 .rl-sheet{width:100%;max-width:520px;max-height:calc(100dvh - 24px);max-height:calc(100vh - 24px);overflow-y:auto;-webkit-overflow-scrolling:touch;border-radius:22px;border:1px solid var(--line-strong);background:var(--bg2);padding:16px 16px 14px;animation:rlUp .22s ease-out}
 .rl-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
@@ -282,6 +285,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
     <h1 class="logo"><span class="flag" aria-hidden="true">🇮🇳</span><span class="logo-lockup"><span class="logo-owner">SUSHEN’S<span class="pk-tag" id="pkTag" hidden>18+</span></span><span class="word">DESI FEUD</span></span></h1>
     <div class="me"><b id="meName"></b><span id="meTeam"></span><span class="live" id="live">○ CONNECTING</span></div>
   </header>
+  <button class="snd-chip" id="sndChip" type="button" hidden>🔇 Tap here to turn on game sounds</button>
 
   <div class="board" aria-label="Scoreboard">
     <div class="team masala" id="tile-masala"><span class="tname">TEAM MASALA</span><span class="tscore">0</span><span class="tag" id="tag-masala">▶ PLAYING</span></div>
@@ -311,7 +315,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
     <ol class="tiles" id="tiles" aria-label="Survey answers"></ol>
   </div>
 
-  <div class="rl-row" style="margin-top:16px"><button class="rl-link" type="button" data-rules="open">📜 How to play</button></div>
+  <div class="rl-row snd-row" style="margin-top:16px"><button class="rl-link" type="button" data-rules="open">📜 How to play</button><button class="rl-link" id="sndBtn" type="button" aria-pressed="true">🔊 Sound on</button></div>
   <p class="foot">Answers flip over as the host reveals them.<br><button class="linkbtn" id="leaveBtn" type="button">Not you? Leave the game</button></p>
 </main>
 
@@ -374,17 +378,50 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   }
 
   /* ---------- sound + haptics (players' own phones) ---------- */
-  let actx = null;
-  function tone(f, start, dur, type, vol) {
+  /* iPhones only allow web audio after a tap, and can re-lock it when the phone sleeps. So: unlock on any
+     tap, show a "tap to turn on sound" chip while it's locked, and keep a per-phone sound on/off switch. */
+  let actx = null, soundOn = true;
+  try { soundOn = localStorage.getItem('desi-feud-sound') !== 'off'; } catch (e) { /* ignore */ }
+  function audio() {
+    if (!soundOn) return null;
     try {
-      const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
-      actx = actx || new C(); if (actx.state === 'suspended') actx.resume();
-      const t = actx.currentTime + start, o = actx.createOscillator(), g = actx.createGain();
+      const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
+      if (!actx) { actx = new C(); actx.onstatechange = renderSound; }
+      if (actx.state !== 'running') { const r = actx.resume(); if (r && r.catch) r.catch(() => {}); }
+      return actx;
+    } catch (e) { return null; }
+  }
+  function unlockAudio() {                                   // runs inside a tap, so iOS lets it start
+    if (!soundOn || (actx && actx.state === 'running')) return;
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* ignore */ } // play with the silent switch on
+    const c = audio(); if (!c) return;
+    try { const o = c.createOscillator(), g = c.createGain(); g.gain.value = 0.0001; o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + 0.03); } catch (e) { /* ignore */ }
+    setTimeout(renderSound, 60);
+  }
+  ['touchend', 'pointerup', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, unlockAudio, { passive: true, capture: true })); // iOS counts these as taps
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { audio(); setTimeout(renderSound, 200); } });
+  function renderSound() {
+    const chip = $('#sndChip'), btn = $('#sndBtn');
+    if (chip) chip.hidden = !soundOn || !!(actx && actx.state === 'running') || $('#gameView').hidden;
+    if (btn) { btn.textContent = soundOn ? '🔊 Sound on' : '🔇 Sound off'; btn.setAttribute('aria-pressed', soundOn ? 'true' : 'false'); }
+  }
+  function tone(f, start, dur, type, vol) {
+    const c = audio(); if (!c) return;
+    try {
+      const t = c.currentTime + start, o = c.createOscillator(), g = c.createGain();
       o.type = type || 'triangle'; o.frequency.setValueAtTime(f, t);
       g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.2, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + dur + 0.05);
+      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + 0.05);
     } catch (e) { /* ignore */ }
   }
+  // Same sounds as the host phone
+  const fx = {
+    ding() { tone(880, 0, 0.16, 'triangle', 0.25); tone(1320, 0.08, 0.34, 'triangle', 0.22); },
+    buzz() { tone(140, 0, 0.6, 'sawtooth', 0.16); tone(147, 0, 0.6, 'square', 0.07); },
+    steal() { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.09, 0.24, 'triangle', 0.2)); },
+    fail() { tone(392, 0, 0.25, 'triangle', 0.18); tone(311, 0.2, 0.45, 'triangle', 0.18); },
+    win() { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, i * 0.13, 0.32, 'triangle', 0.2)); }
+  };
   const buzzSound = () => { tone(660, 0, 0.12, 'square', 0.12); tone(990, 0.1, 0.25, 'square', 0.12); };
   const vibe = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) { /* ignore */ } };
 
@@ -472,6 +509,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#rules').hidden) closeRules(); });
 
+  $('#sndBtn').addEventListener('click', () => {
+    soundOn = !soundOn;
+    try { localStorage.setItem('desi-feud-sound', soundOn ? 'on' : 'off'); } catch (e) { /* ignore */ }
+    if (soundOn) { unlockAudio(); fx.ding(); }
+    renderSound();
+  });
+  $('#sndChip').addEventListener('click', () => { unlockAudio(); fx.ding(); });
+
   /* ---------- join / leave ---------- */
   function showJoin(err) {
     $('#gameView').hidden = true; $('#joinView').hidden = false; $('#final').hidden = true;
@@ -483,6 +528,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   }
   function showGame() {
     $('#joinView').hidden = true; $('#gameView').hidden = false;
+    setTimeout(renderSound, 100);
     fw.stop();
     renderMe(); render();
   }
@@ -500,7 +546,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
     e.preventDefault();
     const name = $('#jname').value.replace(/\s+/g, ' ').trim();
     if (!name) { $('#jerr').textContent = 'Please enter your name.'; $('#jname').focus(); return; }
-    tone(880, 0, 0.01, 'sine', 0.0002); // unlock audio on this tap (iOS)
     join(name, false);
   });
   $('#leaveBtn').addEventListener('click', () => {
@@ -551,7 +596,23 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   function onState(s) {
     prev = P; P = s;
     if (buzzWin && P.buzz && buzzWin.id !== P.buzz.id) buzzWin = null;
+    effects(prev, P);
     render();
+  }
+  // Sounds, flashes and flips happen once per host update (not on every re-render, e.g. a player joining).
+  let flipNow = new Set(), bumpNow = new Set();
+  function effects(a, b) {
+    if (!a || !b || a.gid !== b.gid || b.started === false) return;
+    if (!a.final && b.final) { fx.win(); return; }
+    if (a.r !== b.r) return;
+    ['masala', 'tadka'].forEach(t => { if (a.scores[t] !== b.scores[t]) bumpNow.add(t); });
+    if (b.strikes > a.strikes) { flash(b.strikes); vibe(200); fx.buzz(); }
+    let found = 0, stolen = false;
+    b.tiles.forEach((t, i) => {
+      if (t.text && !(a.tiles[i] && a.tiles[i].text)) { flipNow.add(i); if (!t.missed) { found++; if (t.stolen) stolen = true; } }
+    });
+    if (stolen) fx.steal(); else if (found) fx.ding();
+    if (a.phase !== 'defended' && b.phase === 'defended') fx.fail();
   }
 
   /* ---------- buzzer ---------- */
@@ -609,12 +670,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
       el.classList.toggle('active', act === t && !P.over);
       el.querySelector('.tscore').textContent = P.scores[t];
       $('#tag-' + t).textContent = ph === 'steal' && act === t ? '🎯 STEALING' : '▶ PLAYING';
-      if (prev && prev.gid === P.gid && prev.scores[t] !== P.scores[t]) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+      if (bumpNow.has(t)) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
     });
+    bumpNow.clear();
     const sx = $('#strikes');
     sx.innerHTML = Array.from({ length: P.maxStrikes }, (_, k) => '<span class="x' + (k < P.strikes ? ' on' : '') + '" aria-hidden="true">❌</span>').join('');
     sx.setAttribute('aria-label', 'Strikes: ' + P.strikes + ' of ' + P.maxStrikes);
-    if (same && P.strikes > prev.strikes) { flash(P.strikes); vibe(200); }
 
     // Question
     $('#rnum').innerHTML = 'ROUND ' + (P.r + 1) + ' <small>of ' + P.total + '</small>';
@@ -680,14 +741,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
     bn.className = bc; bn.innerHTML = bh;
 
     // Tiles
-    const was = same ? prev.tiles : [];
     $('#tiles').innerHTML = P.tiles.map((t, i) => {
-      const fresh = same && t.text && !(was[i] && was[i].text) ? ' flip' : '';
+      const fresh = flipNow.has(i) ? ' flip' : '';
       if (!t.text) return '<li class="tile hid" data-i="' + i + '"><span class="num">' + t.n + '</span><span class="blank" aria-label="Hidden answer"></span></li>';
       if (t.missed) return '<li class="tile missed' + fresh + '" data-i="' + i + '"><span class="num">' + t.n + '</span><span class="ttext">' + esc(t.text) + '<span class="tstat">NOT FOUND</span></span><span class="tpts">' + t.pts + '</span></li>';
       return '<li class="tile found t-' + t.team + fresh + '" data-i="' + i + '"><span class="num">✓</span><span class="ttext">' + esc(t.text)
         + '<span class="tstat">' + (t.stolen ? '🎯 STOLEN' : '✓ FOUND') + ' · ' + SHORT[t.team] + ' +' + t.pts + '</span></span><span class="tpts">' + t.pts + '</span></li>';
     }).join('');
+    flipNow.clear();
 
     // Final
     const fin = $('#final');

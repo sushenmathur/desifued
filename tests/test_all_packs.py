@@ -1,21 +1,35 @@
-"""Smoke test: play all 15 rounds of every question pack (Family, Kids, After Dark).
+"""Smoke test: every question in the library, played for real.
 
-For each pack: pick it on first load (pack order), then on every round check the question,
-the DOUBLE/FINAL badge, every answer's text and displayed points (×2 on doubles), tap all 7
-answers and check the score moves by exactly 100 × multiplier and the board clears. At the
-end the final screen must show the right totals and winner. Expected values come from
-tests/fixtures/*.json, the same files the game's inline data was generated from.
+1. The game's inline LIBRARY equals tests/fixtures/desi-feud-library-top5.json (90 questions, 5 answers each).
+2. For each category (Family, Kids, After Dark 18+): play 6 consecutive 5-round games, which deals all 30 of
+   the category's questions. Every round: check the question is from the category and new, the DOUBLE/FINAL
+   badge (rounds 3 and 5 double, 5 final), every answer's text and displayed points (×2 on doubles), tap
+   all 5 answers, check the score moves by exactly 100 × multiplier and the board clears. Each game's
+   final screen must show the right totals (MASALA plays rounds 1, 3, 5 = 500; TADKA rounds 2, 4 = 200).
 """
 from playwright.sync_api import sync_playwright
-import json, os, pathlib
+import json, os, pathlib, re, subprocess
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 URL = os.environ.get('DESI_FEUD_URL') or (ROOT / 'desi-feud.html').as_uri()
-PACKS = [('family-v2', 'desi-feud-family-v2.json'), ('kids-au', 'desi-feud-kids-au.json'), ('after-dark', 'desi-feud-after-dark.json')]
+LIB = json.loads((ROOT / 'tests' / 'fixtures' / 'desi-feud-library-top5.json').read_text(encoding='utf-8'))
+PACK = {p['id']: p for p in LIB['packs']}
+CATS = [('family-v2', ['family-v2', 'family-2']), ('kids-au', ['kids-au', 'kids-au-2']), ('after-dark', ['after-dark', 'after-dark-2'])]
 fails = []
 def check(name, cond, extra=''):
     print(('PASS ' if cond else 'FAIL ') + name + (('  ' + str(extra)) if extra != '' else ''))
     if not cond: fails.append(name)
 
+# ---------- 1. inline data == fixture ----------
+html = (ROOT / 'desi-feud.html').read_text(encoding='utf-8')
+block = re.search(r'const LIBRARY = (\{.*?\n  \});', html, re.S).group(1)
+inline = json.loads(subprocess.run(['node', '-e', 'process.stdout.write(JSON.stringify(' + block + '))'], capture_output=True, text=True, check=True).stdout)
+for cat, sets in CATS:
+    want = [{'id': r['id'], 'q': r['q'], 'a': r['a']} for s in sets for r in PACK[s]['rounds']]
+    check(f'[{cat}] inline data matches the fixture (30 questions, 5 answers each)', inline[cat]['qs'] == want and len(want) == 30 and all(len(x['a']) == 5 for x in want))
+    check(f'[{cat}] tagline matches the fixture', inline[cat]['tagline'] == PACK[sets[0]]['tagline'])
+check('library has exactly the 3 categories, in picker order', list(inline) == [c for c, _ in CATS], list(inline))
+
+# ---------- 2. play every question ----------
 with sync_playwright() as p:
     b = p.chromium.launch()
     pg = b.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True).new_page()
@@ -24,34 +38,39 @@ with sync_playwright() as p:
     pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
     sc = lambda: (int(pg.text_content('#tile-masala .tscore')), int(pg.text_content('#tile-tadka .tscore')))
 
-    for pid, fname in PACKS:
-        data = json.loads((ROOT / 'tests' / 'fixtures' / fname).read_text(encoding='utf-8'))
+    for cat, sets in CATS:
+        BYQ = {r['q']: r for s in sets for r in PACK[s]['rounds']}
         pg.goto(URL); pg.evaluate('localStorage.clear()'); pg.reload()
-        if pid != 'family-v2': pg.click(f'#packPick [data-pack="{pid}"]')
-        check(f'[{pid}] pack active with its tagline', pg.text_content('#tagline') == data['tagline'])
-        bad = []
-        exp = {'masala': 0, 'tadka': 0}
-        for r, rd in enumerate(data['rounds']):
-            m = rd.get('x', 1)
-            if pg.text_content('#question') != rd['q']: bad.append((r + 1, 'question', pg.text_content('#question')))
-            if f'ROUND {r + 1}' not in pg.text_content('#rnum'): bad.append((r + 1, 'round label'))
-            badge = '' if pg.is_hidden('#badge') else pg.text_content('#badge')
-            want = 'DOUBLE' if m > 1 else ('FINAL' if rd.get('fin') else '')
-            if (want and want not in badge) or (not want and badge): bad.append((r + 1, 'badge', badge))
-            for i, (text, pts) in enumerate(rd['a']):
-                row = f'#answers [data-i="{i}"]'
-                if text not in pg.text_content(row + ' .atext'): bad.append((r + 1, i, 'text', pg.text_content(row + ' .atext')))
-                if pg.text_content(row + ' .pval') != str(pts * m): bad.append((r + 1, i, 'pts', pg.text_content(row + ' .pval')))
-            team = 'tadka' if r % 2 else 'masala'          # starting team alternates by round
-            for i in range(7): pg.click(f'#answers [data-i="{i}"]')
-            exp[team] += 100 * m
-            if sc() != (exp['masala'], exp['tadka']): bad.append((r + 1, 'score', sc(), exp))
-            if 'BOARD CLEARED' not in pg.text_content('#banner'): bad.append((r + 1, 'not cleared'))
-            pg.click('#c-next')
-        check(f'[{pid}] all 15 rounds: questions, badges, answers, ×2 points and scores', not bad, bad[:5])
-        check(f'[{pid}] final screen totals', pg.is_visible('#final') and int(pg.text_content('#fs-masala .n')) == exp['masala'] and int(pg.text_content('#fs-tadka .n')) == exp['tadka'], exp)
-        w = 'TEAM MASALA WINS!' if exp['masala'] > exp['tadka'] else 'TEAM TADKA WINS!' if exp['tadka'] > exp['masala'] else 'IT’S A TIE!'
-        check(f'[{pid}] winner: {w}', pg.text_content('#winner') == w, pg.text_content('#winner'))
+        if cat != 'family-v2': pg.click(f'#packPick [data-pack="{cat}"]')
+        played, bad, finals = [], [], []
+        for game in range(6):
+            if game: pg.click('#c-restart'); pg.click('#restartYes')
+            exp = {'masala': 0, 'tadka': 0}
+            for r in range(5):
+                m = 2 if r in (2, 4) else 1
+                qt = pg.text_content('#question'); rd = BYQ.get(qt)
+                if not rd: bad.append((game + 1, r + 1, 'not in category', qt)); break
+                if qt in played: bad.append((game + 1, r + 1, 'repeat', qt))
+                played.append(qt)
+                if game == 0 and qt != PACK[sets[0]]['rounds'][r]['q']: bad.append((1, r + 1, 'first game not in set order'))
+                badge = '' if pg.is_hidden('#badge') else pg.text_content('#badge')
+                if ('DOUBLE' in badge) != (m == 2) or ('FINAL' in badge) != (r == 4): bad.append((game + 1, r + 1, 'badge', badge))
+                if pg.eval_on_selector_all('#answers .ans', 'e => e.length') != 5: bad.append((game + 1, r + 1, 'not 5 rows'))
+                for i, (text, pts) in enumerate(rd['a']):
+                    row = f'#answers [data-i="{i}"]'
+                    if text not in pg.text_content(row + ' .atext'): bad.append((game + 1, r + 1, i, 'text'))
+                    if pg.text_content(row + ' .pval') != str(pts * m): bad.append((game + 1, r + 1, i, 'pts', pg.text_content(row + ' .pval')))
+                team = 'tadka' if r % 2 else 'masala'
+                for i in range(5): pg.click(f'#answers [data-i="{i}"]')
+                exp[team] += 100 * m
+                if sc() != (exp['masala'], exp['tadka']): bad.append((game + 1, r + 1, 'score', sc(), exp))
+                if 'BOARD CLEARED' not in pg.text_content('#banner'): bad.append((game + 1, r + 1, 'not cleared'))
+                pg.click('#c-next')
+            finals.append(pg.is_visible('#final') and int(pg.text_content('#fs-masala .n')) == 500 and int(pg.text_content('#fs-tadka .n')) == 200 and pg.text_content('#winner') == 'TEAM MASALA WINS!')
+            pg.click('#final [data-action="finalBack"]')
+        check(f'[{cat}] 6 games: every round’s question, badge, 5 answers, ×2 points, score and board clear', not bad, bad[:5])
+        check(f'[{cat}] 6 games dealt all 30 questions, none repeated', len(played) == 30 and set(played) == set(BYQ), len(set(played)))
+        check(f'[{cat}] every final screen: MASALA 500, TADKA 200, MASALA wins', all(finals), finals)
     check('no JS errors', not errs, errs)
     b.close()
 

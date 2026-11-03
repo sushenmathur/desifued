@@ -17,17 +17,17 @@ with sync_playwright() as p:
         pg.screenshot(path=str(OUT) + f'/s_{w}_r1.png')
         small = pg.evaluate(JS_SMALL)
         # play into double round with found answers + strikes
-        pg.click('#c-next'); pg.click('#c-next'); pg.click('#c-next')
+        pg.click('#c-next'); pg.click('#c-next')   # round 3 = double (5-round game)
         pg.click('#answers [data-i="0"]'); pg.click('#answers [data-i="3"]')
         pg.wait_for_timeout(700)  # dock ignores taps for 650 ms after a round/phase change (by design)
         for _ in range(3): pg.click('#dockInner [data-action="strike"]'); pg.wait_for_timeout(50)
         pg.wait_for_timeout(1100); pg.evaluate("scrollTo(0,0)"); pg.wait_for_timeout(300)
-        chk('r4 strikes'); pg.screenshot(path=str(OUT) + f'/s_{w}_r4strikes.png')
+        chk('r3 strikes'); pg.screenshot(path=str(OUT) + f'/s_{w}_r3strikes.png')
         pg.wait_for_timeout(700); pg.click('#dockInner [data-action="steal"]'); pg.wait_for_timeout(1300)
-        chk('r4 steal'); pg.screenshot(path=str(OUT) + f'/s_{w}_r4steal.png')
+        chk('r3 steal'); pg.screenshot(path=str(OUT) + f'/s_{w}_r3steal.png')
         small += pg.evaluate(JS_SMALL)
         pg.click('#answers [data-i="1"]'); pg.wait_for_timeout(1300); pg.evaluate("scrollTo(0,0)"); pg.wait_for_timeout(300)
-        chk('r4 stolen'); pg.screenshot(path=str(OUT) + f'/s_{w}_r4stolen.png')
+        chk('r3 stolen'); pg.screenshot(path=str(OUT) + f'/s_{w}_r3stolen.png')
         # controls area
         pg.evaluate("document.querySelector('.section-title').scrollIntoView()"); pg.wait_for_timeout(300)
         pg.screenshot(path=str(OUT) + f'/s_{w}_controls.png')
@@ -36,10 +36,10 @@ with sync_playwright() as p:
         small += pg.evaluate(JS_SMALL)
         pg.click('#adjModal [data-action="closeModal"]')
         # round 12 long answer
-        for _ in range(8): pg.click('#c-next')
-        pg.wait_for_timeout(800); chk('r12'); pg.screenshot(path=str(OUT) + f'/s_{w}_r12.png', full_page=True)
+        for _ in range(2): pg.click('#c-next')   # round 5 = double final
+        pg.wait_for_timeout(800); chk('r5'); pg.screenshot(path=str(OUT) + f'/s_{w}_r5.png', full_page=True)
         # final
-        for _ in range(4): pg.click('#c-next')
+        pg.click('#c-next')
         pg.wait_for_timeout(1500); chk('final'); pg.screenshot(path=str(OUT) + f'/s_{w}_final.png')
         print(w, results)
         print('  small targets:', sorted(set(small)))

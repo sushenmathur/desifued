@@ -444,7 +444,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
 <div class="modal" id="skipModal" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="skipTitle">
     <h3 class="sheet-title" id="skipTitle">Skip this question?</h3>
-    <p class="sheet-sub">A random question from an unplayed round takes its place, and this question moves to that round. Strikes and the face-off for this round start again. Doubles stay on Rounds 4, 8 and 12.</p>
+    <p class="sheet-sub">A random question from the same category takes its place. The skipped question goes back into the library for a later game. Strikes and the face-off for this round start again.</p>
     <div class="sheet-actions">
       <button class="sbtn" data-action="closeModal">Keep it</button>
       <button class="sbtn primary" id="skipYes" data-action="skipYes">⤼ Skip question</button>
@@ -493,72 +493,123 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
   'use strict';
 
   /* ================= Survey data =================
-     Three question packs, inlined from tests/fixtures/*.json (generated, not hand-typed).
-     Each pack: 15 rounds × 7 answers (highest first, totalling 100); x: 2 = double; fin: true = final. */
-  const FAMILY = {
-    id: 'family-v2', name: 'Family', tag: '', tagline: 'Survey Says… Indian Family Edition!',
-    rounds: [
-      { q: 'Name an Indian festival.', a: [['Diwali', 30], ['Holi', 25], ['Eid', 12], ['Raksha Bandhan', 10], ['Navratri', 10], ['Ganesh Chaturthi', 8], ['Pongal', 5]] },
-      { q: 'Name something you’d find in every Indian kitchen.', a: [['Pressure cooker', 30], ['Masala dabba / spice box', 20], ['Tawa', 15], ['Steel containers', 12], ['Rolling pin', 10], ['Pickle jars', 8], ['Ice-cream tub with no ice-cream in it', 5]] },
-      { q: 'Name something Indian dads do on a road trip.', a: [['Leave at 4 am', 25], ['Stop for chai', 20], ['Refuse to ask for directions', 18], ['Play old Hindi songs', 15], ['Complain about other drivers', 10], ['Check the mileage', 7], ['Honk a lot', 5]] },
-      { q: 'Name an Indian sweet (mithai).', x: 2, a: [['Jalebi', 25], ['Ladoo', 20], ['Gulab Jamun', 15], ['Kaju Katli', 12], ['Rasgulla', 10], ['Barfi', 10], ['Halwa', 8]] },
-      { q: 'Name something Indian grandparents always say.', a: [['“In our time…”', 25], ['“Eat more, you’re too thin”', 20], ['“God bless you”', 15], ['“Wear a sweater”', 12], ['“Don’t go out in the sun”', 10], ['“Come sit with me”', 10], ['“Oil your hair”', 8]] },
-      { q: 'Name a game Indian kids play.', a: [['Cricket', 30], ['Hide and seek', 20], ['Carrom', 15], ['Ludo', 12], ['Kabaddi', 10], ['Kho-kho', 8], ['Antakshari', 5]] },
-      { q: 'Name something Indians buy in bulk.', a: [['Rice', 30], ['Atta (flour)', 20], ['Dal', 15], ['Spices', 12], ['Cooking oil', 10], ['Snacks for guests', 8], ['Gifts for relatives', 5]] },
-      { q: 'Name something an Indian mum yells from the kitchen.', x: 2, a: [['“Food’s ready!”', 30], ['“Switch off the TV!”', 20], ['“Who left the fridge open?”', 15], ['“Come and help me!”', 12], ['“Finished your homework?”', 10], ['“Turn off the fan!”', 8], ['“Get the door!”', 5]] },
-      { q: 'Name an Indian city.', a: [['Mumbai', 25], ['Delhi', 20], ['Bengaluru', 15], ['Chennai', 12], ['Kolkata', 10], ['Hyderabad', 10], ['Jaipur', 8]] },
-      { q: 'Name something you take off before walking into an Indian home.', a: [['Shoes', 45], ['Socks', 15], ['Sunglasses', 10], ['Hat or cap', 10], ['Jacket', 8], ['Headphones', 7], ['Your attitude', 5]] },
-      { q: 'Name something Indians do on a big cricket match day.', a: [['Order food', 25], ['Shout at the TV', 20], ['Take the day off', 15], ['Sit in their “lucky” spot', 12], ['Watch with friends', 10], ['Check the score at work', 10], ['Argue about team selection', 8]] },
-      { q: 'Name a Bollywood movie almost everyone has seen.', x: 2, a: [['Sholay', 25], ['Dilwale Dulhania Le Jayenge (DDLJ)', 20], ['3 Idiots', 15], ['Kuch Kuch Hota Hai', 12], ['Lagaan', 10], ['Kabhi Khushi Kabhie Gham', 10], ['Hum Aapke Hain Koun', 8]] },
-      { q: 'Name something Indians do at the airport.', a: [['Arrive 4 hours early', 25], ['Repack bags at check-in', 20], ['Eat home-made food', 15], ['Queue before boarding is called', 12], ['Buy duty-free chocolates', 10], ['Video call the family', 10], ['Take a selfie', 8]] },
-      { q: 'Name something Indians say when bargaining at a market.', a: [['“Last price?”', 30], ['“Too expensive!”', 20], ['Walk away', 15], ['“I’ll come back later”', 12], ['“I’m a regular customer”', 10], ['“Throw in one free”', 8], ['“The other shop is cheaper”', 5]] },
-      { q: 'Name something that takes forever when an Indian family leaves a party.', fin: true, a: [['Saying goodbye', 35], ['Finding everyone’s shoes', 20], ['Packing leftovers', 15], ['One last group photo', 10], ['One more cup of chai', 8], ['Kids hunting for their toys', 7], ['Returning the Tupperware', 5]] }
-    ]
-  };
-  const KIDS = {
-    id: 'kids-au', name: 'Kids (6–10)', tag: '', tagline: 'Survey Says… Kids Edition!',
-    rounds: [
-      { q: 'Name an Australian animal.', a: [['Kangaroo', 30], ['Koala', 25], ['Wombat', 12], ['Emu', 10], ['Platypus', 10], ['Kookaburra', 8], ['Echidna', 5]] },
-      { q: 'Name something you take to the beach.', a: [['Sunscreen', 25], ['Towel', 20], ['Bucket and spade', 15], ['Hat', 12], ['Boogie board', 10], ['Snacks', 10], ['Thongs', 8]] },
-      { q: 'Name something you’d find in a school lunchbox.', a: [['Sandwich', 30], ['Fruit', 20], ['Muesli bar', 15], ['Yoghurt', 12], ['Chips', 10], ['Cheese and crackers', 8], ['Water bottle', 5]] },
-      { q: 'Name a cartoon kids love to watch.', x: 2, a: [['Bluey', 35], ['SpongeBob SquarePants', 15], ['Pokémon', 15], ['Paw Patrol', 12], ['Peppa Pig', 10], ['Octonauts', 8], ['Gabby’s Dollhouse', 5]] },
-      { q: 'Name something you do at a birthday party.', a: [['Eat cake', 30], ['Play games', 20], ['Open presents', 15], ['Sing Happy Birthday', 12], ['Pass the parcel', 10], ['Eat fairy bread', 8], ['Bounce on the jumping castle', 5]] },
-      { q: 'Name a sport Aussie kids play.', a: [['Soccer', 25], ['Cricket', 20], ['AFL', 15], ['Netball', 12], ['Swimming', 10], ['Basketball', 10], ['Rugby league', 8]] },
-      { q: 'Name something that’s green.', a: [['Grass', 30], ['Frog', 20], ['Leaves', 15], ['Broccoli', 12], ['Green apple', 10], ['Crocodile', 8], ['Peas', 5]] },
-      { q: 'Name something you do before bed.', x: 2, a: [['Brush your teeth', 35], ['Put on pyjamas', 20], ['Have a bath or shower', 15], ['Read a book', 12], ['Go to the toilet', 8], ['Say goodnight', 5], ['Turn off the light', 5]] },
-      { q: 'Name a flavour of ice-cream.', a: [['Chocolate', 30], ['Vanilla', 25], ['Strawberry', 15], ['Cookies and cream', 10], ['Mint choc chip', 8], ['Bubblegum', 7], ['Rainbow', 5]] },
-      { q: 'Name something you’d find at a playground.', a: [['Slide', 30], ['Swings', 25], ['Monkey bars', 15], ['Sandpit', 12], ['Seesaw', 8], ['Flying fox', 5], ['Climbing net', 5]] },
-      { q: 'Name a job you want when you grow up.', a: [['Vet', 20], ['Police officer', 18], ['Teacher', 15], ['Doctor', 14], ['Firefighter', 13], ['YouTuber', 12], ['Astronaut', 8]] },
-      { q: 'Name something you eat at a barbecue.', x: 2, a: [['Sausages', 35], ['Burgers', 20], ['Steak', 12], ['Chicken', 10], ['Salad', 10], ['Corn on the cob', 8], ['Prawns', 5]] },
-      { q: 'Name something fun to do on a rainy day.', a: [['Watch TV', 25], ['Play board games', 20], ['Jump in puddles', 15], ['Build a cubby house', 12], ['Colouring in', 10], ['Play video games', 10], ['Bake cookies', 8]] },
-      { q: 'Name an Aussie animal or bug you stay away from.', a: [['Spiders', 30], ['Snakes', 20], ['Swooping magpies', 15], ['Mosquitoes', 12], ['Crocodiles', 10], ['Jellyfish', 8], ['Bull ants', 5]] },
-      { q: 'Name the best thing about summer in Australia.', fin: true, a: [['Going to the beach', 30], ['Ice-cream', 20], ['Swimming pool', 15], ['School holidays', 12], ['Christmas', 10], ['Backyard cricket', 8], ['Mangoes', 5]] }
-    ]
-  };
-  const AFTER_DARK = {
-    id: 'after-dark', name: 'After Dark', tag: '18+', tagline: 'Survey Says… Uncensored Family Edition!',
-    rounds: [
-      { q: 'Name something a desi couple does on their honeymoon… besides the obvious.', a: [['Take photos', 30], ['Sleep', 20], ['Order room service', 15], ['Have their first fight', 12], ['Call their parents', 10], ['Go shopping', 8], ['Sightseeing', 5]] },
-      { q: 'Name a 90s Bollywood song that made the whole family suddenly reach for the remote.', a: [['Choli Ke Peeche Kya Hai', 30], ['Tip Tip Barsa Paani', 20], ['Sexy Sexy Mujhe Log Bole', 15], ['Dhak Dhak Karne Laga', 12], ['Sarkai Lo Khatiya', 10], ['Jumma Chumma De De', 8], ['Tu Cheez Badi Hai Mast Mast', 5]] },
-      { q: 'Name something you’d hate your mum to find on your phone.', a: [['Chats with your partner', 25], ['Party photos', 20], ['Dating apps', 18], ['Search history', 15], ['Your bank spending', 10], ['Memes about her', 7], ['Partner saved as “Ramesh Plumber”', 5]] },
-      { q: 'Name something that happens at the sangeet after the elders go to bed.', x: 2, a: [['Drinking', 30], ['Dirty dancing', 20], ['Flirting', 15], ['Truth or dare', 12], ['Sneaking a smoke', 10], ['Hook-ups', 8], ['Someone ends up crying', 5]] },
-      { q: 'Name a 90s TV ad that made the whole family go awkwardly silent.', a: [['Kamasutra condoms', 30], ['Sanitary pad ads', 20], ['Liril waterfall ad', 15], ['Lux soap ad', 12], ['Underwear / banian ads', 10], ['Tuff Shoes ad', 8], ['Hair-removal cream ads', 5]] },
-      { q: 'Name a place desi couples go to make out because they can’t do it at home.', a: [['The car', 30], ['Back row of the cinema', 20], ['The park', 15], ['A friend’s flat', 12], ['The terrace', 10], ['The beach / Marine Drive', 8], ['A hotel room', 5]] },
-      { q: 'Name a 90s Bollywood star half of India had a poster of on their wall.', a: [['Madhuri Dixit', 25], ['Shah Rukh Khan', 20], ['Salman Khan', 15], ['Raveena Tandon', 12], ['Karisma Kapoor', 10], ['Aamir Khan', 10], ['Suniel Shetty', 8]] },
-      { q: 'Name something that gets left out when you tell your parents about the Goa trip.', x: 2, a: [['The drinking', 30], ['The clubs', 20], ['Who you shared a room with', 15], ['The scooter rentals', 12], ['How much you spent', 10], ['The casino', 8], ['Skinny dipping', 5]] },
-      { q: 'Name something that only ever happened in a 90s Bollywood romance.', a: [['Running around trees', 25], ['Rain song in a wet saree', 20], ['Dream song in Switzerland', 15], ['Two flowers touching instead of a kiss', 12], ['Hero beats up 20 goons alone', 10], ['Twins separated at birth', 10], ['Running through mustard fields', 8]] },
-      { q: 'Name something desi parents do when a kissing scene comes on TV.', a: [['Change the channel', 30], ['Send someone to get water', 20], ['Fake cough', 15], ['Suddenly read the newspaper', 12], ['Ask “What time is it?”', 10], ['Talk loudly about something else', 8], ['“This is why I don’t watch English movies”', 5]] },
-      { q: 'Name something a 90s desi dad kept locked in the Godrej almirah.', a: [['Cash', 25], ['A whisky bottle', 20], ['Gold jewellery', 15], ['Property papers', 12], ['Cigarettes', 10], ['VHS tapes he won’t explain', 10], ['Old love letters', 8]] },
-      { q: 'Name something you should never tell your in-laws after a few drinks.', x: 2, a: [['Your real opinion of them', 25], ['How much you earn', 20], ['Your ex’s name', 15], ['What you think of their cooking', 12], ['When you’re having kids', 10], ['Your political opinions', 10], ['That you’re not actually vegetarian', 8]] },
-      { q: 'Name a 90s TV show you’d still happily watch drunk.', a: [['Shaktimaan', 25], ['Antakshari', 20], ['Chitrahaar', 15], ['Chandrakanta', 12], ['Alif Laila', 10], ['Tu Tu Main Main', 10], ['Byomkesh Bakshi', 8]] },
-      { q: 'Name something desi relatives ask a newly married couple.', a: [['When’s the good news?', 30], ['How’s married life?', 20], ['Where did you go for the honeymoon?', 15], ['Are you living with the in-laws?', 12], ['How much did the wedding cost?', 10], ['Who does the cooking?', 8], ['Who’s the boss now?', 5]] },
-      { q: 'Name something married desi couples secretly fight about in the bedroom.', fin: true, a: [['The AC temperature', 30], ['Blanket hogging', 20], ['Snoring', 15], ['Scrolling on the phone in bed', 12], ['The in-laws', 10], ['Who switches off the light', 8], ['“Not tonight, I’m tired”', 5]] }
-    ]
+     Question library, inlined from tests/fixtures/desi-feud-library-top5.json (generated, not hand-typed).
+     3 categories (keyed by their first set's id), 2 × 15-question sets each = 30 questions per category.
+     Every question: 5 answers, highest first, totalling 100. */
+  const LIBRARY = {
+    'family-v2': {
+      id: 'family-v2', name: 'Family', tag: '', tagline: 'Survey Says… Indian Family Edition!', sets: ['family-v2', 'family-2'],
+      qs: [
+        { id: 'family-v2-01', q: 'Name an Indian festival.', a: [['Diwali', 34], ['Holi', 29], ['Eid', 14], ['Raksha Bandhan', 12], ['Navratri', 11]] },
+        { id: 'family-v2-02', q: 'Name something you’d find in every Indian kitchen.', a: [['Pressure cooker', 34], ['Masala dabba / spice box', 23], ['Tawa', 17], ['Steel containers', 14], ['Rolling pin', 12]] },
+        { id: 'family-v2-03', q: 'Name something Indian dads do on a road trip.', a: [['Leave at 4 am', 28], ['Stop for chai', 23], ['Refuse to ask for directions', 21], ['Play old Hindi songs', 17], ['Complain about other drivers', 11]] },
+        { id: 'family-v2-04', q: 'Name an Indian sweet (mithai).', a: [['Jalebi', 31], ['Ladoo', 24], ['Gulab Jamun', 18], ['Kaju Katli', 15], ['Rasgulla', 12]] },
+        { id: 'family-v2-05', q: 'Name something Indian grandparents always say.', a: [['“In our time…”', 31], ['“Eat more, you’re too thin”', 24], ['“God bless you”', 18], ['“Wear a sweater”', 15], ['“Don’t go out in the sun”', 12]] },
+        { id: 'family-v2-06', q: 'Name a game Indian kids play.', a: [['Cricket', 34], ['Hide and seek', 23], ['Carrom', 17], ['Ludo', 14], ['Kabaddi', 12]] },
+        { id: 'family-v2-07', q: 'Name something Indians buy in bulk.', a: [['Rice', 34], ['Atta (flour)', 23], ['Dal', 17], ['Spices', 14], ['Cooking oil', 12]] },
+        { id: 'family-v2-08', q: 'Name something an Indian mum yells from the kitchen.', a: [['“Food’s ready!”', 34], ['“Switch off the TV!”', 23], ['“Who left the fridge open?”', 17], ['“Come and help me!”', 14], ['“Finished your homework?”', 12]] },
+        { id: 'family-v2-09', q: 'Name an Indian city.', a: [['Mumbai', 31], ['Delhi', 24], ['Bengaluru', 18], ['Chennai', 15], ['Kolkata', 12]] },
+        { id: 'family-v2-10', q: 'Name something you take off before walking into an Indian home.', a: [['Shoes', 51], ['Socks', 17], ['Sunglasses', 12], ['Hat or cap', 11], ['Jacket', 9]] },
+        { id: 'family-v2-11', q: 'Name something Indians do on a big cricket match day.', a: [['Order food', 31], ['Shout at the TV', 24], ['Take the day off', 18], ['Sit in their “lucky” spot', 15], ['Watch with friends', 12]] },
+        { id: 'family-v2-12', q: 'Name a Bollywood movie almost everyone has seen.', a: [['Sholay', 31], ['Dilwale Dulhania Le Jayenge (DDLJ)', 24], ['3 Idiots', 18], ['Kuch Kuch Hota Hai', 15], ['Lagaan', 12]] },
+        { id: 'family-v2-13', q: 'Name something Indians do at the airport.', a: [['Arrive 4 hours early', 31], ['Repack bags at check-in', 24], ['Eat home-made food', 18], ['Queue before boarding is called', 15], ['Buy duty-free chocolates', 12]] },
+        { id: 'family-v2-14', q: 'Name something Indians say when bargaining at a market.', a: [['“Last price?”', 34], ['“Too expensive!”', 23], ['Walk away', 17], ['“I’ll come back later”', 14], ['“I’m a regular customer”', 12]] },
+        { id: 'family-v2-15', q: 'Name something that takes forever when an Indian family leaves a party.', a: [['Saying goodbye', 40], ['Finding everyone’s shoes', 23], ['Packing leftovers', 17], ['One last group photo', 11], ['One more cup of chai', 9]] },
+        { id: 'family-2-01', q: 'Name something you’d find in an Indian bathroom.', a: [['Bucket and mug', 34], ['Hair oil', 23], ['Soap', 17], ['Bathroom slippers', 14], ['Geyser', 12]] },
+        { id: 'family-2-02', q: 'Name something Indian parents say when you ask for money.', a: [['“Money doesn’t grow on trees”', 34], ['“What happened to last month’s?”', 23], ['“Ask your father / mother”', 17], ['“When I was your age…”', 14], ['“What do you need it for?”', 12]] },
+        { id: 'family-2-03', q: 'Name a famous Indian landmark.', a: [['Taj Mahal', 43], ['Gateway of India', 18], ['Red Fort', 15], ['Qutub Minar', 12], ['India Gate', 12]] },
+        { id: 'family-2-04', q: 'Name something Indians always carry on a long train journey.', a: [['Home-made food', 34], ['Water bottle', 23], ['Pillow and blanket', 17], ['Chain and lock for the luggage', 14], ['Playing cards', 12]] },
+        { id: 'family-2-05', q: 'Name a type of Indian bread.', a: [['Roti', 28], ['Naan', 23], ['Paratha', 21], ['Puri', 17], ['Kulcha', 11]] },
+        { id: 'family-2-06', q: 'Name something Indian kids get told off for.', a: [['Too much screen time', 31], ['Bad marks', 24], ['Coming home late', 18], ['Messy room', 15], ['Fighting with siblings', 12]] },
+        { id: 'family-2-07', q: 'Name something Indian dads are obsessed with.', a: [['The news', 31], ['Petrol prices and mileage', 24], ['Switching off lights', 18], ['WhatsApp forwards', 15], ['Cricket', 12]] },
+        { id: 'family-2-08', q: 'Name something Indian families do on a Sunday.', a: [['Big breakfast', 31], ['Sleep in', 24], ['Clean the house', 18], ['Visit relatives', 15], ['Watch a movie', 12]] },
+        { id: 'family-2-09', q: 'Name a snack Indians have with chai.', a: [['Biscuits', 31], ['Rusk', 24], ['Pakoras', 18], ['Namkeen / bhujia', 15], ['Mathri', 12]] },
+        { id: 'family-2-10', q: 'Name something Indian families do when the power goes out.', a: [['Light candles', 31], ['Go up to the terrace', 24], ['Complain about the electricity board', 18], ['Switch on the inverter', 15], ['Fan themselves', 12]] },
+        { id: 'family-2-11', q: 'Name an Indian English word or phrase that confuses foreigners.', a: [['Prepone', 31], ['Timepass', 24], ['Do the needful', 18], ['Kindly adjust', 15], ['Out of station', 12]] },
+        { id: 'family-2-12', q: 'Name a TV show the whole Indian family watched together.', a: [['Kaun Banega Crorepati', 34], ['Indian Idol', 23], ['Taarak Mehta Ka Ooltah Chashmah', 17], ['Bigg Boss', 14], ['The Kapil Sharma Show', 12]] },
+        { id: 'family-2-13', q: 'Name something Indians take home from a hotel room.', a: [['Shampoo and soap', 34], ['Slippers', 23], ['Tea and coffee sachets', 17], ['Shower cap', 14], ['Pens', 12]] },
+        { id: 'family-2-14', q: 'Name something Indian relatives compare.', a: [['Marks', 31], ['Jobs', 24], ['Salaries', 18], ['Houses', 15], ['Cars', 12]] },
+        { id: 'family-2-15', q: 'Name something you do on a trip back to India.', a: [['Eat street food', 34], ['Visit family', 23], ['Shop for clothes', 17], ['Go to a wedding', 14], ['Eat mangoes', 12]] }
+      ]
+    },
+    'kids-au': {
+      id: 'kids-au', name: 'Kids (6–10)', tag: '', tagline: 'Survey Says… Kids Edition!', sets: ['kids-au', 'kids-au-2'],
+      qs: [
+        { id: 'kids-au-01', q: 'Name an Australian animal.', a: [['Kangaroo', 34], ['Koala', 29], ['Wombat', 14], ['Emu', 12], ['Platypus', 11]] },
+        { id: 'kids-au-02', q: 'Name something you take to the beach.', a: [['Sunscreen', 31], ['Towel', 24], ['Bucket and spade', 18], ['Hat', 15], ['Boogie board', 12]] },
+        { id: 'kids-au-03', q: 'Name something you’d find in a school lunchbox.', a: [['Sandwich', 34], ['Fruit', 23], ['Muesli bar', 17], ['Yoghurt', 14], ['Chips', 12]] },
+        { id: 'kids-au-04', q: 'Name a cartoon kids love to watch.', a: [['Bluey', 40], ['SpongeBob SquarePants', 17], ['Pokémon', 17], ['Paw Patrol', 14], ['Peppa Pig', 12]] },
+        { id: 'kids-au-05', q: 'Name something you do at a birthday party.', a: [['Eat cake', 34], ['Play games', 23], ['Open presents', 17], ['Sing Happy Birthday', 14], ['Pass the parcel', 12]] },
+        { id: 'kids-au-06', q: 'Name a sport Aussie kids play.', a: [['Soccer', 31], ['Cricket', 24], ['AFL', 18], ['Netball', 15], ['Swimming', 12]] },
+        { id: 'kids-au-07', q: 'Name something that’s green.', a: [['Grass', 34], ['Frog', 23], ['Leaves', 17], ['Broccoli', 14], ['Green apple', 12]] },
+        { id: 'kids-au-08', q: 'Name something you do before bed.', a: [['Brush your teeth', 39], ['Put on pyjamas', 22], ['Have a bath or shower', 17], ['Read a book', 13], ['Go to the toilet', 9]] },
+        { id: 'kids-au-09', q: 'Name a flavour of ice-cream.', a: [['Chocolate', 34], ['Vanilla', 29], ['Strawberry', 17], ['Cookies and cream', 11], ['Mint choc chip', 9]] },
+        { id: 'kids-au-10', q: 'Name something you’d find at a playground.', a: [['Slide', 33], ['Swings', 28], ['Monkey bars', 17], ['Sandpit', 13], ['Seesaw', 9]] },
+        { id: 'kids-au-11', q: 'Name a job you want when you grow up.', a: [['Vet', 25], ['Police officer', 23], ['Teacher', 19], ['Doctor', 17], ['Firefighter', 16]] },
+        { id: 'kids-au-12', q: 'Name something you eat at a barbecue.', a: [['Sausages', 40], ['Burgers', 23], ['Steak', 14], ['Chicken', 12], ['Salad', 11]] },
+        { id: 'kids-au-13', q: 'Name something fun to do on a rainy day.', a: [['Watch TV', 31], ['Play board games', 24], ['Jump in puddles', 18], ['Build a cubby house', 15], ['Colouring in', 12]] },
+        { id: 'kids-au-14', q: 'Name an Aussie animal or bug you stay away from.', a: [['Spiders', 34], ['Snakes', 23], ['Swooping magpies', 17], ['Mosquitoes', 14], ['Crocodiles', 12]] },
+        { id: 'kids-au-15', q: 'Name the best thing about summer in Australia.', a: [['Going to the beach', 34], ['Ice-cream', 23], ['Swimming pool', 17], ['School holidays', 14], ['Christmas', 12]] },
+        { id: 'kids-au-2-01', q: 'Name a fruit.', a: [['Apple', 34], ['Banana', 29], ['Strawberry', 14], ['Watermelon', 12], ['Orange', 11]] },
+        { id: 'kids-au-2-02', q: 'Name something you take to school in your backpack.', a: [['Lunchbox', 34], ['Water bottle', 23], ['Pencil case', 17], ['Hat', 14], ['Library book', 12]] },
+        { id: 'kids-au-2-03', q: 'Name an animal that lives on a farm.', a: [['Cow', 34], ['Sheep', 23], ['Pig', 17], ['Horse', 14], ['Chicken', 12]] },
+        { id: 'kids-au-2-04', q: 'Name a superhero.', a: [['Spider-Man', 34], ['Batman', 29], ['Superman', 17], ['Iron Man', 11], ['Wonder Woman', 9]] },
+        { id: 'kids-au-2-05', q: 'Name something you can see in the sky.', a: [['Sun', 31], ['Clouds', 24], ['Moon', 18], ['Stars', 15], ['Birds', 12]] },
+        { id: 'kids-au-2-06', q: 'Name a vegetable kids don’t like eating.', a: [['Broccoli', 34], ['Brussels sprouts', 29], ['Peas', 14], ['Carrots', 12], ['Mushrooms', 11]] },
+        { id: 'kids-au-2-07', q: 'Name something you do at the swimming pool.', a: [['Swim', 34], ['Dive', 23], ['Do a bomb', 17], ['Splash people', 14], ['Play Marco Polo', 12]] },
+        { id: 'kids-au-2-08', q: 'Name an animal people keep as a pet.', a: [['Dog', 39], ['Cat', 28], ['Fish', 13], ['Rabbit', 11], ['Guinea pig', 9]] },
+        { id: 'kids-au-2-09', q: 'Name something that’s yellow.', a: [['Banana', 34], ['Sun', 29], ['Lemon', 17], ['Cheese', 11], ['Rubber duck', 9]] },
+        { id: 'kids-au-2-10', q: 'Name an animal you’d see at the zoo.', a: [['Lion', 31], ['Elephant', 24], ['Giraffe', 18], ['Monkey', 15], ['Penguin', 12]] },
+        { id: 'kids-au-2-11', q: 'Name a game you play at recess.', a: [['Tiggy (tag)', 31], ['Handball', 24], ['Soccer', 18], ['Hide and seek', 15], ['Hopscotch', 12]] },
+        { id: 'kids-au-2-12', q: 'Name a type of lolly.', a: [['Chocolate', 31], ['Gummy bears', 24], ['Jelly snakes', 18], ['Lollipops', 15], ['Sour straps', 12]] },
+        { id: 'kids-au-2-13', q: 'Name something that makes a really loud noise.', a: [['Thunder', 31], ['Fireworks', 24], ['Fire truck siren', 18], ['Drums', 15], ['Dog barking', 12]] },
+        { id: 'kids-au-2-14', q: 'Name something you take camping.', a: [['Tent', 34], ['Sleeping bag', 23], ['Torch', 17], ['Esky', 14], ['Food', 12]] },
+        { id: 'kids-au-2-15', q: 'Name the best thing about the weekend.', a: [['No school', 34], ['Sleeping in', 23], ['Sport', 17], ['Playing with friends', 14], ['Video games', 12]] }
+      ]
+    },
+    'after-dark': {
+      id: 'after-dark', name: 'After Dark', tag: '18+', tagline: 'Survey Says… Uncensored Family Edition!', sets: ['after-dark', 'after-dark-2'],
+      qs: [
+        { id: 'after-dark-01', q: 'Name something a desi couple does on their honeymoon… besides the obvious.', a: [['Take photos', 34], ['Sleep', 23], ['Order room service', 17], ['Have their first fight', 14], ['Call their parents', 12]] },
+        { id: 'after-dark-02', q: 'Name a 90s Bollywood song that made the whole family suddenly reach for the remote.', a: [['Choli Ke Peeche Kya Hai', 34], ['Tip Tip Barsa Paani', 23], ['Sexy Sexy Mujhe Log Bole', 17], ['Dhak Dhak Karne Laga', 14], ['Sarkai Lo Khatiya', 12]] },
+        { id: 'after-dark-03', q: 'Name something you’d hate your mum to find on your phone.', a: [['Chats with your partner', 28], ['Party photos', 23], ['Dating apps', 21], ['Search history', 17], ['Your bank spending', 11]] },
+        { id: 'after-dark-04', q: 'Name something that happens at the sangeet after the elders go to bed.', a: [['Drinking', 34], ['Dirty dancing', 23], ['Flirting', 17], ['Truth or dare', 14], ['Sneaking a smoke', 12]] },
+        { id: 'after-dark-05', q: 'Name a 90s TV ad that made the whole family go awkwardly silent.', a: [['Kamasutra condoms', 34], ['Sanitary pad ads', 23], ['Liril waterfall ad', 17], ['Lux soap ad', 14], ['Underwear / banian ads', 12]] },
+        { id: 'after-dark-06', q: 'Name a place desi couples go to make out because they can’t do it at home.', a: [['The car', 34], ['Back row of the cinema', 23], ['The park', 17], ['A friend’s flat', 14], ['The terrace', 12]] },
+        { id: 'after-dark-07', q: 'Name a 90s Bollywood star half of India had a poster of on their wall.', a: [['Madhuri Dixit', 31], ['Shah Rukh Khan', 24], ['Salman Khan', 18], ['Raveena Tandon', 15], ['Karisma Kapoor', 12]] },
+        { id: 'after-dark-08', q: 'Name something that gets left out when you tell your parents about the Goa trip.', a: [['The drinking', 34], ['The clubs', 23], ['Who you shared a room with', 17], ['The scooter rentals', 14], ['How much you spent', 12]] },
+        { id: 'after-dark-09', q: 'Name something that only ever happened in a 90s Bollywood romance.', a: [['Running around trees', 31], ['Rain song in a wet saree', 24], ['Dream song in Switzerland', 18], ['Two flowers touching instead of a kiss', 15], ['Hero beats up 20 goons alone', 12]] },
+        { id: 'after-dark-10', q: 'Name something desi parents do when a kissing scene comes on TV.', a: [['Change the channel', 34], ['Send someone to get water', 23], ['Fake cough', 17], ['Suddenly read the newspaper', 14], ['Ask “What time is it?”', 12]] },
+        { id: 'after-dark-11', q: 'Name something a 90s desi dad kept locked in the Godrej almirah.', a: [['Cash', 31], ['A whisky bottle', 24], ['Gold jewellery', 18], ['Property papers', 15], ['Cigarettes', 12]] },
+        { id: 'after-dark-12', q: 'Name something you should never tell your in-laws after a few drinks.', a: [['Your real opinion of them', 31], ['How much you earn', 24], ['Your ex’s name', 18], ['What you think of their cooking', 15], ['When you’re having kids', 12]] },
+        { id: 'after-dark-13', q: 'Name a 90s TV show you’d still happily watch drunk.', a: [['Shaktimaan', 31], ['Antakshari', 24], ['Chitrahaar', 18], ['Chandrakanta', 15], ['Alif Laila', 12]] },
+        { id: 'after-dark-14', q: 'Name something desi relatives ask a newly married couple.', a: [['When’s the good news?', 34], ['How’s married life?', 23], ['Where did you go for the honeymoon?', 17], ['Are you living with the in-laws?', 14], ['How much did the wedding cost?', 12]] },
+        { id: 'after-dark-15', q: 'Name something married desi couples secretly fight about in the bedroom.', a: [['The AC temperature', 34], ['Blanket hogging', 23], ['Snoring', 17], ['Scrolling on the phone in bed', 14], ['The in-laws', 12]] },
+        { id: 'after-dark-2-01', q: 'Name something people lie about on a dating app.', a: [['Height', 34], ['Age', 23], ['Photos', 17], ['Job', 14], ['Relationship status', 12]] },
+        { id: 'after-dark-2-02', q: 'Name something a desi bachelor’s flat is famous for.', a: [['Dirty dishes', 28], ['Empty fridge', 23], ['Beer bottles', 21], ['Maggi packets', 17], ['Laundry pile', 11]] },
+        { id: 'after-dark-2-03', q: 'Name a drink that’s always at a desi party.', a: [['Whisky', 34], ['Beer', 23], ['Old Monk rum', 17], ['Vodka', 14], ['Wine', 12]] },
+        { id: 'after-dark-2-04', q: 'Name something a desi couple does when the in-laws come to stay.', a: [['Hide the alcohol', 31], ['Deep-clean the house', 24], ['Cook proper home food', 18], ['Dress more modestly', 15], ['Argue in whispers', 12]] },
+        { id: 'after-dark-2-05', q: 'Name something you regret the morning after a desi party.', a: [['Drinking too much', 34], ['Texting your ex', 23], ['Dancing too hard', 17], ['Eating too much biryani', 14], ['The karaoke', 12]] },
+        { id: 'after-dark-2-06', q: 'Name a way couples secretly kept in touch in the 90s, before smartphones.', a: [['Landline phone', 31], ['Love letters', 24], ['STD / PCO phone booth', 18], ['Pager', 15], ['Cyber café chat', 12]] },
+        { id: 'after-dark-2-07', q: 'Name an excuse for coming home late.', a: [['Traffic', 31], ['Phone died', 24], ['Working late', 18], ['Friend’s birthday', 15], ['Studying at a friend’s', 12]] },
+        { id: 'after-dark-2-08', q: 'Name something that happens at a bachelor or bachelorette party.', a: [['Drinking', 34], ['Dancing', 23], ['Embarrassing games', 17], ['A surprise “entertainer”', 14], ['Roasting the bride or groom', 12]] },
+        { id: 'after-dark-2-09', q: 'Name something guests get up to in the wedding hotel after the reception.', a: [['Afterparty drinks', 31], ['Room hopping', 24], ['Flirting with the other side’s cousins', 18], ['Ordering room service', 15], ['Sleeping it off', 12]] },
+        { id: 'after-dark-2-10', q: 'Name a 90s Indipop star you’d still dance to after a few drinks.', a: [['Daler Mehndi', 31], ['Alisha Chinai', 24], ['Baba Sehgal', 18], ['Lucky Ali', 15], ['Apache Indian', 12]] },
+        { id: 'after-dark-2-11', q: 'Name a pet name desi couples call each other.', a: [['Baby', 34], ['Jaan', 29], ['Shona', 17], ['Babu', 11], ['Darling', 9]] },
+        { id: 'after-dark-2-12', q: 'Name a red flag on a first date.', a: [['Talks about their ex', 31], ['Rude to the waiter', 24], ['On their phone the whole time', 18], ['Calls their mum during the date', 15], ['Doesn’t offer to pay', 12]] },
+        { id: 'after-dark-2-13', q: 'Name something you only admit after a few drinks.', a: [['Your crush on a friend', 31], ['Your real age', 24], ['Your awkward first kiss', 18], ['That you hate your job', 15], ['That you still stalk your ex online', 12]] },
+        { id: 'after-dark-2-14', q: 'Name something from the 2000s that desi parents thought was scandalous.', a: [['MTV', 31], ['Fashion TV', 24], ['Item songs', 18], ['Low-rise jeans', 15], ['Tattoos', 12]] },
+        { id: 'after-dark-2-15', q: 'Name something married couples secretly wish their partner did more often.', a: [['Help with the housework', 34], ['Give massages', 23], ['Plan date nights', 17], ['Listen without the phone', 14], ['Say “I love you”', 12]] }
+      ]
+    }
   };
 
-  const PACKS = { 'family-v2': FAMILY, 'kids-au': KIDS, 'after-dark': AFTER_DARK }; // picker order
+  const PACKS = LIBRARY;                          // picker order: Family, Kids, After Dark 18+
   const DEFAULT_PACK = 'family-v2';
-  const NROUNDS = FAMILY.rounds.length;          // every pack has the same number of rounds
+  const QBY = {};                                 // question id → question
+  Object.keys(LIBRARY).forEach(k => LIBRARY[k].qs.forEach(q => { QBY[q.id] = q; }));
+  const NROUNDS = 5;                              // a game is 5 rounds…
+  const DOUBLE_AT = [2, 4];                       // …rounds 3 and 5 are double points (0-based index)
   const ROUND_IDX = Array.from({ length: NROUNDS }, (_, i) => i);
 
   const TEAM = { masala: 'TEAM MASALA', tadka: 'TEAM TADKA' };
@@ -566,30 +617,29 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
   const LAST = NROUNDS - 1;
   const KEY = 'desi-feud-v1';
   const other = t => (t === 'masala' ? 'tadka' : 'masala');
-  // Pack + question order: S.pack picks the pack, S.order[r] = index into its rounds. The first game uses
-  // the pack's own order; RESTART and PLAY AGAIN shuffle it. Double rounds and the final stay at the
-  // positions the pack defines (rounds 4, 8, 12 and 15 in both packs), whichever question lands there.
+  // A game = S.qids: 5 question ids dealt from the chosen category (S.pack). Round position decides the rules:
+  // rounds 3 and 5 are double, round 5 is the final. S.seen[cat] remembers questions already dealt so new
+  // games don't repeat them until the category's 30 questions are used up.
   const PACK = () => PACKS[S.pack] || PACKS[DEFAULT_PACK];
-  const Q = r => PACK().rounds[S.order[r]];
-  const multOf = r => PACK().rounds[r].x || 1;
-  const isFinal = r => !!PACK().rounds[r].fin;
+  const Q = r => QBY[S.qids[r]];
+  const multOf = r => (DOUBLE_AT.includes(r) ? 2 : 1);
+  const isFinal = r => r === LAST;
   const rndInt = k => { try { const u = new Uint32Array(1); crypto.getRandomValues(u); return u[0] % k; } catch (e) { return Math.floor(Math.random() * k); } };
-  // Skip question: swap the current round's question with a random UNPLAYED round (no answers, no strikes),
-  // preferring later rounds; a round's double/final status stays with the round.
-  function skipTargets() {
-    const free = r => r !== S.r && !S.ledger.some(e => e.r === r) && !S.rounds[r].strikes;
-    const later = ROUND_IDX.filter(r => r > S.r && free(r));
-    return later.length ? later : ROUND_IDX.filter(free);
+  function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = rndInt(i + 1); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  // First game in a category: its first set's first 5 questions, in order. After that: 5 random unseen ones.
+  function deal(cat, seen, avoid) {
+    const all = PACKS[cat].qs.map(q => q.id);
+    if (!seen.length) return { qids: all.slice(0, NROUNDS), seen: all.slice(0, NROUNDS) };
+    let pool = all.filter(id => !seen.includes(id) && !avoid.includes(id));
+    if (pool.length < NROUNDS) { seen = []; pool = all.filter(id => !avoid.includes(id)); } // used up: new cycle
+    const qids = shuffle(pool).slice(0, NROUNDS);
+    return { qids: qids, seen: seen.concat(qids) };
   }
-  function shuffled(prev) {
-    const n = NROUNDS;
-    const rnd = k => { try { const u = new Uint32Array(1); crypto.getRandomValues(u); return u[0] % k; } catch (e) { return Math.floor(Math.random() * k); } };
-    let o;
-    do {
-      o = ROUND_IDX.slice();
-      for (let i = n - 1; i > 0; i--) { const j = rnd(i + 1); const t = o[i]; o[i] = o[j]; o[j] = t; }
-    } while (prev && o.join() === prev.join()); // never repeat the last game's order
-    return o;
+  // Skip question: a random question from the same category that isn't in this game (unseen first).
+  function skipTargets() {
+    const notHere = PACK().qs.map(q => q.id).filter(id => !S.qids.includes(id));
+    const unseen = notHere.filter(id => !(S.seen[S.pack] || []).includes(id));
+    return unseen.length ? unseen : notHere;
   }
   const $ = s => document.querySelector(s);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -598,13 +648,15 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
      ledger = every scoring event, in order. Scores and "found" answers are derived from it,
      so undo is just "remove the last event for this round". */
   const newGid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-  // o = { sound, maxStrikes, pack, shuffle (bool), prevOrder }. A fresh game shows the pack picker.
+  // o = { sound, maxStrikes, pack, seen, prevQids }. A fresh game shows the pack picker.
   function fresh(o) {
     o = o || {};
     const pack = PACKS[o.pack] ? o.pack : DEFAULT_PACK;
+    const seen = Object.assign({}, o.seen || {});
+    const d = deal(pack, seen[pack] || [], o.prevQids || []);
+    seen[pack] = d.seen;
     return {
-      v: 8, pack: pack, picking: true, shuffled: !!o.shuffle,
-      order: o.shuffle ? shuffled(o.prevOrder) : ROUND_IDX.slice(),
+      v: 9, pack: pack, picking: true, qids: d.qids, seen: seen,
       r: 0, final: false, started: false, sound: o.sound !== false, ledger: [],
       maxStrikes: o.maxStrikes === 2 ? 2 : 3, gid: newGid(),
       rounds: ROUND_IDX.map(i => ({ active: i % 2 ? 'tadka' : 'masala', strikes: 0, stealing: false, stealFrom: null, notes: '', buzz: null, buzzN: 0, face: {}, live: null, shown: false }))
@@ -615,18 +667,19 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
       const raw = localStorage.getItem(KEY);
       if (!raw) return null;
       const s = JSON.parse(raw);
-      // v6 = Family / Kids / After Dark packs. Older saves (v1–v5) are not loaded: they start a fresh game.
-      // v8 = question hidden from players until BUZZER ON (rs.shown). Older saves don't load.
-      if (!s || s.v !== 8 || !PACKS[s.pack] || !validOrder(s.order) || !Array.isArray(s.ledger) || !Array.isArray(s.rounds) || s.rounds.length !== NROUNDS) return null;
+      // v9 = 5-round games with 5-answer questions dealt from the library (S.qids, S.seen).
+      // Older saves (7-answer, 15-round) are not loaded: they start a fresh game.
+      if (!s || s.v !== 9 || !PACKS[s.pack] || !validQids(s.qids, s.pack) || !Array.isArray(s.ledger) || !Array.isArray(s.rounds) || s.rounds.length !== NROUNDS) return null;
       if (typeof s.r !== 'number' || s.r < 0 || s.r > LAST) s.r = 0;
       if (s.maxStrikes !== 2) s.maxStrikes = 3;
       if (!s.gid) s.gid = newGid();
       s.started = !!s.started;
+      if (!s.seen || typeof s.seen !== 'object') s.seen = {};
       return s;
     } catch (e) { return null; }
   }
-  function validOrder(o) {
-    return Array.isArray(o) && o.length === NROUNDS && o.slice().sort((a, b) => a - b).every((v, i) => v === i);
+  function validQids(q, cat) {
+    return Array.isArray(q) && q.length === NROUNDS && new Set(q).size === NROUNDS && q.every(id => QBY[id] && PACKS[cat].qs.includes(QBY[id]));
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage unavailable: play continues */ } }
 
@@ -928,15 +981,18 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
       const I = info();
       if (S.final) return;
       if (I.entries.length) return toast('Undo this round’s answers first, then skip');
-      if (!skipTargets().length) return toast('No unplayed questions left to swap in');
+      if (!skipTargets().length) return toast('No other questions left in this category');
       openModal('#skipModal');
     },
     skipYes() {
       closeModals();
       const I = info(), targets = skipTargets();
       if (S.final || I.entries.length || !targets.length) return;
-      const j = targets[rndInt(targets.length)];
-      const t = S.order[S.r]; S.order[S.r] = S.order[j]; S.order[j] = t;   // swap: no question lost or repeated
+      const nid = targets[rndInt(targets.length)], old = S.qids[S.r];
+      S.qids[S.r] = nid;                                                  // new question for this round
+      const seen = (S.seen[S.pack] || []).filter(id => id !== old);       // skipped one can come back in a later game
+      if (!seen.includes(nid)) seen.push(nid);
+      S.seen[S.pack] = seen;
       const rs = I.rs;                                                    // this round starts again
       rs.strikes = 0; rs.stealing = false; rs.stealFrom = null;
       rs.buzz = null; rs.live = null; rs.shown = false; rs.buzzN = (rs.buzzN || 0) + 1;
@@ -949,7 +1005,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
       const id = b.dataset.pack;
       if (!PACKS[id]) return;
       if (id !== S.pack) { // switching packs = a fresh game in that pack
-        S = fresh({ sound: S.sound, maxStrikes: S.maxStrikes, pack: id, shuffle: S.shuffled, prevOrder: S.order });
+        S = fresh({ sound: S.sound, maxStrikes: S.maxStrikes, pack: id, seen: S.seen });
         prevSc = null; notesRound = -1;
       }
       S.picking = false;
@@ -976,7 +1032,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
       toTop();
       commit();
     },
-    restartYes() { restart(); closeModals(); toast('New game, questions shuffled. Good luck! 🪔'); },
+    restartYes() { restart(); closeModals(); toast('New game, new questions. Good luck! 🪔'); },
     playAgain() { restart(); },
     finalBack() { S.final = false; commit(); },
 
@@ -1044,7 +1100,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
   };
 
   function restart() {
-    S = fresh({ sound: S.sound, maxStrikes: S.maxStrikes, pack: S.pack, shuffle: true, prevOrder: S.order }); // new game = new shuffled order
+    S = fresh({ sound: S.sound, maxStrikes: S.maxStrikes, pack: S.pack, seen: S.seen, prevQids: S.qids }); // new game = 5 fresh questions
     prevSc = null;
     notesRound = -1;
     $('#notes').open = false;
@@ -1104,8 +1160,8 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
     // Question card
     $('#rnum').innerHTML = 'ROUND ' + (S.r + 1) + ' <small>of ' + NROUNDS + '</small>';
     const badge = $('#badge');
-    if (m > 1) { badge.hidden = false; badge.className = 'badge double'; badge.textContent = '🔥 DOUBLE POINT ROUND 🔥'; }
-    else if (isFinal(S.r)) { badge.hidden = false; badge.className = 'badge fin'; badge.textContent = '🏆 FINAL ROUND'; }
+    if (isFinal(S.r)) { badge.hidden = false; badge.className = 'badge fin'; badge.textContent = m > 1 ? '🏆 FINAL ROUND · 🔥 DOUBLE POINTS' : '🏆 FINAL ROUND'; }
+    else if (m > 1) { badge.hidden = false; badge.className = 'badge double'; badge.textContent = '🔥 DOUBLE POINT ROUND 🔥'; }
     else badge.hidden = true;
     $('#qcard').classList.toggle('double', m > 1);
     $('#question').textContent = rd.q;

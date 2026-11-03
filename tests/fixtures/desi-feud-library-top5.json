@@ -1,0 +1,2654 @@
+{
+  "library": "DESI FEUD question library (top 5 answers)",
+  "version": 2,
+  "added": "2026-11-03",
+  "format": "Each round matches the game's ROUNDS entries: q = question, a = [answer, points] with the TOP 5 answers only, highest first, rescaled to total 100. x: 2 = double points, fin: true = final round. id, round and theme are extra metadata. Each pack plays as a full 15-round game, or its questions can be merged into its category's library.",
+  "replaces": [
+    "desi-feud-family-v2.json",
+    "desi-feud-kids-au.json",
+    "desi-feud-after-dark.json",
+    "desi-feud-library-expansion.json"
+  ],
+  "packs": [
+    {
+      "id": "family-v2",
+      "category": "Family",
+      "pack": "DESI FEUD: Family (New Set)",
+      "rating": "All ages",
+      "tagline": "Survey Says… Indian Family Edition!",
+      "description": "Fresh family-friendly Indian-themed set. Replaces the original 15 rounds, which players saw during testing. No questions repeated from the original or After Dark packs.",
+      "doubleRounds": [
+        4,
+        8,
+        12
+      ],
+      "finalRound": 15,
+      "rounds": [
+        {
+          "id": "family-v2-01",
+          "round": 1,
+          "theme": "family",
+          "q": "Name an Indian festival.",
+          "a": [
+            [
+              "Diwali",
+              34
+            ],
+            [
+              "Holi",
+              29
+            ],
+            [
+              "Eid",
+              14
+            ],
+            [
+              "Raksha Bandhan",
+              12
+            ],
+            [
+              "Navratri",
+              11
+            ]
+          ]
+        },
+        {
+          "id": "family-v2-02",
+          "round": 2,
+          "theme": "family",
+          "q": "Name something you’d find in every Indian kitchen.",
+          "a": [
+            [
+              "Pressure cooker",
+              34
+            ],
+            [
+              "Masala dabba / spice box",
+              23
+            ],
+            [
+              "Tawa",
+              17
+            ],
+            [
+              "Steel containers",
+              14
+            ],
+            [
+              "Rolling pin",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "family-v2-03",
+          "round": 3,
+          "theme": "family",
+          "q": "Name something Indian dads do on a road trip.",
+          "a": [
+            [
+              "Leave at 4 am",
+              28
+            ],
+            [
+              "Stop for chai",
+              23
+            ],
+            [
+              "Refuse to ask for directions",
+              21
+            ],
+            [
+              "Play old Hindi songs",
+              17
+            ],
+            [
+              "Complain about other drivers",
+              11
+            ]
+          ]
+        },
+        {
+          "id": "family-v2-04",
+          "round": 4,
+          "theme": "family",
+          "q": "Name an Indian sweet (mithai).",
+          "x": 2,
+          "a": [
+            [
+              "Jalebi",
+              31
+            ],
+            [
+              "Ladoo",
+              24
+            ],
+            [
+              "Gulab Jamun",
+              18
+            ],
+            [
+              "Kaju Katli",
+              15
+            ],
+            [
+              "Rasgulla",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "family-v2-05",
+          "round": 5,
+          "theme": "family",
+          "q": "Name something Indian grandparents always say.",
+          "a": [
+            [
+              "“In our time…”",
+              31
+            ],
+            [
+              "“Eat more, you’re too thin”",
+              24
+            ],
+            [
+              "“God bless you”",
+              18
+            ],
+            [
+              "“Wear a sweater”",
+              15
+            ],
+            [
+              "“Don’t go out in the sun”",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "family-v2-06",
+          "round": 6,
+          "theme": "family",
+          "q": "Name a game Indian kids play.",
+          "a": [
+            [
+              "Cricket",
+              34
+            ],
+            [
+              "Hide and seek",
+              23
+            ],
+            [
+              "Carrom",
+              17
+            ],
+            [
+              "Ludo",
+              14
+            ],
+            [
+              "Kabaddi",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "family-v2-07",
+          "round": 7,
+          "theme": "family",
+          "q": "Name something Indians buy in bulk.",
+          "a": [
+            [
+              "Rice",
+              34
+            ],
+            [
+              "Atta (flour)",
+              23
+            ],
+            [
+              "Dal",
+              17
+            ],
+            [
+              "Spices",
+              14
+            ],
+            [
+              "Cooking oil",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "family-v2-08",
+          "round": 8,
+          "theme": "family",
+          "q": "Name something an Indian mum yells from the kitchen.",
+          "x": 2,
+          "a": [
+            [
+              "“Food’s ready!”",
+              34
+            ],
+            [
+              "“Switch off the TV!”",
+              23
+            ],
+            [
+              "“Who left the fridge open?”",
+              17
+            ],
+            [
+              "“Come and help me!”",
+              14
+            ],
+            [
+              "“Finished your homework?”",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "family-v2-09",
+          "round": 9,
+          "theme": "family",
+          "q": "Name an Indian city.",
+          "a": [
+            [
+              "Mumbai",
+              31
+            ],
+            [
+              "Delhi",
+              24
+            ],
+            [
+              "Bengaluru",
+              18
+            ],
+            [
+              "Chennai",
+              15
+            ],
+            [
+              "Kolkata",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "family-v2-10",
+          "round": 10,
+          "theme": "family",
+          "q": "Name something you take off before walking into an Indian home.",
+          "a": [
+            [
+              "Shoes",
+              51
+            ],
+            [
+              "Socks",
+              17
+            ],
+            [
+              "Sunglasses",
+              12
+            ],
+            [
+              "Hat or cap",
+              11
+            ],
+            [
+              "Jacket",
+              9
+            ]
+          ]
+        },
+        {
+          "id": "family-v2-11",
+          "round": 11,
+          "theme": "family",
+          "q": "Name something Indians do on a big cricket match day.",
+          "a": [
+            [
+              "Order food",
+              31
+            ],
+            [
+              "Shout at the TV",
+              24
+            ],
+            [
+              "Take the day off",
+              18
+            ],
+            [
+              "Sit in their “lucky” spot",
+              15
+            ],
+            [
+              "Watch with friends",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "family-v2-12",
+          "round": 12,
+          "theme": "family",
+          "q": "Name a Bollywood movie almost everyone has seen.",
+          "x": 2,
+          "a": [
+            [
+              "Sholay",
+              31
+            ],
+            [
+              "Dilwale Dulhania Le Jayenge (DDLJ)",
+              24
+            ],
+            [
+              "3 Idiots",
+              18
+            ],
+            [
+              "Kuch Kuch Hota Hai",
+              15
+            ],
+            [
+              "Lagaan",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "family-v2-13",
+          "round": 13,
+          "theme": "family",
+          "q": "Name something Indians do at the airport.",
+          "a": [
+            [
+              "Arrive 4 hours early",
+              31
+            ],
+            [
+              "Repack bags at check-in",
+              24
+            ],
+            [
+              "Eat home-made food",
+              18
+            ],
+            [
+              "Queue before boarding is called",
+              15
+            ],
+            [
+              "Buy duty-free chocolates",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "family-v2-14",
+          "round": 14,
+          "theme": "family",
+          "q": "Name something Indians say when bargaining at a market.",
+          "a": [
+            [
+              "“Last price?”",
+              34
+            ],
+            [
+              "“Too expensive!”",
+              23
+            ],
+            [
+              "Walk away",
+              17
+            ],
+            [
+              "“I’ll come back later”",
+              14
+            ],
+            [
+              "“I’m a regular customer”",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "family-v2-15",
+          "round": 15,
+          "theme": "family",
+          "q": "Name something that takes forever when an Indian family leaves a party.",
+          "fin": true,
+          "a": [
+            [
+              "Saying goodbye",
+              40
+            ],
+            [
+              "Finding everyone’s shoes",
+              23
+            ],
+            [
+              "Packing leftovers",
+              17
+            ],
+            [
+              "One last group photo",
+              11
+            ],
+            [
+              "One more cup of chai",
+              9
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "family-2",
+      "category": "Family",
+      "pack": "DESI FEUD: Family Set 2",
+      "rating": "All ages",
+      "tagline": "Survey Says… Indian Family Edition!",
+      "description": "Second family-friendly Indian-themed set. No repeats of earlier questions.",
+      "doubleRounds": [
+        4,
+        8,
+        12
+      ],
+      "finalRound": 15,
+      "rounds": [
+        {
+          "id": "family-2-01",
+          "round": 1,
+          "theme": "family",
+          "q": "Name something you’d find in an Indian bathroom.",
+          "a": [
+            [
+              "Bucket and mug",
+              34
+            ],
+            [
+              "Hair oil",
+              23
+            ],
+            [
+              "Soap",
+              17
+            ],
+            [
+              "Bathroom slippers",
+              14
+            ],
+            [
+              "Geyser",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "family-2-02",
+          "round": 2,
+          "theme": "family",
+          "q": "Name something Indian parents say when you ask for money.",
+          "a": [
+            [
+              "“Money doesn’t grow on trees”",
+              34
+            ],
+            [
+              "“What happened to last month’s?”",
+              23
+            ],
+            [
+              "“Ask your father / mother”",
+              17
+            ],
+            [
+              "“When I was your age…”",
+              14
+            ],
+            [
+              "“What do you need it for?”",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "family-2-03",
+          "round": 3,
+          "theme": "family",
+          "q": "Name a famous Indian landmark.",
+          "a": [
+            [
+              "Taj Mahal",
+              43
+            ],
+            [
+              "Gateway of India",
+              18
+            ],
+            [
+              "Red Fort",
+              15
+            ],
+            [
+              "Qutub Minar",
+              12
+            ],
+            [
+              "India Gate",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "family-2-04",
+          "round": 4,
+          "theme": "family",
+          "q": "Name something Indians always carry on a long train journey.",
+          "x": 2,
+          "a": [
+            [
+              "Home-made food",
+              34
+            ],
+            [
+              "Water bottle",
+              23
+            ],
+            [
+              "Pillow and blanket",
+              17
+            ],
+            [
+              "Chain and lock for the luggage",
+              14
+            ],
+            [
+              "Playing cards",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "family-2-05",
+          "round": 5,
+          "theme": "family",
+          "q": "Name a type of Indian bread.",
+          "a": [
+            [
+              "Roti",
+              28
+            ],
+            [
+              "Naan",
+              23
+            ],
+            [
+              "Paratha",
+              21
+            ],
+            [
+              "Puri",
+              17
+            ],
+            [
+              "Kulcha",
+              11
+            ]
+          ]
+        },
+        {
+          "id": "family-2-06",
+          "round": 6,
+          "theme": "family",
+          "q": "Name something Indian kids get told off for.",
+          "a": [
+            [
+              "Too much screen time",
+              31
+            ],
+            [
+              "Bad marks",
+              24
+            ],
+            [
+              "Coming home late",
+              18
+            ],
+            [
+              "Messy room",
+              15
+            ],
+            [
+              "Fighting with siblings",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "family-2-07",
+          "round": 7,
+          "theme": "family",
+          "q": "Name something Indian dads are obsessed with.",
+          "a": [
+            [
+              "The news",
+              31
+            ],
+            [
+              "Petrol prices and mileage",
+              24
+            ],
+            [
+              "Switching off lights",
+              18
+            ],
+            [
+              "WhatsApp forwards",
+              15
+            ],
+            [
+              "Cricket",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "family-2-08",
+          "round": 8,
+          "theme": "family",
+          "q": "Name something Indian families do on a Sunday.",
+          "x": 2,
+          "a": [
+            [
+              "Big breakfast",
+              31
+            ],
+            [
+              "Sleep in",
+              24
+            ],
+            [
+              "Clean the house",
+              18
+            ],
+            [
+              "Visit relatives",
+              15
+            ],
+            [
+              "Watch a movie",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "family-2-09",
+          "round": 9,
+          "theme": "family",
+          "q": "Name a snack Indians have with chai.",
+          "a": [
+            [
+              "Biscuits",
+              31
+            ],
+            [
+              "Rusk",
+              24
+            ],
+            [
+              "Pakoras",
+              18
+            ],
+            [
+              "Namkeen / bhujia",
+              15
+            ],
+            [
+              "Mathri",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "family-2-10",
+          "round": 10,
+          "theme": "family",
+          "q": "Name something Indian families do when the power goes out.",
+          "a": [
+            [
+              "Light candles",
+              31
+            ],
+            [
+              "Go up to the terrace",
+              24
+            ],
+            [
+              "Complain about the electricity board",
+              18
+            ],
+            [
+              "Switch on the inverter",
+              15
+            ],
+            [
+              "Fan themselves",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "family-2-11",
+          "round": 11,
+          "theme": "family",
+          "q": "Name an Indian English word or phrase that confuses foreigners.",
+          "a": [
+            [
+              "Prepone",
+              31
+            ],
+            [
+              "Timepass",
+              24
+            ],
+            [
+              "Do the needful",
+              18
+            ],
+            [
+              "Kindly adjust",
+              15
+            ],
+            [
+              "Out of station",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "family-2-12",
+          "round": 12,
+          "theme": "family",
+          "q": "Name a TV show the whole Indian family watched together.",
+          "x": 2,
+          "a": [
+            [
+              "Kaun Banega Crorepati",
+              34
+            ],
+            [
+              "Indian Idol",
+              23
+            ],
+            [
+              "Taarak Mehta Ka Ooltah Chashmah",
+              17
+            ],
+            [
+              "Bigg Boss",
+              14
+            ],
+            [
+              "The Kapil Sharma Show",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "family-2-13",
+          "round": 13,
+          "theme": "family",
+          "q": "Name something Indians take home from a hotel room.",
+          "a": [
+            [
+              "Shampoo and soap",
+              34
+            ],
+            [
+              "Slippers",
+              23
+            ],
+            [
+              "Tea and coffee sachets",
+              17
+            ],
+            [
+              "Shower cap",
+              14
+            ],
+            [
+              "Pens",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "family-2-14",
+          "round": 14,
+          "theme": "family",
+          "q": "Name something Indian relatives compare.",
+          "a": [
+            [
+              "Marks",
+              31
+            ],
+            [
+              "Jobs",
+              24
+            ],
+            [
+              "Salaries",
+              18
+            ],
+            [
+              "Houses",
+              15
+            ],
+            [
+              "Cars",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "family-2-15",
+          "round": 15,
+          "theme": "family",
+          "q": "Name something you do on a trip back to India.",
+          "fin": true,
+          "a": [
+            [
+              "Eat street food",
+              34
+            ],
+            [
+              "Visit family",
+              23
+            ],
+            [
+              "Shop for clothes",
+              17
+            ],
+            [
+              "Go to a wedding",
+              14
+            ],
+            [
+              "Eat mangoes",
+              12
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "after-dark",
+      "category": "18+",
+      "pack": "DESI FEUD: After Dark",
+      "rating": "18+",
+      "tagline": "Survey Says… Uncensored Family Edition!",
+      "description": "Adults-only question pack: cheeky after-dark questions mixed with 90s Indian pop culture. Same shape as the original 15 rounds.",
+      "doubleRounds": [
+        4,
+        8,
+        12
+      ],
+      "finalRound": 15,
+      "rounds": [
+        {
+          "id": "after-dark-01",
+          "round": 1,
+          "theme": "after-dark",
+          "q": "Name something a desi couple does on their honeymoon… besides the obvious.",
+          "a": [
+            [
+              "Take photos",
+              34
+            ],
+            [
+              "Sleep",
+              23
+            ],
+            [
+              "Order room service",
+              17
+            ],
+            [
+              "Have their first fight",
+              14
+            ],
+            [
+              "Call their parents",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "after-dark-02",
+          "round": 2,
+          "theme": "90s",
+          "q": "Name a 90s Bollywood song that made the whole family suddenly reach for the remote.",
+          "a": [
+            [
+              "Choli Ke Peeche Kya Hai",
+              34
+            ],
+            [
+              "Tip Tip Barsa Paani",
+              23
+            ],
+            [
+              "Sexy Sexy Mujhe Log Bole",
+              17
+            ],
+            [
+              "Dhak Dhak Karne Laga",
+              14
+            ],
+            [
+              "Sarkai Lo Khatiya",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "after-dark-03",
+          "round": 3,
+          "theme": "after-dark",
+          "q": "Name something you’d hate your mum to find on your phone.",
+          "a": [
+            [
+              "Chats with your partner",
+              28
+            ],
+            [
+              "Party photos",
+              23
+            ],
+            [
+              "Dating apps",
+              21
+            ],
+            [
+              "Search history",
+              17
+            ],
+            [
+              "Your bank spending",
+              11
+            ]
+          ]
+        },
+        {
+          "id": "after-dark-04",
+          "round": 4,
+          "theme": "after-dark",
+          "q": "Name something that happens at the sangeet after the elders go to bed.",
+          "x": 2,
+          "a": [
+            [
+              "Drinking",
+              34
+            ],
+            [
+              "Dirty dancing",
+              23
+            ],
+            [
+              "Flirting",
+              17
+            ],
+            [
+              "Truth or dare",
+              14
+            ],
+            [
+              "Sneaking a smoke",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "after-dark-05",
+          "round": 5,
+          "theme": "90s",
+          "q": "Name a 90s TV ad that made the whole family go awkwardly silent.",
+          "a": [
+            [
+              "Kamasutra condoms",
+              34
+            ],
+            [
+              "Sanitary pad ads",
+              23
+            ],
+            [
+              "Liril waterfall ad",
+              17
+            ],
+            [
+              "Lux soap ad",
+              14
+            ],
+            [
+              "Underwear / banian ads",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "after-dark-06",
+          "round": 6,
+          "theme": "after-dark",
+          "q": "Name a place desi couples go to make out because they can’t do it at home.",
+          "a": [
+            [
+              "The car",
+              34
+            ],
+            [
+              "Back row of the cinema",
+              23
+            ],
+            [
+              "The park",
+              17
+            ],
+            [
+              "A friend’s flat",
+              14
+            ],
+            [
+              "The terrace",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "after-dark-07",
+          "round": 7,
+          "theme": "90s",
+          "q": "Name a 90s Bollywood star half of India had a poster of on their wall.",
+          "a": [
+            [
+              "Madhuri Dixit",
+              31
+            ],
+            [
+              "Shah Rukh Khan",
+              24
+            ],
+            [
+              "Salman Khan",
+              18
+            ],
+            [
+              "Raveena Tandon",
+              15
+            ],
+            [
+              "Karisma Kapoor",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "after-dark-08",
+          "round": 8,
+          "theme": "after-dark",
+          "q": "Name something that gets left out when you tell your parents about the Goa trip.",
+          "x": 2,
+          "a": [
+            [
+              "The drinking",
+              34
+            ],
+            [
+              "The clubs",
+              23
+            ],
+            [
+              "Who you shared a room with",
+              17
+            ],
+            [
+              "The scooter rentals",
+              14
+            ],
+            [
+              "How much you spent",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "after-dark-09",
+          "round": 9,
+          "theme": "90s",
+          "q": "Name something that only ever happened in a 90s Bollywood romance.",
+          "a": [
+            [
+              "Running around trees",
+              31
+            ],
+            [
+              "Rain song in a wet saree",
+              24
+            ],
+            [
+              "Dream song in Switzerland",
+              18
+            ],
+            [
+              "Two flowers touching instead of a kiss",
+              15
+            ],
+            [
+              "Hero beats up 20 goons alone",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "after-dark-10",
+          "round": 10,
+          "theme": "after-dark",
+          "q": "Name something desi parents do when a kissing scene comes on TV.",
+          "a": [
+            [
+              "Change the channel",
+              34
+            ],
+            [
+              "Send someone to get water",
+              23
+            ],
+            [
+              "Fake cough",
+              17
+            ],
+            [
+              "Suddenly read the newspaper",
+              14
+            ],
+            [
+              "Ask “What time is it?”",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "after-dark-11",
+          "round": 11,
+          "theme": "90s",
+          "q": "Name something a 90s desi dad kept locked in the Godrej almirah.",
+          "a": [
+            [
+              "Cash",
+              31
+            ],
+            [
+              "A whisky bottle",
+              24
+            ],
+            [
+              "Gold jewellery",
+              18
+            ],
+            [
+              "Property papers",
+              15
+            ],
+            [
+              "Cigarettes",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "after-dark-12",
+          "round": 12,
+          "theme": "after-dark",
+          "q": "Name something you should never tell your in-laws after a few drinks.",
+          "x": 2,
+          "a": [
+            [
+              "Your real opinion of them",
+              31
+            ],
+            [
+              "How much you earn",
+              24
+            ],
+            [
+              "Your ex’s name",
+              18
+            ],
+            [
+              "What you think of their cooking",
+              15
+            ],
+            [
+              "When you’re having kids",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "after-dark-13",
+          "round": 13,
+          "theme": "90s",
+          "q": "Name a 90s TV show you’d still happily watch drunk.",
+          "a": [
+            [
+              "Shaktimaan",
+              31
+            ],
+            [
+              "Antakshari",
+              24
+            ],
+            [
+              "Chitrahaar",
+              18
+            ],
+            [
+              "Chandrakanta",
+              15
+            ],
+            [
+              "Alif Laila",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "after-dark-14",
+          "round": 14,
+          "theme": "after-dark",
+          "q": "Name something desi relatives ask a newly married couple.",
+          "a": [
+            [
+              "When’s the good news?",
+              34
+            ],
+            [
+              "How’s married life?",
+              23
+            ],
+            [
+              "Where did you go for the honeymoon?",
+              17
+            ],
+            [
+              "Are you living with the in-laws?",
+              14
+            ],
+            [
+              "How much did the wedding cost?",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "after-dark-15",
+          "round": 15,
+          "theme": "after-dark",
+          "q": "Name something married desi couples secretly fight about in the bedroom.",
+          "fin": true,
+          "a": [
+            [
+              "The AC temperature",
+              34
+            ],
+            [
+              "Blanket hogging",
+              23
+            ],
+            [
+              "Snoring",
+              17
+            ],
+            [
+              "Scrolling on the phone in bed",
+              14
+            ],
+            [
+              "The in-laws",
+              12
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "after-dark-2",
+      "category": "18+",
+      "pack": "DESI FEUD: After Dark Set 2",
+      "rating": "18+",
+      "tagline": "Survey Says… Uncensored Family Edition!",
+      "description": "Second adults-only set: cheeky after-dark questions with some 90s and 2000s desi nostalgia. Suggestive, not explicit.",
+      "doubleRounds": [
+        4,
+        8,
+        12
+      ],
+      "finalRound": 15,
+      "rounds": [
+        {
+          "id": "after-dark-2-01",
+          "round": 1,
+          "theme": "after-dark",
+          "q": "Name something people lie about on a dating app.",
+          "a": [
+            [
+              "Height",
+              34
+            ],
+            [
+              "Age",
+              23
+            ],
+            [
+              "Photos",
+              17
+            ],
+            [
+              "Job",
+              14
+            ],
+            [
+              "Relationship status",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "after-dark-2-02",
+          "round": 2,
+          "theme": "after-dark",
+          "q": "Name something a desi bachelor’s flat is famous for.",
+          "a": [
+            [
+              "Dirty dishes",
+              28
+            ],
+            [
+              "Empty fridge",
+              23
+            ],
+            [
+              "Beer bottles",
+              21
+            ],
+            [
+              "Maggi packets",
+              17
+            ],
+            [
+              "Laundry pile",
+              11
+            ]
+          ]
+        },
+        {
+          "id": "after-dark-2-03",
+          "round": 3,
+          "theme": "after-dark",
+          "q": "Name a drink that’s always at a desi party.",
+          "a": [
+            [
+              "Whisky",
+              34
+            ],
+            [
+              "Beer",
+              23
+            ],
+            [
+              "Old Monk rum",
+              17
+            ],
+            [
+              "Vodka",
+              14
+            ],
+            [
+              "Wine",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "after-dark-2-04",
+          "round": 4,
+          "theme": "after-dark",
+          "q": "Name something a desi couple does when the in-laws come to stay.",
+          "x": 2,
+          "a": [
+            [
+              "Hide the alcohol",
+              31
+            ],
+            [
+              "Deep-clean the house",
+              24
+            ],
+            [
+              "Cook proper home food",
+              18
+            ],
+            [
+              "Dress more modestly",
+              15
+            ],
+            [
+              "Argue in whispers",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "after-dark-2-05",
+          "round": 5,
+          "theme": "after-dark",
+          "q": "Name something you regret the morning after a desi party.",
+          "a": [
+            [
+              "Drinking too much",
+              34
+            ],
+            [
+              "Texting your ex",
+              23
+            ],
+            [
+              "Dancing too hard",
+              17
+            ],
+            [
+              "Eating too much biryani",
+              14
+            ],
+            [
+              "The karaoke",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "after-dark-2-06",
+          "round": 6,
+          "theme": "90s",
+          "q": "Name a way couples secretly kept in touch in the 90s, before smartphones.",
+          "a": [
+            [
+              "Landline phone",
+              31
+            ],
+            [
+              "Love letters",
+              24
+            ],
+            [
+              "STD / PCO phone booth",
+              18
+            ],
+            [
+              "Pager",
+              15
+            ],
+            [
+              "Cyber café chat",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "after-dark-2-07",
+          "round": 7,
+          "theme": "after-dark",
+          "q": "Name an excuse for coming home late.",
+          "a": [
+            [
+              "Traffic",
+              31
+            ],
+            [
+              "Phone died",
+              24
+            ],
+            [
+              "Working late",
+              18
+            ],
+            [
+              "Friend’s birthday",
+              15
+            ],
+            [
+              "Studying at a friend’s",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "after-dark-2-08",
+          "round": 8,
+          "theme": "after-dark",
+          "q": "Name something that happens at a bachelor or bachelorette party.",
+          "x": 2,
+          "a": [
+            [
+              "Drinking",
+              34
+            ],
+            [
+              "Dancing",
+              23
+            ],
+            [
+              "Embarrassing games",
+              17
+            ],
+            [
+              "A surprise “entertainer”",
+              14
+            ],
+            [
+              "Roasting the bride or groom",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "after-dark-2-09",
+          "round": 9,
+          "theme": "after-dark",
+          "q": "Name something guests get up to in the wedding hotel after the reception.",
+          "a": [
+            [
+              "Afterparty drinks",
+              31
+            ],
+            [
+              "Room hopping",
+              24
+            ],
+            [
+              "Flirting with the other side’s cousins",
+              18
+            ],
+            [
+              "Ordering room service",
+              15
+            ],
+            [
+              "Sleeping it off",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "after-dark-2-10",
+          "round": 10,
+          "theme": "90s",
+          "q": "Name a 90s Indipop star you’d still dance to after a few drinks.",
+          "a": [
+            [
+              "Daler Mehndi",
+              31
+            ],
+            [
+              "Alisha Chinai",
+              24
+            ],
+            [
+              "Baba Sehgal",
+              18
+            ],
+            [
+              "Lucky Ali",
+              15
+            ],
+            [
+              "Apache Indian",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "after-dark-2-11",
+          "round": 11,
+          "theme": "after-dark",
+          "q": "Name a pet name desi couples call each other.",
+          "a": [
+            [
+              "Baby",
+              34
+            ],
+            [
+              "Jaan",
+              29
+            ],
+            [
+              "Shona",
+              17
+            ],
+            [
+              "Babu",
+              11
+            ],
+            [
+              "Darling",
+              9
+            ]
+          ]
+        },
+        {
+          "id": "after-dark-2-12",
+          "round": 12,
+          "theme": "after-dark",
+          "q": "Name a red flag on a first date.",
+          "x": 2,
+          "a": [
+            [
+              "Talks about their ex",
+              31
+            ],
+            [
+              "Rude to the waiter",
+              24
+            ],
+            [
+              "On their phone the whole time",
+              18
+            ],
+            [
+              "Calls their mum during the date",
+              15
+            ],
+            [
+              "Doesn’t offer to pay",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "after-dark-2-13",
+          "round": 13,
+          "theme": "after-dark",
+          "q": "Name something you only admit after a few drinks.",
+          "a": [
+            [
+              "Your crush on a friend",
+              31
+            ],
+            [
+              "Your real age",
+              24
+            ],
+            [
+              "Your awkward first kiss",
+              18
+            ],
+            [
+              "That you hate your job",
+              15
+            ],
+            [
+              "That you still stalk your ex online",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "after-dark-2-14",
+          "round": 14,
+          "theme": "90s",
+          "q": "Name something from the 2000s that desi parents thought was scandalous.",
+          "a": [
+            [
+              "MTV",
+              31
+            ],
+            [
+              "Fashion TV",
+              24
+            ],
+            [
+              "Item songs",
+              18
+            ],
+            [
+              "Low-rise jeans",
+              15
+            ],
+            [
+              "Tattoos",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "after-dark-2-15",
+          "round": 15,
+          "theme": "after-dark",
+          "q": "Name something married couples secretly wish their partner did more often.",
+          "fin": true,
+          "a": [
+            [
+              "Help with the housework",
+              34
+            ],
+            [
+              "Give massages",
+              23
+            ],
+            [
+              "Plan date nights",
+              17
+            ],
+            [
+              "Listen without the phone",
+              14
+            ],
+            [
+              "Say “I love you”",
+              12
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kids-au",
+      "category": "Kids",
+      "pack": "DESI FEUD: Kids Edition",
+      "rating": "Kids 6–10",
+      "tagline": "Survey Says… Kids Edition!",
+      "description": "Simple, everyday questions for Australian kids aged 6–10. Not Indian-themed. Short answers that are easy for kids to guess and for the host to match.",
+      "doubleRounds": [
+        4,
+        8,
+        12
+      ],
+      "finalRound": 15,
+      "rounds": [
+        {
+          "id": "kids-au-01",
+          "round": 1,
+          "theme": "kids",
+          "q": "Name an Australian animal.",
+          "a": [
+            [
+              "Kangaroo",
+              34
+            ],
+            [
+              "Koala",
+              29
+            ],
+            [
+              "Wombat",
+              14
+            ],
+            [
+              "Emu",
+              12
+            ],
+            [
+              "Platypus",
+              11
+            ]
+          ]
+        },
+        {
+          "id": "kids-au-02",
+          "round": 2,
+          "theme": "kids",
+          "q": "Name something you take to the beach.",
+          "a": [
+            [
+              "Sunscreen",
+              31
+            ],
+            [
+              "Towel",
+              24
+            ],
+            [
+              "Bucket and spade",
+              18
+            ],
+            [
+              "Hat",
+              15
+            ],
+            [
+              "Boogie board",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "kids-au-03",
+          "round": 3,
+          "theme": "kids",
+          "q": "Name something you’d find in a school lunchbox.",
+          "a": [
+            [
+              "Sandwich",
+              34
+            ],
+            [
+              "Fruit",
+              23
+            ],
+            [
+              "Muesli bar",
+              17
+            ],
+            [
+              "Yoghurt",
+              14
+            ],
+            [
+              "Chips",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "kids-au-04",
+          "round": 4,
+          "theme": "kids",
+          "q": "Name a cartoon kids love to watch.",
+          "x": 2,
+          "a": [
+            [
+              "Bluey",
+              40
+            ],
+            [
+              "SpongeBob SquarePants",
+              17
+            ],
+            [
+              "Pokémon",
+              17
+            ],
+            [
+              "Paw Patrol",
+              14
+            ],
+            [
+              "Peppa Pig",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "kids-au-05",
+          "round": 5,
+          "theme": "kids",
+          "q": "Name something you do at a birthday party.",
+          "a": [
+            [
+              "Eat cake",
+              34
+            ],
+            [
+              "Play games",
+              23
+            ],
+            [
+              "Open presents",
+              17
+            ],
+            [
+              "Sing Happy Birthday",
+              14
+            ],
+            [
+              "Pass the parcel",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "kids-au-06",
+          "round": 6,
+          "theme": "kids",
+          "q": "Name a sport Aussie kids play.",
+          "a": [
+            [
+              "Soccer",
+              31
+            ],
+            [
+              "Cricket",
+              24
+            ],
+            [
+              "AFL",
+              18
+            ],
+            [
+              "Netball",
+              15
+            ],
+            [
+              "Swimming",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "kids-au-07",
+          "round": 7,
+          "theme": "kids",
+          "q": "Name something that’s green.",
+          "a": [
+            [
+              "Grass",
+              34
+            ],
+            [
+              "Frog",
+              23
+            ],
+            [
+              "Leaves",
+              17
+            ],
+            [
+              "Broccoli",
+              14
+            ],
+            [
+              "Green apple",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "kids-au-08",
+          "round": 8,
+          "theme": "kids",
+          "q": "Name something you do before bed.",
+          "x": 2,
+          "a": [
+            [
+              "Brush your teeth",
+              39
+            ],
+            [
+              "Put on pyjamas",
+              22
+            ],
+            [
+              "Have a bath or shower",
+              17
+            ],
+            [
+              "Read a book",
+              13
+            ],
+            [
+              "Go to the toilet",
+              9
+            ]
+          ]
+        },
+        {
+          "id": "kids-au-09",
+          "round": 9,
+          "theme": "kids",
+          "q": "Name a flavour of ice-cream.",
+          "a": [
+            [
+              "Chocolate",
+              34
+            ],
+            [
+              "Vanilla",
+              29
+            ],
+            [
+              "Strawberry",
+              17
+            ],
+            [
+              "Cookies and cream",
+              11
+            ],
+            [
+              "Mint choc chip",
+              9
+            ]
+          ]
+        },
+        {
+          "id": "kids-au-10",
+          "round": 10,
+          "theme": "kids",
+          "q": "Name something you’d find at a playground.",
+          "a": [
+            [
+              "Slide",
+              33
+            ],
+            [
+              "Swings",
+              28
+            ],
+            [
+              "Monkey bars",
+              17
+            ],
+            [
+              "Sandpit",
+              13
+            ],
+            [
+              "Seesaw",
+              9
+            ]
+          ]
+        },
+        {
+          "id": "kids-au-11",
+          "round": 11,
+          "theme": "kids",
+          "q": "Name a job you want when you grow up.",
+          "a": [
+            [
+              "Vet",
+              25
+            ],
+            [
+              "Police officer",
+              23
+            ],
+            [
+              "Teacher",
+              19
+            ],
+            [
+              "Doctor",
+              17
+            ],
+            [
+              "Firefighter",
+              16
+            ]
+          ]
+        },
+        {
+          "id": "kids-au-12",
+          "round": 12,
+          "theme": "kids",
+          "q": "Name something you eat at a barbecue.",
+          "x": 2,
+          "a": [
+            [
+              "Sausages",
+              40
+            ],
+            [
+              "Burgers",
+              23
+            ],
+            [
+              "Steak",
+              14
+            ],
+            [
+              "Chicken",
+              12
+            ],
+            [
+              "Salad",
+              11
+            ]
+          ]
+        },
+        {
+          "id": "kids-au-13",
+          "round": 13,
+          "theme": "kids",
+          "q": "Name something fun to do on a rainy day.",
+          "a": [
+            [
+              "Watch TV",
+              31
+            ],
+            [
+              "Play board games",
+              24
+            ],
+            [
+              "Jump in puddles",
+              18
+            ],
+            [
+              "Build a cubby house",
+              15
+            ],
+            [
+              "Colouring in",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "kids-au-14",
+          "round": 14,
+          "theme": "kids",
+          "q": "Name an Aussie animal or bug you stay away from.",
+          "a": [
+            [
+              "Spiders",
+              34
+            ],
+            [
+              "Snakes",
+              23
+            ],
+            [
+              "Swooping magpies",
+              17
+            ],
+            [
+              "Mosquitoes",
+              14
+            ],
+            [
+              "Crocodiles",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "kids-au-15",
+          "round": 15,
+          "theme": "kids",
+          "q": "Name the best thing about summer in Australia.",
+          "fin": true,
+          "a": [
+            [
+              "Going to the beach",
+              34
+            ],
+            [
+              "Ice-cream",
+              23
+            ],
+            [
+              "Swimming pool",
+              17
+            ],
+            [
+              "School holidays",
+              14
+            ],
+            [
+              "Christmas",
+              12
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kids-au-2",
+      "category": "Kids",
+      "pack": "DESI FEUD: Kids Set 2",
+      "rating": "Kids 6–10",
+      "tagline": "Survey Says… Kids Edition!",
+      "description": "Second set of simple everyday questions for Australian kids aged 6–10. Not Indian-themed.",
+      "doubleRounds": [
+        4,
+        8,
+        12
+      ],
+      "finalRound": 15,
+      "rounds": [
+        {
+          "id": "kids-au-2-01",
+          "round": 1,
+          "theme": "kids",
+          "q": "Name a fruit.",
+          "a": [
+            [
+              "Apple",
+              34
+            ],
+            [
+              "Banana",
+              29
+            ],
+            [
+              "Strawberry",
+              14
+            ],
+            [
+              "Watermelon",
+              12
+            ],
+            [
+              "Orange",
+              11
+            ]
+          ]
+        },
+        {
+          "id": "kids-au-2-02",
+          "round": 2,
+          "theme": "kids",
+          "q": "Name something you take to school in your backpack.",
+          "a": [
+            [
+              "Lunchbox",
+              34
+            ],
+            [
+              "Water bottle",
+              23
+            ],
+            [
+              "Pencil case",
+              17
+            ],
+            [
+              "Hat",
+              14
+            ],
+            [
+              "Library book",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "kids-au-2-03",
+          "round": 3,
+          "theme": "kids",
+          "q": "Name an animal that lives on a farm.",
+          "a": [
+            [
+              "Cow",
+              34
+            ],
+            [
+              "Sheep",
+              23
+            ],
+            [
+              "Pig",
+              17
+            ],
+            [
+              "Horse",
+              14
+            ],
+            [
+              "Chicken",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "kids-au-2-04",
+          "round": 4,
+          "theme": "kids",
+          "q": "Name a superhero.",
+          "x": 2,
+          "a": [
+            [
+              "Spider-Man",
+              34
+            ],
+            [
+              "Batman",
+              29
+            ],
+            [
+              "Superman",
+              17
+            ],
+            [
+              "Iron Man",
+              11
+            ],
+            [
+              "Wonder Woman",
+              9
+            ]
+          ]
+        },
+        {
+          "id": "kids-au-2-05",
+          "round": 5,
+          "theme": "kids",
+          "q": "Name something you can see in the sky.",
+          "a": [
+            [
+              "Sun",
+              31
+            ],
+            [
+              "Clouds",
+              24
+            ],
+            [
+              "Moon",
+              18
+            ],
+            [
+              "Stars",
+              15
+            ],
+            [
+              "Birds",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "kids-au-2-06",
+          "round": 6,
+          "theme": "kids",
+          "q": "Name a vegetable kids don’t like eating.",
+          "a": [
+            [
+              "Broccoli",
+              34
+            ],
+            [
+              "Brussels sprouts",
+              29
+            ],
+            [
+              "Peas",
+              14
+            ],
+            [
+              "Carrots",
+              12
+            ],
+            [
+              "Mushrooms",
+              11
+            ]
+          ]
+        },
+        {
+          "id": "kids-au-2-07",
+          "round": 7,
+          "theme": "kids",
+          "q": "Name something you do at the swimming pool.",
+          "a": [
+            [
+              "Swim",
+              34
+            ],
+            [
+              "Dive",
+              23
+            ],
+            [
+              "Do a bomb",
+              17
+            ],
+            [
+              "Splash people",
+              14
+            ],
+            [
+              "Play Marco Polo",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "kids-au-2-08",
+          "round": 8,
+          "theme": "kids",
+          "q": "Name an animal people keep as a pet.",
+          "x": 2,
+          "a": [
+            [
+              "Dog",
+              39
+            ],
+            [
+              "Cat",
+              28
+            ],
+            [
+              "Fish",
+              13
+            ],
+            [
+              "Rabbit",
+              11
+            ],
+            [
+              "Guinea pig",
+              9
+            ]
+          ]
+        },
+        {
+          "id": "kids-au-2-09",
+          "round": 9,
+          "theme": "kids",
+          "q": "Name something that’s yellow.",
+          "a": [
+            [
+              "Banana",
+              34
+            ],
+            [
+              "Sun",
+              29
+            ],
+            [
+              "Lemon",
+              17
+            ],
+            [
+              "Cheese",
+              11
+            ],
+            [
+              "Rubber duck",
+              9
+            ]
+          ]
+        },
+        {
+          "id": "kids-au-2-10",
+          "round": 10,
+          "theme": "kids",
+          "q": "Name an animal you’d see at the zoo.",
+          "a": [
+            [
+              "Lion",
+              31
+            ],
+            [
+              "Elephant",
+              24
+            ],
+            [
+              "Giraffe",
+              18
+            ],
+            [
+              "Monkey",
+              15
+            ],
+            [
+              "Penguin",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "kids-au-2-11",
+          "round": 11,
+          "theme": "kids",
+          "q": "Name a game you play at recess.",
+          "a": [
+            [
+              "Tiggy (tag)",
+              31
+            ],
+            [
+              "Handball",
+              24
+            ],
+            [
+              "Soccer",
+              18
+            ],
+            [
+              "Hide and seek",
+              15
+            ],
+            [
+              "Hopscotch",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "kids-au-2-12",
+          "round": 12,
+          "theme": "kids",
+          "q": "Name a type of lolly.",
+          "x": 2,
+          "a": [
+            [
+              "Chocolate",
+              31
+            ],
+            [
+              "Gummy bears",
+              24
+            ],
+            [
+              "Jelly snakes",
+              18
+            ],
+            [
+              "Lollipops",
+              15
+            ],
+            [
+              "Sour straps",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "kids-au-2-13",
+          "round": 13,
+          "theme": "kids",
+          "q": "Name something that makes a really loud noise.",
+          "a": [
+            [
+              "Thunder",
+              31
+            ],
+            [
+              "Fireworks",
+              24
+            ],
+            [
+              "Fire truck siren",
+              18
+            ],
+            [
+              "Drums",
+              15
+            ],
+            [
+              "Dog barking",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "kids-au-2-14",
+          "round": 14,
+          "theme": "kids",
+          "q": "Name something you take camping.",
+          "a": [
+            [
+              "Tent",
+              34
+            ],
+            [
+              "Sleeping bag",
+              23
+            ],
+            [
+              "Torch",
+              17
+            ],
+            [
+              "Esky",
+              14
+            ],
+            [
+              "Food",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "kids-au-2-15",
+          "round": 15,
+          "theme": "kids",
+          "q": "Name the best thing about the weekend.",
+          "fin": true,
+          "a": [
+            [
+              "No school",
+              34
+            ],
+            [
+              "Sleeping in",
+              23
+            ],
+            [
+              "Sport",
+              17
+            ],
+            [
+              "Playing with friends",
+              14
+            ],
+            [
+              "Video games",
+              12
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

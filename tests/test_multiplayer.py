@@ -10,7 +10,9 @@ import json, os, pathlib, socket, subprocess, time, urllib.request, urllib.error
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 # Expected questions/answers come from the default Family pack (first game = pack order).
-R = json.loads((ROOT / 'tests' / 'fixtures' / 'desi-feud-family-v2.json').read_text(encoding='utf-8'))['rounds']
+LIB = json.loads((ROOT / 'tests' / 'fixtures' / 'desi-feud-library-top5.json').read_text(encoding='utf-8'))
+R = next(p for p in LIB['packs'] if p['id'] == 'family-v2')['rounds']   # first game = these, in order
+N_ANS = 5
 Q1, Q2 = R[0]['q'], R[1]['q']
 A0, A1 = R[0]['a'][0][0], R[0]['a'][1][0]
 P0, P2 = R[0]['a'][0][1], R[0]['a'][2][1]
@@ -65,7 +67,7 @@ try:
         # ---------- waiting room (host) ----------
         check('host opens in the waiting room', 'WAITING ROOM' in H.text_content('#banner'), H.text_content('#banner')[:60])
         check('host dock big button is START GAME', H.is_visible('#dockInner [data-action="startGame"]'))
-        check('host still sees every answer in the waiting room', H.eval_on_selector_all('#answers .ans', 'e=>e.length') == 7 and A0 in H.text_content('#answers'))
+        check('host still sees every answer in the waiting room', H.eval_on_selector_all('#answers .ans', 'e=>e.length') == N_ANS and A0 in H.text_content('#answers'))
         check('buzzer not live before start', H.is_hidden('#mpBuzz'))
         H.click('#answers [data-i="0"]')
         check('scoring locked before start', int(H.text_content('#tile-masala .tscore')) == 0 and int(H.text_content('#tile-tadka .tscore')) == 0)
@@ -120,7 +122,7 @@ try:
         # ---------- hidden answers ----------
         PR.wait_for_selector('#tiles .tile')
         check('no player has the question before BUZZER ON', all(Q1 not in pg.content() for _, pg in players.values()))
-        check('player sees 7 hidden tiles', PR.eval_on_selector_all('#tiles .tile.hid', 'e=>e.length') == 7)
+        check(f'player sees {N_ANS} hidden tiles', PR.eval_on_selector_all('#tiles .tile.hid', 'e=>e.length') == N_ANS)
         check('no answer text anywhere in player DOM', A0 not in PR.content() and A1 not in PR.content())
         check('player shows 3 strike slots', PR.eval_on_selector_all('#strikes .x', 'e=>e.length') == 3)
 
@@ -177,7 +179,7 @@ try:
         H.click('#answers [data-i="2"]')  # third answer
         PR.wait_for_function("document.querySelector('#banner').textContent.includes('STOLEN')")
         check(f'player STOLEN banner with {P0 + P2} points', str(P0 + P2) in PR.text_content('#banner'), PR.text_content('#banner'))
-        check('round over reveals remaining answers as NOT FOUND', PR.eval_on_selector_all('#tiles .tile.missed', 'e=>e.length') == 5)
+        check('round over reveals remaining answers as NOT FOUND', PR.eval_on_selector_all('#tiles .tile.missed', 'e=>e.length') == N_ANS - 2)   # 2 found, rest revealed
         hs = hsc()
         check('player scores equal host scores', (int(PR.text_content('#tile-masala .tscore')), int(PR.text_content('#tile-tadka .tscore'))) == hs, hs)
 
@@ -190,7 +192,7 @@ try:
         # ---------- next round + 2 strikes setting ----------
         hdock('next')
         PR.wait_for_function("document.querySelector('#rnum').textContent.includes('ROUND 2')")
-        check('next round: tiles hidden, question hidden until BUZZER ON', PR.eval_on_selector_all('#tiles .tile.hid', 'e=>e.length') == 7 and Q2 not in PR.content())
+        check('next round: tiles hidden, question hidden until BUZZER ON', PR.eval_on_selector_all('#tiles .tile.hid', 'e=>e.length') == N_ANS and Q2 not in PR.content())
         H.wait_for_function("document.querySelector('#mpBuzz').textContent.includes('FACE-OFF')")
         check('face-off panel returns on the new round (no buzzer until ON)', H.is_visible('#dockInner [data-action="faceGo"]') and not PR.is_visible('#bzbtn'))
         hdock('faceGo')
@@ -237,7 +239,7 @@ try:
         check('removed player returns to landing', 'removed you' in AN.text_content('#jerr'))
 
         # ---------- final ----------
-        for _ in range(13): H.click('#c-next')
+        while 'FINAL RESULTS' not in H.text_content('#c-next'): H.click('#c-next')
         H.wait_for_timeout(300)
         H.click('#c-next')
         PR.wait_for_selector('#final:not([hidden])', timeout=5000)
@@ -308,6 +310,8 @@ try:
         pg.click('#joinView [data-rules="open"]')
         check('rules pop-up opens from the landing page', pg.is_visible('#rules') and 'How to play' in pg.text_content('#rlTitle'))
         check('rules explain the face-off nominees', 'nominate one player' in pg.text_content('#rules'))
+        rt = pg.text_content('#rules')
+        check('rules match the 5-round, 5-answer format', all(x in rt for x in ['Five answers', 'all five answers', 'Rounds 3 and 5 are worth double', 'Each game is 5 rounds', 'Round 5 is the double-points final']) and not any(x in rt for x in ['Seven', 'seven', 'Round 15', '4, 8 and 12']))
         rb = [t for t in pg.evaluate(JS_SMALL)]
         check('rules pop-up at 320 px: 44 px targets, no overflow', not rb and pg.evaluate('document.documentElement.scrollWidth') <= 320, rb)
         # iPhone regression: Safari's visible area is shorter than 100vh (address bar + toolbar). Imitate a

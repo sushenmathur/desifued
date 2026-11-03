@@ -7,5 +7,6 @@ python3 tests/test_layout.py || status=1
 python3 tests/test_shuffle.py     || status=1
 python3 tests/test_packs.py       || status=1
 python3 tests/test_all_packs.py   || status=1
+python3 tests/test_skip.py        || status=1
 python3 tests/test_multiplayer.py || status=1
 exit $status

@@ -373,6 +373,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
     <button class="ctl" id="c-minus" data-action="adjust" data-sign="-1">− POINTS</button>
     <button class="ctl" id="c-prev" data-action="prev">◀ PREVIOUS ROUND</button>
     <button class="ctl danger" id="c-restart" data-action="restartAsk">⟲ RESTART GAME</button>
+    <button class="ctl full" id="c-skip" data-action="skipAsk">⤼ SKIP QUESTION</button>
     <div class="mp-strikeset" id="mpStrikeSet" role="group" aria-label="Strikes per round">
       <span class="mp-lbl">❌ Strikes per round</span>
       <button data-action="setMax" data-n="2" aria-label="2 strikes per round">2</button>
@@ -436,6 +437,17 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
     <div class="sheet-actions">
       <button class="sbtn" data-action="closeModal">Wait</button>
       <button class="sbtn primary" id="startYes" data-action="startYes">▶ Start game</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="skipModal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="skipTitle">
+    <h3 class="sheet-title" id="skipTitle">Skip this question?</h3>
+    <p class="sheet-sub">A random question from an unplayed round takes its place, and this question moves to that round. Strikes and the face-off for this round start again. Doubles stay on Rounds 4, 8 and 12.</p>
+    <div class="sheet-actions">
+      <button class="sbtn" data-action="closeModal">Keep it</button>
+      <button class="sbtn primary" id="skipYes" data-action="skipYes">⤼ Skip question</button>
     </div>
   </div>
 </div>
@@ -561,6 +573,14 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
   const Q = r => PACK().rounds[S.order[r]];
   const multOf = r => PACK().rounds[r].x || 1;
   const isFinal = r => !!PACK().rounds[r].fin;
+  const rndInt = k => { try { const u = new Uint32Array(1); crypto.getRandomValues(u); return u[0] % k; } catch (e) { return Math.floor(Math.random() * k); } };
+  // Skip question: swap the current round's question with a random UNPLAYED round (no answers, no strikes),
+  // preferring later rounds; a round's double/final status stays with the round.
+  function skipTargets() {
+    const free = r => r !== S.r && !S.ledger.some(e => e.r === r) && !S.rounds[r].strikes;
+    const later = ROUND_IDX.filter(r => r > S.r && free(r));
+    return later.length ? later : ROUND_IDX.filter(free);
+  }
   function shuffled(prev) {
     const n = NROUNDS;
     const rnd = k => { try { const u = new Uint32Array(1); crypto.getRandomValues(u); return u[0] % k; } catch (e) { return Math.floor(Math.random() * k); } };
@@ -893,6 +913,27 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
 
     closeModal() { closeModals(); },
     restartAsk() { openModal('#confirmModal'); },
+    skipAsk() {
+      const I = info();
+      if (S.final) return;
+      if (I.entries.length) return toast('Undo this round’s answers first, then skip');
+      if (!skipTargets().length) return toast('No unplayed questions left to swap in');
+      openModal('#skipModal');
+    },
+    skipYes() {
+      closeModals();
+      const I = info(), targets = skipTargets();
+      if (S.final || I.entries.length || !targets.length) return;
+      const j = targets[rndInt(targets.length)];
+      const t = S.order[S.r]; S.order[S.r] = S.order[j]; S.order[j] = t;   // swap: no question lost or repeated
+      const rs = I.rs;                                                    // this round starts again
+      rs.strikes = 0; rs.stealing = false; rs.stealFrom = null;
+      rs.buzz = null; rs.live = null; rs.shown = false; rs.buzzN = (rs.buzzN || 0) + 1;
+      fx.whoosh();
+      toast('⤼ New question for Round ' + (S.r + 1));
+      toTop();
+      commit();
+    },
     pickPack(b) {
       const id = b.dataset.pack;
       if (!PACKS[id]) return;
@@ -1155,6 +1196,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
     $('#c-sfail').disabled = ph !== 'steal';
     $('#c-undo').disabled = I.entries.length === 0;
     $('#c-prev').disabled = S.r === 0;
+    $('#c-skip').disabled = S.final || I.entries.length > 0 || !skipTargets().length;
     ['#c-next', '#c-plus', '#c-minus'].forEach(id => { $(id).disabled = LOBBY; }); // always enabled once the game is on
     if (LOBBY) ['#c-swap', '#c-reset', '#c-steal', '#c-sok', '#c-sfail', '#c-undo', '#c-prev'].forEach(id => { $(id).disabled = true; });
 

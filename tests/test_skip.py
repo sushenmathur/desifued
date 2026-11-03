@@ -1,16 +1,19 @@
-"""SKIP QUESTION (host): swap the current round's question with a random unplayed round.
+"""SKIP QUESTION (host): replace this round's question with a random one from the same category.
 
-Offline: the skip confirms first, gives round N a different question from the same pack, sends the
-skipped question to a later round (nothing lost or repeated), resets strikes, keeps the round's
-double/final status, is blocked while the round has answers (works again after undo), persists across
-reload. Live: players see the new question, and the face-off restarts with the question hidden.
+Offline: the skip confirms first; the round gets a new question from the category library that isn't
+already in this game; the game still has 5 different questions; the skipped question goes back into the
+library (dropped from the "already dealt" list, so a later game can use it); strikes reset; the round keeps
+its double/final status (rounds 3 and 5 double, 5 final); blocked while the round has answers (works again
+after undo); works on the final round; persists across reload. Live: players see the new question, and the
+face-off restarts with the question hidden.
 """
 from playwright.sync_api import sync_playwright
 import json, os, pathlib, socket, subprocess, time, urllib.request
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 URL = os.environ.get('DESI_FEUD_URL') or (ROOT / 'desi-feud.html').as_uri()
-FAM = json.loads((ROOT / 'tests' / 'fixtures' / 'desi-feud-family-v2.json').read_text(encoding='utf-8'))['rounds']
-QS = [r['q'] for r in FAM]
+LIB = {p['id']: p for p in json.loads((ROOT / 'tests' / 'fixtures' / 'desi-feud-library-top5.json').read_text(encoding='utf-8'))['packs']}
+BYQ = {r['q']: r for s in ('family-v2', 'family-2') for r in LIB[s]['rounds']}   # Family category
+QS = set(BYQ)
 fails = []
 def check(name, cond, extra=''):
     print(('PASS ' if cond else 'FAIL ') + name + (('  ' + str(extra)) if extra != '' else ''))
@@ -22,24 +25,26 @@ with sync_playwright() as p:
     errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.goto(URL); pg.evaluate('localStorage.clear()'); pg.reload()
-    state = lambda: json.loads(pg.evaluate("localStorage.getItem('desi-feud-v1')"))
+    state = lambda: json.loads(pg.evaluate("localStorage.getItem('desi-feud-v1')") or 'null')
     q = lambda: pg.text_content('#question')
     sc = lambda: (int(pg.text_content('#tile-masala .tscore')), int(pg.text_content('#tile-tadka .tscore')))
     def dock(a): pg.wait_for_timeout(700); pg.click(f'#dockInner [data-action="{a}"]')
     def walk():
-        """All 15 questions in round order, then return to where we were."""
-        r0 = state()['r']
-        for _ in range(15):
+        """The game's 5 questions in round order, then return to where we were."""
+        r0 = (state() or {'r': 0})['r']
+        for _ in range(5):
             if pg.is_enabled('#c-prev'): pg.click('#c-prev')
         out = []
-        for r in range(15):
+        for r in range(5):
             out.append(q())
-            if r < 14: pg.click('#c-next')
-        for _ in range(14 - r0): pg.click('#c-prev')
+            if r < 4: pg.click('#c-next')
+        for _ in range(4 - r0): pg.click('#c-prev')
         return out
+    qid = lambda text: BYQ[text]['id']
 
     # ---------- round 1 ----------
     check('skip button shown and enabled on a fresh round', pg.is_visible('#c-skip') and pg.is_enabled('#c-skip'))
+    game0 = walk()
     dock('strike')
     q1 = q()
     pg.click('#c-skip')
@@ -48,13 +53,13 @@ with sync_playwright() as p:
     check('“Keep it” leaves the question alone', q() == q1 and pg.is_hidden('#skipModal'))
     pg.click('#c-skip'); pg.click('#skipYes')
     q1b = q()
-    check('skip gives round 1 a different question from the same pack', q1b != q1 and q1b in QS, q1b)
+    check('skip gives round 1 a new Family question that wasn’t in this game', q1b != q1 and q1b in QS and q1b not in game0, q1b)
     check('still round 1', 'ROUND 1' in pg.text_content('#rnum'))
     check('skip resets strikes', pg.eval_on_selector_all('#strikes .x.on', 'e => e.length') == 0)
-    order = walk()
-    check('all 15 questions still in the game, none repeated', sorted(order) == sorted(QS))
-    k = order.index(q1)
-    check('skipped question moved to a later round', k > 0, k + 1)
+    g = walk()
+    check('game still has 5 different questions; only round 1 changed', len(set(g)) == 5 and g[1:] == game0[1:] and g[0] == q1b, g)
+    seen = state()['seen']['family-v2']
+    check('skipped question goes back into the library; new one is marked dealt', qid(q1) not in seen and qid(q1b) in seen)
 
     # ---------- blocked while the round has answers ----------
     pg.click('#answers [data-i="0"]')
@@ -63,27 +68,27 @@ with sync_playwright() as p:
     check('skip enabled again after undo', pg.is_enabled('#c-skip'))
 
     # ---------- double round keeps ×2 ----------
-    for _ in range(3): pg.click('#c-next')
-    q4 = q()
+    for _ in range(2): pg.click('#c-next')
+    q3 = q()
     pg.click('#c-skip'); pg.click('#skipYes')
-    q4b = q()
+    q3b = q()
     base = int(pg.text_content('#answers [data-i="0"] .pmul').split('×')[0])
-    check('round 4 stays a DOUBLE round after a skip', 'DOUBLE' in pg.text_content('#badge') and q4b != q4)
+    check('round 3 stays a DOUBLE round after a skip', 'DOUBLE' in pg.text_content('#badge') and q3b != q3)
     before = sum(sc()); pg.click('#answers [data-i="0"]')
-    check('new round 4 question scores ×2', sum(sc()) - before == base * 2, (base, sum(sc()) - before))
-    want = next(r for r in FAM if r['q'] == q4b)['a'][0]
-    check('new question shows its own answers', want[0] in pg.text_content('#answers [data-i="0"]') and base == want[1])
+    check('new round 3 question scores ×2', sum(sc()) - before == base * 2, (base, sum(sc()) - before))
+    want = BYQ[q3b]['a'][0]
+    check('new question shows its own 5 answers', want[0] in pg.text_content('#answers [data-i="0"]') and base == want[1] and pg.eval_on_selector_all('#answers .ans', 'e => e.length') == 5)
 
     # ---------- persistence ----------
     pg.reload()
-    check('skip survives reload', q() == q4b and sorted(walk()) == sorted(QS))
+    g = walk()
+    check('skip survives reload', q() == q3b and len(set(g)) == 5 and g[0] == q1b and g[2] == q3b)
 
-    # ---------- final round: only earlier unplayed rounds left ----------
-    for _ in range(11): pg.click('#c-next')
-    check('final round reached', 'FINAL' in pg.text_content('#badge'))
-    played = {e['r'] for e in state()['ledger']}
-    can = any(r not in played and r != 14 for r in range(15))
-    check('final round: skip only if an unplayed round is left to swap with', pg.is_enabled('#c-skip') == can, (sorted(played), can))
+    # ---------- final round: the library still has questions to swap in ----------
+    for _ in range(2): pg.click('#c-next')
+    check('final round reached (FINAL + DOUBLE)', 'FINAL' in pg.text_content('#badge') and 'DOUBLE' in pg.text_content('#badge'))
+    q5 = q(); pg.click('#c-skip'); pg.click('#skipYes')
+    check('skip works on the final round and keeps FINAL + DOUBLE', q() != q5 and q() in QS and 'FINAL' in pg.text_content('#badge') and 'DOUBLE' in pg.text_content('#badge'))
     check('no JS errors (offline)', not errs, errs)
 
     # ---------- live: players get the new question, face-off restarts ----------

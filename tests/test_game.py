@@ -2,12 +2,15 @@ from playwright.sync_api import sync_playwright
 import json, os, pathlib
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 URL = os.environ.get('DESI_FEUD_URL') or (ROOT / 'desi-feud.html').as_uri()
-# Expected questions and points come from the default Family pack data (first game = pack order).
-R = json.loads((ROOT / 'tests' / 'fixtures' / 'desi-feud-family-v2.json').read_text(encoding='utf-8'))['rounds']
+# Expected questions and points come from the library's default Family set: the first game in a category
+# plays its first set's first 5 questions in order. A game is 5 rounds; rounds 3 and 5 are double.
+LIB = json.loads((ROOT / 'tests' / 'fixtures' / 'desi-feud-library-top5.json').read_text(encoding='utf-8'))
+R = next(p for p in LIB['packs'] if p['id'] == 'family-v2')['rounds'][:5]
+N_ANS = 5
 def A(r, i): return R[r]['a'][i][0]      # answer text, round r (0-based), answer i
 def P(r, i): return R[r]['a'][i][1]      # base points
 P00, P01, P02 = P(0, 0), P(0, 1), P(0, 2)
-D0, D6 = P(3, 0), P(3, 6)                # round 4 (double): first and last answers
+D0, DL = P(2, 0), P(2, N_ANS - 1)       # round 3 (double): first and last answers
 fails = []
 def check(name, cond, extra=''):
     print(('PASS ' if cond else 'FAIL ') + name + (('  ' + str(extra)) if extra else ''))
@@ -37,7 +40,7 @@ with sync_playwright() as p:
     check('initial scores 0-0', sc() == (0,0))
     check('round 1 question', pg.text_content('#question') == R[0]['q'], pg.text_content('#question'))
     check('masala active at start', active() == 'masala')
-    check('all 7 answers visible with points', pg.eval_on_selector_all('#answers .ans', 'e=>e.length') == 7 and pg.text_content('#answers [data-i="0"] .pval') == str(P00))
+    check(f'all {N_ANS} answers visible with points', pg.eval_on_selector_all('#answers .ans', 'e=>e.length') == N_ANS and pg.text_content('#answers [data-i="0"] .pval') == str(P00))
 
     # 2 Award + no double score
     ans(0); check(f'award {A(0,0)} {P00} to masala', sc() == (P00,0), sc())
@@ -93,16 +96,16 @@ with sync_playwright() as p:
     pg.click('#tile-tadka'); check('tap tile -> tadka', active() == 'tadka')
     check('undo disabled when round has nothing (cannot touch previous round)', not pg.is_enabled('#c-undo') and sc() == (0,P00))
 
-    # 8 Double points round 4
-    ctl('#c-next'); ctl('#c-next')
-    check('round 4 double badge', 'DOUBLE POINT ROUND' in pg.text_content('#badge') and pg.is_visible('#badge'))
+    # 8 Double points round 3
+    ctl('#c-next')
+    check('round 3 double badge', 'DOUBLE POINT ROUND' in pg.text_content('#badge') and pg.is_visible('#badge'))
     check(f'double row shows {D0} × 2 = {D0*2}', f'{D0} × 2' in pg.text_content('#answers [data-i="0"] .pmul') and pg.text_content('#answers [data-i="0"] .pval') == str(D0*2))
     a0 = active()
     ans(0)
     exp = (0, P00 + D0*2) if a0 == 'tadka' else (D0*2, P00)
-    check(f'{A(3,0)} adds {D0*2} on double round', sc() == exp, (a0, sc()))
-    ans(6); exp2 = (exp[0], exp[1]+D6*2) if a0=='tadka' else (exp[0]+D6*2, exp[1])
-    check(f'{A(3,6)} adds {D6*2} ({D6}x2)', sc() == exp2, sc())
+    check(f'{A(2,0)} adds {D0*2} on double round', sc() == exp, (a0, sc()))
+    ans(N_ANS - 1); exp2 = (exp[0], exp[1]+DL*2) if a0=='tadka' else (exp[0]+DL*2, exp[1])
+    check(f'{A(2,N_ANS-1)} adds {DL*2} ({DL}x2)', sc() == exp2, sc())
 
     # 9 Manual adjust
     before = sc()
@@ -113,16 +116,16 @@ with sync_playwright() as p:
     ctl('#c-undo'); check('undo manual adjustment', sc() == (before[0]+20, before[1]))
     ctl('#c-plus'); pg.click('#adjModal [data-action="closeModal"]'); check('cancel adjust no change', sc() == (before[0]+20, before[1]) and not pg.is_visible('#adjModal'))
 
-    # 10 Clear board round 5
+    # 10 Clear board round 4 (all 5 answers)
     ctl('#c-next')
-    for i in range(7): ans(i)
+    for i in range(N_ANS): ans(i)
     check('board cleared banner', 'BOARD CLEARED' in banner())
     check('dock shows NEXT after clear', pg.is_visible('#dockInner [data-action="next"]'))
 
     # 11 Notes persist per round
     pg.click('#notes summary'); pg.fill('#notesText', 'Aunty argued about AC'); 
-    ctl('#c-prev'); check('notes empty on round 4', pg.input_value('#notesText') == '')
-    ctl('#c-next'); check('notes restored on round 5', pg.input_value('#notesText') == 'Aunty argued about AC')
+    ctl('#c-prev'); check('notes empty on round 3', pg.input_value('#notesText') == '')
+    ctl('#c-next'); check('notes restored on round 4', pg.input_value('#notesText') == 'Aunty argued about AC')
 
     # 12 Persistence across reload
     s_before = sc(); r_before = pg.text_content('#rnum')
@@ -130,8 +133,8 @@ with sync_playwright() as p:
     check('state persists after reload', sc() == s_before and pg.text_content('#rnum') == r_before and found(0))
 
     # 13 Go to final
-    for _ in range(10): ctl('#c-next')
-    check('round 15 final badge', 'FINAL ROUND' in pg.text_content('#badge') and pg.text_content('#question') == R[14]['q'])
+    ctl('#c-next')
+    check('round 5 final badge (also double)', 'FINAL ROUND' in pg.text_content('#badge') and 'DOUBLE' in pg.text_content('#badge') and pg.text_content('#question') == R[4]['q'])
     check('next label is FINAL RESULTS', 'FINAL RESULTS' in pg.text_content('#c-next'))
     ctl('#c-next')
     check('final screen visible', pg.is_visible('#final'))
@@ -148,7 +151,7 @@ with sync_playwright() as p:
     check('restart resets everything', sc() == (0,0) and 'ROUND 1' in pg.text_content('#rnum') and not found(0))
 
     # 15 Tie + play again
-    for _ in range(15): ctl('#c-next')
+    for _ in range(5): ctl('#c-next')
     check('tie announced', pg.text_content('#winner') == 'IT’S A TIE!')
     # tadka win
     pg.click('#final [data-action="finalBack"]'); ctl('#c-plus'); pg.click('#adjModal [data-team="tadka"]'); pg.click('#adjApply'); ctl('#c-next')

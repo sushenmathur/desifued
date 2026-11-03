@@ -401,12 +401,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
     <ol class="rl-list">
       <li><span class="rl-ic" aria-hidden="true">👥</span><div><b>Two teams</b><p>Enter your name and you’re placed in TEAM MASALA or TEAM TADKA. The host keeps the teams even.</p></div></li>
       <li><span class="rl-ic" aria-hidden="true">⚡</span><div><b>Face-off</b><p>Each round, both teams nominate one player for the face-off. When the host switches the buzzer on, only those two can buzz – the first to buzz wins the round for their team.</p></div></li>
-      <li><span class="rl-ic" aria-hidden="true">📋</span><div><b>Guess the survey</b><p>The playing team calls out answers to the host. Seven answers are hidden on the board – the more popular the answer, the more points. Right answers flip over on everyone’s phone and the points go straight to your team.</p></div></li>
+      <li><span class="rl-ic" aria-hidden="true">📋</span><div><b>Guess the survey</b><p>The playing team calls out answers to the host. Five answers are hidden on the board – the more popular the answer, the more points. Right answers flip over on everyone’s phone and the points go straight to your team.</p></div></li>
       <li><span class="rl-ic" aria-hidden="true">❌</span><div><b>Strikes</b><p>A wrong answer is a strike. <span id="rlStrikes">Three strikes</span> and the other team gets a chance to steal.</p></div></li>
       <li><span class="rl-ic" aria-hidden="true">🎯</span><div><b>Steal</b><p>The other team huddles and gives ONE answer. If it’s on the board, they steal every point the first team won that round, plus that answer. If not, the first team keeps its points.</p></div></li>
-      <li><span class="rl-ic" aria-hidden="true">🎉</span><div><b>Clear the board</b><p>Find all seven answers before you run out of strikes and you keep the lot.</p></div></li>
-      <li><span class="rl-ic" aria-hidden="true">🔥</span><div><b>Double rounds</b><p>Rounds 4, 8 and 12 are worth double points.</p></div></li>
-      <li><span class="rl-ic" aria-hidden="true">🏆</span><div><b>Final round</b><p>Round 15 is the last. The team with the most points is crowned DESI FEUD Champions!</p></div></li>
+      <li><span class="rl-ic" aria-hidden="true">🎉</span><div><b>Clear the board</b><p>Find all five answers before you run out of strikes and you keep the lot.</p></div></li>
+      <li><span class="rl-ic" aria-hidden="true">🔥</span><div><b>Double rounds</b><p>Rounds 3 and 5 are worth double points.</p></div></li>
+      <li><span class="rl-ic" aria-hidden="true">🏆</span><div><b>Final round</b><p>Each game is 5 rounds, and Round 5 is the double-points final. The team with the most points is crowned DESI FEUD Champions!</p></div></li>
     </ol>
     <p class="rl-note">Take turns answering within your team. The host’s call is final.</p>
     <button class="rl-ok" type="button" data-rules="close">Got it! 🪔</button>
@@ -800,8 +800,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
     // Question
     $('#rnum').innerHTML = 'ROUND ' + (P.r + 1) + ' <small>of ' + P.total + '</small>';
     const badge = $('#badge');
-    if (P.x > 1) { badge.hidden = false; badge.className = 'badge double'; badge.textContent = '🔥 DOUBLE POINT ROUND 🔥'; }
-    else if (P.fin) { badge.hidden = false; badge.className = 'badge fin'; badge.textContent = '🏆 FINAL ROUND'; }
+    if (P.fin) { badge.hidden = false; badge.className = 'badge fin'; badge.textContent = P.x > 1 ? '🏆 FINAL ROUND · 🔥 DOUBLE POINTS' : '🏆 FINAL ROUND'; }
+    else if (P.x > 1) { badge.hidden = false; badge.className = 'badge double'; badge.textContent = '🔥 DOUBLE POINT ROUND 🔥'; }
     else badge.hidden = true;
     $('#qcard').classList.toggle('double', P.x > 1);
     $('#question').textContent = P.qHidden ? '🤫 The question appears when the host switches on the face-off buzzer…' : P.q;

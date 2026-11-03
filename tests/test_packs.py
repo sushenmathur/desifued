@@ -14,12 +14,14 @@ def check(name, cond, extra=''):
     print(('PASS ' if cond else 'FAIL ') + name + (('  ' + str(extra)) if extra != '' else ''))
     if not cond: fails.append(name)
 
-def pack(f): return json.loads((ROOT / 'tests' / 'fixtures' / f).read_text(encoding='utf-8'))
-FAM, KIDS = pack('desi-feud-family-v2.json'), pack('desi-feud-kids-au.json')
-FAM_Q, KIDS_Q = {r['q'] for r in FAM['rounds']}, {r['q'] for r in KIDS['rounds']}
+LIB = {p['id']: p for p in json.loads((ROOT / 'tests' / 'fixtures' / 'desi-feud-library-top5.json').read_text(encoding='utf-8'))['packs']}
+cat_q = lambda *ids: {r['q'] for i in ids for r in LIB[i]['rounds']}   # a category = both of its 15-question sets
+FAM, KIDS = LIB['family-v2'], LIB['kids-au']                          # first set of each category (first-game order)
+FAM_Q, KIDS_Q = cat_q('family-v2', 'family-2'), cat_q('kids-au', 'kids-au-2')
 OLD_ORIGINAL_Q = 'Name something Indians take overseas when travelling.'   # removed set: must never appear
-AD_PACK = json.loads((ROOT / 'tests' / 'fixtures' / 'desi-feud-after-dark.json').read_text(encoding='utf-8'))
-AD_Q = {r['q'] for r in AD_PACK['rounds']}
+AD_PACK = LIB['after-dark']
+AD_Q = cat_q('after-dark', 'after-dark-2')
+BYQ = {r['q']: r for p in LIB.values() for r in p['rounds']}
 
 with sync_playwright() as p:
     b = p.chromium.launch()
@@ -67,7 +69,7 @@ with sync_playwright() as p:
     pg.click('#packPick [data-pack="after-dark"]')
     st = state()
     check('After Dark chosen: pack id stored in state', st and st['pack'] == 'after-dark', st and st.get('pack'))
-    check('save version is 8', st and st['v'] == 8, st and st.get('v'))
+    check('save version is 9', st and st['v'] == 9, st and st.get('v'))
     check('switching pack starts a fresh game (0–0, round 1, no ledger)', sc() == (0, 0) and 'ROUND 1' in pg.text_content('#rnum') and st['ledger'] == [] and st['r'] == 0)
     check('After Dark question on round 1', pg.text_content('#question') in AD_Q, pg.text_content('#question'))
     check('18+ tag shown in header', pg.is_visible('#pkTag') and pg.text_content('#pkTag') == '18+')
@@ -75,10 +77,10 @@ with sync_playwright() as p:
     check('picker closes after choosing', pg.is_hidden('#packPick'))
 
     # ---------- After Dark double round: first answer ×2 ----------
-    for _ in range(3): pg.click('#c-next')
-    check('round 4 is a DOUBLE round in After Dark', 'DOUBLE' in pg.text_content('#badge'))
+    for _ in range(2): pg.click('#c-next')
+    check('round 3 is a DOUBLE round in After Dark', 'DOUBLE' in pg.text_content('#badge'))
     q4 = pg.text_content('#question')
-    rd = next(r for r in AD_PACK['rounds'] if r['q'] == q4)
+    rd = BYQ[q4]
     first_text, first_pts = rd['a'][0]
     check('double row shows base × 2 = doubled', pg.text_content('#answers [data-i="0"] .pmul').strip() == f'{first_pts} × 2 =' and pg.text_content('#answers [data-i="0"] .pval') == str(first_pts * 2))
     before = sum(sc()); pg.click('#answers [data-i="0"]')
@@ -91,8 +93,8 @@ with sync_playwright() as p:
     check('picker stays hidden mid-game after reload', pg.is_hidden('#packPick'))
 
     # ---------- final round + PLAY AGAIN ----------
-    for _ in range(11): pg.click('#c-next')
-    check('round 15 is the FINAL round in After Dark', 'FINAL' in pg.text_content('#badge'))
+    for _ in range(2): pg.click('#c-next')
+    check('round 5 is the FINAL (and double) round in After Dark', 'FINAL' in pg.text_content('#badge') and 'DOUBLE' in pg.text_content('#badge'))
     pg.click('#c-next')
     check('final screen shows', pg.is_visible('#final'))
     pg.click('#final [data-action="playAgain"]')
@@ -104,9 +106,9 @@ with sync_playwright() as p:
     check('back to Family: Family question', pg.text_content('#question') in FAM_Q)
 
     # ---------- old saves don't load ----------
-    st = state(); st['v'] = 5; st['pack'] = 'after-dark'; st['ledger'] = [{'type': 'adjust', 'r': 0, 'team': 'masala', 'pts': 77}]
+    st = state(); st['v'] = 8; st['pack'] = 'after-dark'; st['ledger'] = [{'type': 'adjust', 'r': 0, 'team': 'masala', 'pts': 77}]
     pg.evaluate("s => localStorage.setItem('desi-feud-v1', s)", json.dumps(st)); pg.reload()
-    check('v5 save is not loaded (fresh Family game, picker shown)', sc() == (0, 0) and pg.is_visible('#packPick') and pressed('family-v2'))
+    check('v8 save (7-answer era) is not loaded (fresh Family game, picker shown)', sc() == (0, 0) and pg.is_visible('#packPick') and pressed('family-v2'))
 
     # ---------- layout at 320 px with the picker and tag ----------
     pg.set_viewport_size({'width': 320, 'height': 568})

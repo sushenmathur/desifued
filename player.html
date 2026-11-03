@@ -16,6 +16,10 @@
   --saffron:#ff8f1f;--saffron2:#ff6a00;--gold:#f5c542;--gold2:#ffe08a;
   --green:#22c06a;--green-bg:#0b5631;--green-bg2:#10703f;
   --red:#ff3b3b;--pink:#ff4fa3;--pink2:#d4157a;--ink:#1d0e00;
+  --cream:#fff6d6;--danger-text:#ff9a9a;--placeholder:#6f7aa8;
+  --ff-blue1:#4cc3ff;--ff-blue2:#1a63d6;--ff-blue3:#0a2a78;--ff-gold1:#fff7c2;--ff-gold2:#ffd84a;--ff-gold3:#f5a300;--ff-gold4:#d46a00;--ff-edge:#5a2200;
+  --serif:"Georgia","Times New Roman","Liberation Serif","DejaVu Serif",serif;
+  --bg-rgb:6,11,36;--card-rgb:15,26,72;--card2-rgb:22,35,92;--saffron-rgb:255,143,31;--gold-rgb:245,197,66;--gold2-rgb:255,224,138;--pink-rgb:255,79,163;
   --display:"Avenir Next Condensed","AvenirNextCondensed-Heavy","Futura","Roboto Condensed","Arial Narrow",system-ui,sans-serif;
   --body:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   color-scheme:dark;box-sizing:border-box;
@@ -49,7 +53,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 /* ---------- Join (landing) ---------- */
 .join{min-height:calc(100vh - 40px);min-height:calc(100dvh - 40px);display:flex;flex-direction:column;justify-content:center;gap:18px;padding:24px 4px}
 .join .logo{justify-content:center;font-size:clamp(40px,13vw,58px)}
-.join .tagline{margin:-8px 0 0;text-align:center;color:var(--muted);font-style:italic;font-size:15px}
 .jcard{border-radius:22px;border:1px solid var(--line-strong);background:linear-gradient(180deg,var(--card2),var(--card));padding:18px 16px}
 .jcard h2{margin:0 0 4px;font-family:var(--display);font-weight:800;font-size:24px;color:var(--gold)}
 .jcard p{margin:0 0 14px;color:var(--muted);font-size:14px;line-height:1.4}
@@ -59,9 +62,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .jbtn{display:block;width:100%;margin-top:12px;min-height:62px;border-radius:18px;border:0;background:linear-gradient(180deg,#ffa53d,var(--saffron2));color:var(--ink);font-family:var(--display);font-weight:800;font-size:24px;letter-spacing:.04em}
 .jbtn:disabled{opacity:.5}
 .jerr{margin:10px 0 0;color:#ff9a9a;font-weight:700;font-size:14px;min-height:1em}
-.jteams{display:flex;justify-content:center;gap:10px;font-family:var(--display);font-weight:800;font-size:15px;letter-spacing:.05em}
-.jteams span{padding:6px 12px;border-radius:999px;border:1.5px solid}
-.jteams .m{color:#ffb066;border-color:var(--saffron)}.jteams .t{color:#ff8cc4;border-color:var(--pink)}
 
 /* ---------- Game ---------- */
 .top{display:flex;align-items:center;gap:8px;padding:8px 0}
@@ -188,24 +188,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 /* ---------- Festive landing: classes namespaced .fw-* ---------- */
 .fw-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 #joinView{position:relative;z-index:1}
-.fw-hero{margin:0;display:flex;flex-direction:column;align-items:center;text-align:center;line-height:1}
-.fw-welcome{font-family:var(--display);font-style:italic;font-weight:800;font-size:clamp(22px,7vw,32px);letter-spacing:.04em;color:#fff;text-shadow:0 2px 14px rgba(255,143,31,.65);animation:fwRise .7s ease-out both}
-.fw-owner{margin-top:10px;font-family:var(--display);font-weight:800;font-size:clamp(15px,4.6vw,20px);letter-spacing:.32em;padding-left:.32em;color:var(--gold2);animation:fwRise .7s .12s ease-out both}
-.fw-title{display:block;margin-top:2px;font-family:var(--display);font-weight:800;font-style:italic;font-size:clamp(58px,19.5vw,96px);line-height:.95;letter-spacing:-.01em;padding:0 .08em;
-  background:linear-gradient(100deg,#fff6d6 0%,var(--gold) 30%,var(--saffron) 50%,var(--gold) 70%,#fff6d6 100%);background-size:220% 100%;
-  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
-  filter:drop-shadow(0 4px 0 #7a2e00) drop-shadow(0 0 22px rgba(255,143,31,.55));
-  animation:fwRise .8s .24s ease-out both,fwShine 3.2s 1s linear infinite}
-.fw-flags{margin-top:12px;font-size:24px;letter-spacing:.35em;padding-left:.35em;animation:fwRise .7s .36s ease-out both}
-.fw-flags span{display:inline-block;animation:fwBob 1.8s ease-in-out infinite}
-.fw-flags span:nth-child(2){animation-delay:.3s}.fw-flags span:nth-child(3){animation-delay:.6s}
-.join .tagline{margin:0;font-size:16px;color:#dfe4ff}
-.join .jcard{background:linear-gradient(180deg,rgba(22,35,92,.88),rgba(15,26,72,.92));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 18px 50px -18px rgba(0,0,0,.8)}
-.join .jbtn{box-shadow:0 10px 30px -10px rgba(255,120,20,.9)}
-@keyframes fwRise{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
-@keyframes fwShine{from{background-position:110% 0}to{background-position:-110% 0}}
-@keyframes fwBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-@media (max-height:700px){.join{gap:14px;padding-top:14px}.fw-title{font-size:clamp(52px,17vw,80px)}.fw-flags{margin-top:6px}}
 .rl-link{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line-strong);background:rgba(15,26,72,.7);color:var(--gold2);font-weight:800;font-size:14px}
 .rl-link:active{background:var(--card2)}
 .rl-row{display:flex;justify-content:center}
@@ -225,6 +207,88 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .rl-note{margin:12px 2px 2px;color:var(--muted);font-size:13px;line-height:1.4;text-align:center}
 .rl-ok{display:block;width:100%;margin-top:12px;min-height:54px;border-radius:16px;border:0;background:linear-gradient(180deg,#ffa53d,var(--saffron2));color:var(--ink);font-family:var(--display);font-weight:800;font-size:20px;letter-spacing:.04em}
 @keyframes rlUp{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+/* ---------- Landing: festive game-show design (DESIGN.md). Classes .lp-* / .fw-*; colours via tokens only ---------- */
+.join.lp{position:relative;max-width:480px;margin:0 auto;gap:16px;overflow-x:hidden;overflow-x:clip} /* team cards slide in from off-screen: never widen the page */
+.lp-aurora{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.lp-aurora::before,.lp-aurora::after{content:"";position:absolute;width:90vmax;height:90vmax;border-radius:50%;opacity:.55}
+.lp-aurora::before{left:-45vmax;top:-40vmax;background:radial-gradient(closest-side,rgba(var(--saffron-rgb),.38),rgba(var(--saffron-rgb),0));animation:lpDrift 14s ease-in-out infinite alternate}
+.lp-aurora::after{right:-50vmax;bottom:-45vmax;background:radial-gradient(closest-side,rgba(var(--pink-rgb),.30),rgba(var(--pink-rgb),0));animation:lpDrift 17s ease-in-out infinite alternate-reverse}
+/* marquee of chasing bulbs around the title */
+.lp-marquee{position:relative;display:flex;flex-direction:column;align-items:center;padding-top:6px}
+/* Family Feud-style title: blue oval, gold rim, chasing bulbs just inside the rim */
+.lp-oval{position:relative;display:flex;flex-direction:column;align-items:center;margin-top:8px;padding:24px 42px 26px;border-radius:50%;border:6px solid transparent;
+  background:radial-gradient(ellipse at 50% 30%,var(--ff-blue1) 0%,var(--ff-blue2) 50%,var(--ff-blue3) 100%) padding-box,
+             linear-gradient(180deg,var(--ff-gold1),var(--ff-gold3) 50%,var(--ff-gold4)) border-box;
+  box-shadow:0 0 0 3px var(--ff-edge),0 14px 34px -10px rgba(0,0,0,.75),inset 0 -10px 24px rgba(0,0,0,.35);animation:lpRise .6s .1s ease-out both}
+.lp-oval::before,.lp-oval::after{content:"";position:absolute;inset:4px;border-radius:50%;pointer-events:none}
+.lp-oval::before{border:3px dotted var(--ff-gold1);animation:lpBulbA 1.1s steps(1) infinite}
+.lp-oval::after{inset:5px;border:3px dotted var(--ff-gold3);animation:lpBulbB 1.1s steps(1) infinite}
+.fw-hero{margin:0;display:flex;flex-direction:column;align-items:center;text-align:center;line-height:1}
+.fw-welcome{font-family:var(--display);font-style:italic;font-weight:800;font-size:clamp(22px,7vw,32px);letter-spacing:.04em;color:var(--text);animation:lpRise .6s ease-out both}
+.fw-owner{position:relative;z-index:1;font-family:var(--serif);font-weight:900;font-size:clamp(20px,6.4vw,28px);letter-spacing:.2em;padding-left:.2em;color:var(--ff-gold1);text-shadow:0 2px 0 var(--ff-edge),0 0 10px rgba(0,0,0,.45);animation:lpRise .6s .2s ease-out both}
+.fw-title{position:relative;z-index:1;display:block;margin-top:2px;font-family:var(--serif);font-weight:900;font-size:clamp(50px,15.5vw,80px);line-height:.92;letter-spacing:0;filter:drop-shadow(0 .05em 0 var(--ff-edge)) drop-shadow(0 .1em .08em rgba(0,0,0,.55))}
+.lp-w{display:block;white-space:nowrap;text-align:center}
+.lp-l{display:inline-block;padding:0 .02em;
+  background-image:linear-gradient(100deg,transparent 35%,rgba(var(--gold2-rgb),.95) 50%,transparent 65%),linear-gradient(180deg,var(--ff-gold1) 0%,var(--ff-gold2) 38%,var(--ff-gold3) 72%,var(--ff-gold4) 100%);
+  -webkit-text-stroke:.035em var(--ff-edge);translate:0 var(--y,0);rotate:var(--r,0deg);
+  background-size:300% 100%,100% 100%;background-repeat:no-repeat;background-position:150% 0,0 0;
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+  animation:lpDrop .55s calc(.2s + var(--i) * 40ms) cubic-bezier(.2,1.6,.4,1) both,lpShine 3.4s calc(1.6s + var(--i) * 60ms) linear infinite}
+.lp-cap{font-size:1.2em}
+.lp-diya{position:relative;z-index:2;display:block;margin:-20px auto 0;width:48px;height:48px;border:2px solid var(--ff-gold3);border-radius:50%;background:var(--card);font-size:28px;line-height:48px;animation:lpRise .6s .4s ease-out both}
+.lp-diya:hover{background:var(--card2)}
+.lp-diya:active{transform:scale(.92)}
+.lp-diya.lit{animation:lpFlicker .9s ease-out}
+/* MASALA ⚡ TADKA */
+.lp-vs{display:flex;align-items:center;justify-content:center;gap:8px}
+.lp-team{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;font-family:var(--display);font-weight:800;font-size:17px;letter-spacing:.06em;background:rgba(var(--card-rgb),.75);box-shadow:0 0 0 1.5px currentColor}
+.lp-masala{color:var(--saffron);animation:lpInL .5s .7s cubic-bezier(.3,1.4,.5,1) both}
+.lp-tadka{color:var(--pink);animation:lpInR .5s .7s cubic-bezier(.3,1.4,.5,1) both}
+.lp-ic{width:20px;height:20px;flex:none}
+.lp-vs-badge{position:relative;display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:50%;background:linear-gradient(180deg,var(--gold2),var(--gold));color:var(--ink);font-family:var(--display);font-weight:800;font-size:16px;letter-spacing:.02em;animation:lpPop .45s 1.05s cubic-bezier(.2,1.8,.4,1) both}
+.lp-vs-badge::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:2px solid var(--gold2);opacity:0;animation:lpRing .7s 1.1s ease-out both}
+/* typewriter tagline */
+.join.lp .tagline{margin:0;min-height:1.4em;text-align:center;font-size:16px;font-style:italic;color:var(--text)}
+.lp-type.typing::after{content:"▍";color:var(--gold);animation:lpCaret .8s steps(1) infinite}
+/* join card with spotlight border */
+.join.lp .jcard{--mx:50%;--my:0%;border:1.5px solid transparent;
+  background:linear-gradient(180deg,rgba(var(--card2-rgb),.9),rgba(var(--card-rgb),.94)) padding-box,
+             radial-gradient(200px circle at var(--mx) var(--my),rgba(var(--gold-rgb),.95),rgba(var(--gold-rgb),.25) 70%) border-box;
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 18px 50px -18px rgba(0,0,0,.8);animation:lpRise .6s 1.1s ease-out both;transition:box-shadow .2s}
+.join.lp .jcard:focus-within{box-shadow:0 0 0 2px rgba(var(--gold-rgb),.6),0 18px 50px -18px rgba(0,0,0,.8)}
+.join.lp .jcard h2{font-size:26px;letter-spacing:.01em;animation:lpWipe .7s 1.2s ease-out both}
+.join.lp .jname::placeholder{color:var(--placeholder)}
+.join.lp .jname:hover{border-color:var(--gold)}
+.join.lp .jname:focus{border-color:var(--gold)}
+.join.lp .jname.lp-bad{border-color:var(--danger-text);animation:nudge .35s}
+.join.lp .jbtn{background:linear-gradient(180deg,var(--gold2) -40%,var(--saffron) 45%,var(--saffron2));color:var(--ink);box-shadow:0 10px 30px -10px rgba(var(--saffron-rgb),.9),inset 0 1px 0 rgba(255,255,255,.45);transition:transform .08s,filter .15s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 12px}
+.join.lp .jbtn:hover{filter:brightness(1.06)}
+.join.lp .jbtn:active:not(:disabled){transform:translateY(2px) scale(.99);filter:brightness(.92)}
+.join.lp .jbtn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.join.lp .jerr{color:var(--danger-text)}
+.join.lp .rl-link:hover{background:var(--card2)}
+@keyframes lpRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes lpDrop{0%{opacity:0;transform:translateY(-70%) rotate(-8deg) scale(.8)}100%{opacity:1;transform:none}}
+@keyframes lpShine{0%{background-position:150% 0,0 0}35%,100%{background-position:-50% 0,0 0}}
+@keyframes lpBulbA{0%{opacity:1}50%{opacity:.25}}
+@keyframes lpBulbB{0%{opacity:.25}50%{opacity:1}}
+@keyframes lpInL{from{opacity:0;transform:translateX(-60vw)}to{opacity:1;transform:none}}
+@keyframes lpInR{from{opacity:0;transform:translateX(60vw)}to{opacity:1;transform:none}}
+@keyframes lpPop{from{opacity:0;transform:scale(.2) rotate(-30deg)}to{opacity:1;transform:none}}
+@keyframes lpRing{0%{opacity:.9;transform:scale(.6)}100%{opacity:0;transform:scale(1.5)}}
+@keyframes lpWipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes lpCaret{50%{opacity:0}}
+@keyframes lpFlicker{0%,100%{transform:scale(1)}20%{transform:scale(1.25) rotate(-8deg)}45%{transform:scale(.95) rotate(6deg)}70%{transform:scale(1.1)}}
+@keyframes lpDrift{from{transform:translate(0,0)}to{transform:translate(8vmax,6vmax)}}
+@media (max-height:700px){
+  .join.lp{gap:12px;padding-top:12px}
+  .fw-title{font-size:clamp(44px,13.5vw,66px)}
+  .lp-oval{padding:18px 36px 20px}
+  .lp-diya{width:44px;height:44px;line-height:44px;font-size:24px}
+  .join.lp .lp-desc{display:none}
+}
+/* reduced motion: final state at once (delays would otherwise keep elements hidden) */
+@media (prefers-reduced-motion:reduce){.lp-aurora::before,.lp-aurora::after,.lp-oval,.lp-oval::before,.lp-oval::after,.lp-l,.fw-welcome,.fw-owner,.lp-diya,.lp-team,.lp-vs-badge,.lp-vs-badge::after,.join.lp .jcard,.join.lp .jcard h2{animation:none}}
 @keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.035)}100%{transform:scale(1)}}
 @keyframes nudge{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 @keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.14)}100%{transform:scale(1)}}
@@ -257,18 +321,27 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 <canvas class="fw-canvas" id="fw" aria-hidden="true"></canvas>
 <main class="wrap" id="joinView">
   <div class="toran" aria-hidden="true"></div>
-  <section class="join">
-    <h1 class="fw-hero">
-      <span class="fw-welcome">Welcome to</span>
-      <span class="fw-owner">SUSHEN’S</span>
-      <span class="fw-title">DESI FEUD</span>
-      <span class="fw-flags" aria-hidden="true"><span>🪔</span><span>🇮🇳</span><span>🪔</span></span>
-    </h1>
-    <p class="tagline">Survey Says… Let the games begin!</p>
-    <div class="jteams" aria-hidden="true"><span class="m">MASALA</span><span class="t">TADKA</span></div>
+  <section class="join lp">
+    <div class="lp-aurora" aria-hidden="true"></div>
+    <div class="lp-marquee">
+      <h1 class="fw-hero" aria-label="Welcome to Sushen’s DESI FEUD">
+        <span class="fw-welcome">Welcome to</span>
+        <span class="lp-oval">
+          <span class="fw-owner">SUSHEN’S</span>
+          <span class="fw-title"><span class="lp-w"><span class="lp-l lp-cap" style="--i:0;--y:.07em;--r:-7deg">D</span><span class="lp-l" style="--i:1;--y:-.01em;--r:-2deg">E</span><span class="lp-l" style="--i:2;--y:-.01em;--r:2deg">S</span><span class="lp-l" style="--i:3;--y:.07em;--r:7deg">I</span></span> <span class="lp-w"><span class="lp-l lp-cap" style="--i:5;--y:.07em;--r:-7deg">F</span><span class="lp-l" style="--i:6;--y:-.01em;--r:-2deg">E</span><span class="lp-l" style="--i:7;--y:-.01em;--r:2deg">U</span><span class="lp-l" style="--i:8;--y:.07em;--r:7deg">D</span></span></span>
+        </span>
+      </h1>
+      <button class="lp-diya" id="lpDiya" type="button" aria-label="Light the diya">🪔</button>
+    </div>
+    <div class="lp-vs" aria-hidden="true">
+      <span class="lp-team lp-masala"><svg viewBox="0 0 24 24" class="lp-ic"><path d="M15.5 3.2c-.4-.9-1.6-1-2.1-.2l-.5.8c-.3.4-.2 1 .1 1.4l.4.5c-1.9.4-3.4 1.8-4 3.7-1 3.2-3 6-6.1 7.8-.9.5-.7 1.9.3 2.1 6.7 1.5 13-1.9 14.6-8.3.5-2-.2-4-1.7-5.3l.3-.6c.3-.6 0-1.3-.6-1.5z" fill="currentColor"/></svg>MASALA</span>
+      <span class="lp-vs-badge">VS</span>
+      <span class="lp-team lp-tadka">TADKA<svg viewBox="0 0 24 24" class="lp-ic"><path d="M3 13h14a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z M17 14.2l4.6-1.6.5 1.4-4.9 1.7z" fill="currentColor"/><path d="M7 10c-.8-1 .8-2 0-3M10 10c-.8-1 .8-2 0-3M13 10c-.8-1 .8-2 0-3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span>
+    </div>
+    <p class="tagline lp-type" id="lpTag" aria-label="Survey Says… Let the games begin!">Survey Says… Let the games begin!</p>
     <form class="jcard" id="joinForm" novalidate>
       <h2>Join the game</h2>
-      <p>Enter your name. You’ll be placed in a team automatically.</p>
+      <p class="lp-desc">Enter your name. You’ll be placed in a team automatically.</p>
       <label for="jname">YOUR NAME</label>
       <input class="jname" id="jname" name="name" type="text" maxlength="20" autocomplete="given-name" autocapitalize="words" enterkeyhint="go" placeholder="e.g. SuPar" required>
       <button class="jbtn" id="jbtn" type="submit">JOIN TEAM ▶</button>
@@ -483,6 +556,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
     addEventListener('resize', () => { if (on) { size(); if (reduce) still(); } });
     document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(raf); } else if (on && !reduce) { raf = requestAnimationFrame(frame); } });
     return {
+      burstAt(x, y, c) { if (!on || reduce) return; burst(x, y, c || '#f5c542'); },
       start() { if (on) return; on = true; cv.hidden = false; size(); if (reduce) still(); else { burst(W * 0.5, H * 0.22, '#f5c542'); raf = requestAnimationFrame(frame); } },
       stop() { on = false; cancelAnimationFrame(raf); rockets = []; sparks = []; g.clearRect(0, 0, W, H); cv.hidden = true; }
     };
@@ -516,6 +590,44 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
     renderSound();
   });
   $('#sndChip').addEventListener('click', () => { unlockAudio(); fx.ding(); });
+
+  /* ---------- Landing extras (DESIGN.md §7) ---------- */
+  (function landing() {
+    const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const tag = $('#lpTag'), full = tag.textContent;
+    if (!reduce) {                                   // typewriter tagline
+      tag.textContent = ''; tag.classList.add('typing');
+      let k = 0;
+      setTimeout(function step() {
+        tag.textContent = full.slice(0, ++k);
+        if (k < full.length) setTimeout(step, 35); else setTimeout(() => tag.classList.remove('typing'), 900);
+      }, 900);
+    }
+    const card = $('#joinForm');                     // spotlight border follows the finger/pointer
+    let raf = 0, px = 0, py = 0;
+    card.addEventListener('pointermove', e => {
+      px = e.clientX; py = e.clientY;
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0; const r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', (px - r.left) + 'px'); card.style.setProperty('--my', (py - r.top) + 'px');
+      });
+    }, { passive: true });
+    card.addEventListener('pointerleave', () => { card.style.setProperty('--mx', '50%'); card.style.setProperty('--my', '0%'); });
+    const inp = $('#jname'), btn = $('#jbtn');       // personalised CTA label
+    inp.addEventListener('input', () => {
+      const n = inp.value.replace(/\s+/g, ' ').trim();
+      btn.textContent = n ? 'JOIN AS ' + (n.length > 12 ? n.slice(0, 11) + '…' : n).toUpperCase() + ' ▶' : 'JOIN TEAM ▶';
+      inp.classList.remove('lp-bad');
+    });
+    const tok = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();   // colours from tokens
+    const at = (el, c) => { const r = el.getBoundingClientRect(); fw.burstAt(r.left + r.width / 2, r.top + r.height / 2, c); };
+    btn.addEventListener('click', () => { if (inp.value.trim()) at(btn, tok('--saffron')); else inp.classList.add('lp-bad'); });
+    $('#lpDiya').addEventListener('click', e => {      // easter egg: the diya lights a firework
+      const d = e.currentTarget; d.classList.remove('lit'); void d.offsetWidth; d.classList.add('lit');
+      at(d, tok('--gold2')); setTimeout(() => at(d, tok('--pink')), 160);
+    });
+  })();
 
   /* ---------- join / leave ---------- */
   function showJoin(err) {

@@ -194,8 +194,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .snd-row{gap:8px;flex-wrap:wrap}
 .snd-chip{display:block;width:100%;min-height:44px;margin:2px 0 8px;border-radius:12px;border:1px solid var(--gold);background:rgba(245,197,66,.14);color:var(--gold2);font-weight:800;font-size:14px;animation:pulse 1.6s infinite}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(245,197,66,.55)}50%{box-shadow:0 0 0 7px rgba(245,197,66,0)}}
-.rl-modal{position:fixed;inset:0;z-index:85;background:rgba(2,5,20,.75);display:flex;align-items:flex-end;justify-content:center;padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px))}
-.rl-sheet{width:100%;max-width:520px;max-height:calc(100dvh - 24px);max-height:calc(100vh - 24px);overflow-y:auto;-webkit-overflow-scrolling:touch;border-radius:22px;border:1px solid var(--line-strong);background:var(--bg2);padding:16px 16px 14px;animation:rlUp .22s ease-out}
+/* The overlay is pinned to the visible screen (inset:0), so max-height:100% = what you can see. Don't use 100vh:
+   on iPhone Safari it's taller than the visible area, which pushed the sheet's top under the address bar. */
+.rl-modal{position:fixed;inset:0;z-index:85;background:rgba(2,5,20,.75);display:flex;align-items:flex-end;justify-content:center;padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px))}
+.rl-sheet{width:100%;max-width:520px;max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border-radius:22px;border:1px solid var(--line-strong);background:var(--bg2);padding:16px 16px 14px;animation:rlUp .22s ease-out}
 .rl-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
 .rl-title{flex:1;margin:0;font-family:var(--display);font-weight:800;font-style:italic;font-size:26px;color:var(--gold)}
 .rl-x{flex:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:18px;font-weight:800}
@@ -591,6 +593,13 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   });
   $('#sndChip').addEventListener('click', () => { unlockAudio(); fx.ding(); });
 
+  /* The JOIN label always mirrors the name box, however its value changed (typing, Leave clearing it,
+     pre-fill on rejoin, browser form restore) — never a stale "JOIN AS <old name>". */
+  function syncJoinLabel() {
+    const n = $('#jname').value.replace(/\s+/g, ' ').trim();
+    $('#jbtn').textContent = n ? 'JOIN AS ' + (n.length > 12 ? n.slice(0, 11) + '…' : n).toUpperCase() + ' ▶' : 'JOIN TEAM ▶';
+  }
+
   /* ---------- Landing extras (DESIGN.md §7) ---------- */
   (function landing() {
     const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -615,11 +624,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
     }, { passive: true });
     card.addEventListener('pointerleave', () => { card.style.setProperty('--mx', '50%'); card.style.setProperty('--my', '0%'); });
     const inp = $('#jname'), btn = $('#jbtn');       // personalised CTA label
-    inp.addEventListener('input', () => {
-      const n = inp.value.replace(/\s+/g, ' ').trim();
-      btn.textContent = n ? 'JOIN AS ' + (n.length > 12 ? n.slice(0, 11) + '…' : n).toUpperCase() + ' ▶' : 'JOIN TEAM ▶';
-      inp.classList.remove('lp-bad');
-    });
+    inp.addEventListener('input', () => { syncJoinLabel(); inp.classList.remove('lp-bad'); });
+    window.addEventListener('pageshow', syncJoinLabel);   // Safari can restore the old field value on Back
     const tok = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();   // colours from tokens
     const at = (el, c) => { const r = el.getBoundingClientRect(); fw.burstAt(r.left + r.width / 2, r.top + r.height / 2, c); };
     btn.addEventListener('click', () => { if (inp.value.trim()) at(btn, tok('--saffron')); else inp.classList.add('lp-bad'); });
@@ -637,6 +643,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
     $('#jerr').textContent = err || '';
     $('#jbtn').disabled = false;
     if (me && me.name) $('#jname').value = me.name;
+    $('#jname').classList.remove('lp-bad');
+    syncJoinLabel();
   }
   function showGame() {
     $('#joinView').hidden = true; $('#gameView').hidden = false;

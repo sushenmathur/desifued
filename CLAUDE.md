@@ -77,4 +77,10 @@ Sushen. He prefers concise, action-oriented updates and expects things to be ver
   - The host page is unchanged. Players' phones still never receive unrevealed answers.
   - Sounds go through `sfx(name)`, which also fires a `desifeud:sfx` page event used by the tests. Classes are namespaced `.df-*`.
   - Tested by `tests/test_reveal.py` (fails on the old page); `test_player_sound.py` now expects the bell.
+- 2026-11-04 (Sushen): **Main server = Raspberry Pi 4/5 behind a Cloudflare Tunnel at https://desifeud.sushenmathur.com; Render stays as the backup** (same `main` branch). No game code changes; see `DEPLOY-PI.md`.
+  - `deploy/pi/install.sh` (re-runnable) installs Node 22, a locked-down `desifeud` user and `deploy/pi/desi-feud.service`.
+  - Settings live in `/etc/desi-feud.env`: `HOST=127.0.0.1`, so only the tunnel can reach the server; `PORT=8080`; and `HOST_PIN`, which is **mandatory on the public URL** (random 6 digits if not given, kept on re-runs).
+  - `deploy/pi/update.sh` pulls `main` and restarts the server.
+  - Cloudflare: Rocket Loader off, since it rewrites the in-page scripts. SSE survives the tunnel because of the 20 s ping.
+  - Verified by running the server with the Pi's exact env (loopback only and PIN set) and the full `test_multiplayer.py` in remote mode (`DESI_FEUD_BASE`, `DESI_FEUD_PIN`).
 

@@ -27,7 +27,7 @@ python tests/test_game.py     # expect: FAILURES: none        (57 checks)
 python tests/test_layout.py   # expect: LAYOUT FAILURES: none (320/375/390 px)
 ```
 
-Multiplayer: `python tests/test_multiplayer.py` (starts `node server.mjs` itself; about 60 s). `tests/test_shuffle.py` covers question dealing, `tests/test_packs.py` the category picker, `tests/test_all_packs.py` checks the inline library against the fixture and plays all 105 questions (6 games each for Family and Kids, 9 for After Dark), `tests/test_skip.py` covers SKIP QUESTION, `tests/test_player_sound.py` the player-phone sounds, `tests/test_host_sound.py` the host-phone sounds and `tests/test_reveal.py` the Ding and Flip reveal. `tests/run_all.sh` runs all ten. The tests read expected questions and points from `tests/fixtures/desi-feud-library-top5.json`, so they don't hard-code pack content.
+Multiplayer: `python tests/test_multiplayer.py` (starts `node server.mjs` itself; about 60 s). `tests/test_shuffle.py` covers question dealing, `tests/test_packs.py` the category picker, `tests/test_all_packs.py` checks the inline library against the fixture and plays all 105 questions (6 games each for Family, Kids and After Dark, 3 for X-Rated), `tests/test_skip.py` covers SKIP QUESTION, `tests/test_player_sound.py` the player-phone sounds, `tests/test_host_sound.py` the host-phone sounds and `tests/test_reveal.py` the Ding and Flip reveal. `tests/run_all.sh` runs all ten. The tests read expected questions and points from `tests/fixtures/desi-feud-library-top5.json`, so they don't hard-code pack content.
 The two host suites test offline play (`file://`). Served live, the host opens in the waiting room, so their live-mode coverage (incl. host 44 px targets in the waiting room) now lives in `test_multiplayer.py`.
 Cloud containers: pin Python Playwright to the version of the pre-installed browsers (`pip install playwright==1.63.0`) instead of running `playwright install`.
 
@@ -87,4 +87,9 @@ Sushen. He prefers concise, action-oriented updates and expects things to be ver
   - Content: openly sexual party humour, not graphic. Consenting adults only, and no real people.
   - The picker subtitle now reads "Cheeky, 90s & X-rated · adults only". `S.v` is 10 (question data changed).
   - `test_all_packs.py` plays every question (9 After Dark games).
+- 2026-11-07 (Sushen): **X-Rated is its own category** (the questions were hard to find mixed into After Dark). Picker order: Family, Kids (6–10), After Dark 18+, X-Rated 18+.
+  - X-Rated is the `after-dark-x` set (15 questions; fixture category "X-Rated", tagline "Survey Says… Strictly X-Rated Edition!").
+  - The first X-Rated game plays its questions 1–5 in order, then 3 games before repeats.
+  - After Dark is back to its 30 cheeky questions, with the subtitle "Cheeky + 90s · adults only".
+  - `S.v` is 11.
 

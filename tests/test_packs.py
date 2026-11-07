@@ -20,7 +20,8 @@ FAM, KIDS = LIB['family-v2'], LIB['kids-au']                          # first se
 FAM_Q, KIDS_Q = cat_q('family-v2', 'family-2'), cat_q('kids-au', 'kids-au-2')
 OLD_ORIGINAL_Q = 'Name something Indians take overseas when travelling.'   # removed set: must never appear
 AD_PACK = LIB['after-dark']
-AD_Q = cat_q('after-dark', 'after-dark-2', 'after-dark-x')
+AD_Q = cat_q('after-dark', 'after-dark-2')
+X_PACK = LIB['after-dark-x']; X_Q = cat_q('after-dark-x')
 BYQ = {r['q']: r for p in LIB.values() for r in p['rounds']}
 
 with sync_playwright() as p:
@@ -36,9 +37,9 @@ with sync_playwright() as p:
     # ---------- first load ----------
     check('picker shown on first load', pg.is_visible('#packPick'))
     order = pg.eval_on_selector_all('#packPick [data-pack]', 'e => e.map(b => b.dataset.pack)')
-    check('picker order: Family, Kids, After Dark 18+', order == ['family-v2', 'kids-au', 'after-dark'], order)
+    check('picker order: Family, Kids, After Dark 18+, X-Rated 18+', order == ['family-v2', 'kids-au', 'after-dark', 'after-dark-x'], order)
     labels = pg.eval_on_selector_all('#packPick [data-pack] b', 'e => e.map(b => b.textContent.trim())')
-    check('picker labels', labels[0].startswith('Family') and labels[1].startswith('Kids') and '6–10' in labels[1] and '18+' in labels[2], labels)
+    check('picker labels', labels[0].startswith('Family') and labels[1].startswith('Kids') and '6–10' in labels[1] and labels[2].startswith('After Dark') and '18+' in labels[2] and labels[3].startswith('X-Rated') and '18+' in labels[3], labels)
     check('old original set removed from the page', OLD_ORIGINAL_Q not in pg.content() and 'Spices / Masala' not in pg.content())
     check('Family is the default pack', pressed('family-v2') and not pressed('kids-au') and not pressed('after-dark'))
     check('no 18+ tag on Family', pg.is_hidden('#pkTag'))
@@ -69,7 +70,7 @@ with sync_playwright() as p:
     pg.click('#packPick [data-pack="after-dark"]')
     st = state()
     check('After Dark chosen: pack id stored in state', st and st['pack'] == 'after-dark', st and st.get('pack'))
-    check('save version is 10', st and st['v'] == 10, st and st.get('v'))
+    check('save version is 11', st and st['v'] == 11, st and st.get('v'))
     check('switching pack starts a fresh game (0–0, round 1, no ledger)', sc() == (0, 0) and 'ROUND 1' in pg.text_content('#rnum') and st['ledger'] == [] and st['r'] == 0)
     check('After Dark question on round 1', pg.text_content('#question') in AD_Q, pg.text_content('#question'))
     check('18+ tag shown in header', pg.is_visible('#pkTag') and pg.text_content('#pkTag') == '18+')
@@ -104,6 +105,24 @@ with sync_playwright() as p:
     pg.click('#packPick [data-pack="family-v2"]')
     check('back to Family: tag hidden, Family tagline', pg.is_hidden('#pkTag') and pg.text_content('#tagline') == FAM['tagline'])
     check('back to Family: Family question', pg.text_content('#question') in FAM_Q)
+
+    # ---------- X-Rated is its own category ----------
+    check('After Dark no longer deals X-rated questions', not (AD_Q & X_Q))
+    pg.click('#c-restart'); pg.click('#restartYes')
+    pg.click('#packPick [data-pack="after-dark-x"]')
+    check('X-Rated chosen: stored in state, fresh game', state()['pack'] == 'after-dark-x' and sc() == (0, 0))
+    check('X-Rated first game: its questions 1–5 in order, starting with round 1', pg.text_content('#question') == X_PACK['rounds'][0]['q'], pg.text_content('#question'))
+    check('X-Rated: 18+ tag and its own tagline', pg.is_visible('#pkTag') and pg.text_content('#pkTag') == '18+' and pg.text_content('#tagline') == X_PACK['tagline'])
+    xs = []
+    for g in range(3):
+        if g: pg.click('#c-restart'); pg.click('#restartYes')
+        for r in range(5):
+            xs.append(pg.text_content('#question'))
+            if r < 4: pg.click('#c-next')
+    check('X-Rated: 3 games deal all 15 questions, none repeated, nothing from other categories', len(xs) == 15 and set(xs) == X_Q, len(set(xs)))
+    pg.click('#c-restart'); pg.click('#restartYes')
+    check('X-Rated: 4th game starts a new cycle (still X-rated questions)', pg.text_content('#question') in X_Q)
+    pg.click('#packPick [data-pack="family-v2"]')
 
     # ---------- old saves don't load ----------
     st = state(); st['v'] = 8; st['pack'] = 'after-dark'; st['ledger'] = [{'type': 'adjust', 'r': 0, 'team': 'masala', 'pts': 77}]

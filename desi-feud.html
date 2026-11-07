@@ -343,7 +343,8 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
     <div class="pk-opts">
       <button class="pk-opt" data-action="pickPack" data-pack="family-v2" aria-pressed="true"><b>Family</b><span>Indian family favourites · all ages</span></button>
       <button class="pk-opt kids" data-action="pickPack" data-pack="kids-au" aria-pressed="false"><b>Kids <em class="pk-age">6–10</em></b><span>Easy Aussie everyday questions</span></button>
-      <button class="pk-opt adult" data-action="pickPack" data-pack="after-dark" aria-pressed="false"><b>After Dark <em class="pk-18">18+</em></b><span>Cheeky, 90s &amp; X-rated · adults only</span></button>
+      <button class="pk-opt adult" data-action="pickPack" data-pack="after-dark" aria-pressed="false"><b>After Dark <em class="pk-18">18+</em></b><span>Cheeky + 90s · adults only</span></button>
+      <button class="pk-opt adult" data-action="pickPack" data-pack="after-dark-x" aria-pressed="false"><b>X-Rated <em class="pk-18">18+</em></b><span>Openly sexual · adults only</span></button>
     </div>
     <p class="pk-note">Pick before the first answer. Changing pack starts a fresh game.</p>
   </section>
@@ -494,8 +495,8 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
 
   /* ================= Survey data =================
      Question library, inlined from tests/fixtures/desi-feud-library-top5.json (generated, not hand-typed).
-     3 categories (keyed by their first set's id): Family and Kids have 2 × 15-question sets (30 questions);
-     After Dark has 3 (45: after-dark, after-dark-2 and the X-rated after-dark-x).
+     4 categories (keyed by their first set's id): Family, Kids and After Dark have 2 × 15-question sets
+     (30 questions each); X-Rated has 1 set of 15 (after-dark-x).
      Every question: 5 answers, highest first, totalling 100. */
   const LIBRARY = {
     'family-v2': {
@@ -569,7 +570,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
       ]
     },
     'after-dark': {
-      id: 'after-dark', name: 'After Dark', tag: '18+', tagline: 'Survey Says… Uncensored Family Edition!', sets: ['after-dark', 'after-dark-2', 'after-dark-x'],
+      id: 'after-dark', name: 'After Dark', tag: '18+', tagline: 'Survey Says… Uncensored Family Edition!', sets: ['after-dark', 'after-dark-2'],
       qs: [
         { id: 'after-dark-01', q: 'Name something a desi couple does on their honeymoon… besides the obvious.', a: [['Take photos', 34], ['Sleep', 23], ['Order room service', 17], ['Have their first fight', 14], ['Call their parents', 12]] },
         { id: 'after-dark-02', q: 'Name a 90s Bollywood song that made the whole family suddenly reach for the remote.', a: [['Choli Ke Peeche Kya Hai', 34], ['Tip Tip Barsa Paani', 23], ['Sexy Sexy Mujhe Log Bole', 17], ['Dhak Dhak Karne Laga', 14], ['Sarkai Lo Khatiya', 12]] },
@@ -600,7 +601,12 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
         { id: 'after-dark-2-12', q: 'Name a red flag on a first date.', a: [['Talks about their ex', 31], ['Rude to the waiter', 24], ['On their phone the whole time', 18], ['Calls their mum during the date', 15], ['Doesn’t offer to pay', 12]] },
         { id: 'after-dark-2-13', q: 'Name something you only admit after a few drinks.', a: [['Your crush on a friend', 31], ['Your real age', 24], ['Your awkward first kiss', 18], ['That you hate your job', 15], ['That you still stalk your ex online', 12]] },
         { id: 'after-dark-2-14', q: 'Name something from the 2000s that desi parents thought was scandalous.', a: [['MTV', 31], ['Fashion TV', 24], ['Item songs', 18], ['Low-rise jeans', 15], ['Tattoos', 12]] },
-        { id: 'after-dark-2-15', q: 'Name something married couples secretly wish their partner did more often.', a: [['Help with the housework', 34], ['Give massages', 23], ['Plan date nights', 17], ['Listen without the phone', 14], ['Say “I love you”', 12]] },
+        { id: 'after-dark-2-15', q: 'Name something married couples secretly wish their partner did more often.', a: [['Help with the housework', 34], ['Give massages', 23], ['Plan date nights', 17], ['Listen without the phone', 14], ['Say “I love you”', 12]] }
+      ]
+    },
+    'after-dark-x': {
+      id: 'after-dark-x', name: 'X-Rated', tag: '18+', tagline: 'Survey Says… Strictly X-Rated Edition!', sets: ['after-dark-x'],
+      qs: [
         { id: 'after-dark-x-01', q: 'Name something people do to set the mood in the bedroom.', a: [['Light candles', 30], ['Play music', 24], ['Pour some wine', 18], ['Dim the lights', 16], ['Put on lingerie', 12]] },
         { id: 'after-dark-x-02', q: 'Name a place people secretly fantasise about doing it.', a: [['On the beach', 30], ['In the car', 23], ['On a plane (mile-high club)', 19], ['At the office', 16], ['In a lift', 12]] },
         { id: 'after-dark-x-03', q: 'Name something that kills the mood instantly.', a: [['The kids walking in', 31], ['Mum calling', 24], ['Bad breath', 18], ['A phone ringing', 15], ['Someone farting', 12]] },
@@ -672,7 +678,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
     const d = deal(pack, seen[pack] || [], o.prevQids || []);
     seen[pack] = d.seen;
     return {
-      v: 10, pack: pack, picking: true, qids: d.qids, seen: seen,
+      v: 11, pack: pack, picking: true, qids: d.qids, seen: seen,
       r: 0, final: false, started: false, sound: o.sound !== false, ledger: [],
       maxStrikes: o.maxStrikes === 2 ? 2 : 3, gid: newGid(),
       rounds: ROUND_IDX.map(i => ({ active: i % 2 ? 'tadka' : 'masala', strikes: 0, stealing: false, stealFrom: null, notes: '', buzz: null, buzzN: 0, face: {}, live: null, shown: false }))
@@ -683,8 +689,8 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
       const raw = localStorage.getItem(KEY);
       if (!raw) return null;
       const s = JSON.parse(raw);
-      // v10 = library with the X-rated After Dark set (v9 = 5-round games, S.qids/S.seen). Older saves start fresh.
-      if (!s || s.v !== 10 || !PACKS[s.pack] || !validQids(s.qids, s.pack) || !Array.isArray(s.ledger) || !Array.isArray(s.rounds) || s.rounds.length !== NROUNDS) return null;
+      // v11 = X-Rated is its own category (v9 = 5-round games, S.qids/S.seen). Older saves start fresh.
+      if (!s || s.v !== 11 || !PACKS[s.pack] || !validQids(s.qids, s.pack) || !Array.isArray(s.ledger) || !Array.isArray(s.rounds) || s.rounds.length !== NROUNDS) return null;
       if (typeof s.r !== 'number' || s.r < 0 || s.r > LAST) s.r = 0;
       if (s.maxStrikes !== 2) s.maxStrikes = 3;
       if (!s.gid) s.gid = newGid();

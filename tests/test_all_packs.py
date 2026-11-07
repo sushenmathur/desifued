@@ -2,7 +2,7 @@
 
 1. The game's inline LIBRARY equals tests/fixtures/desi-feud-library-top5.json (105 questions, 5 answers each).
 2. For each category (Family, Kids, After Dark 18+): play consecutive 5-round games until every one of the
-   category's questions has been dealt (30 for Family and Kids, 45 for After Dark incl. the X-rated set).
+   category's questions has been dealt (30 each for Family, Kids and After Dark; 15 for X-Rated).
    Every round: check the question is from the category and new, the DOUBLE/FINAL
    badge (rounds 3 and 5 double, 5 final), every answer's text and displayed points (×2 on doubles), tap
    all 5 answers, check the score moves by exactly 100 × multiplier and the board clears. Each game's
@@ -14,7 +14,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 URL = os.environ.get('DESI_FEUD_URL') or (ROOT / 'desi-feud.html').as_uri()
 LIB = json.loads((ROOT / 'tests' / 'fixtures' / 'desi-feud-library-top5.json').read_text(encoding='utf-8'))
 PACK = {p['id']: p for p in LIB['packs']}
-CATS = [('family-v2', ['family-v2', 'family-2']), ('kids-au', ['kids-au', 'kids-au-2']), ('after-dark', ['after-dark', 'after-dark-2', 'after-dark-x'])]
+CATS = [('family-v2', ['family-v2', 'family-2']), ('kids-au', ['kids-au', 'kids-au-2']), ('after-dark', ['after-dark', 'after-dark-2']), ('after-dark-x', ['after-dark-x'])]
 fails = []
 def check(name, cond, extra=''):
     print(('PASS ' if cond else 'FAIL ') + name + (('  ' + str(extra)) if extra != '' else ''))
@@ -29,7 +29,7 @@ for cat, sets in CATS:
     n = 15 * len(sets)
     check(f'[{cat}] inline data matches the fixture ({n} questions, 5 answers each)', inline[cat]['qs'] == want and len(want) == n and all(len(x['a']) == 5 for x in want))
     check(f'[{cat}] tagline matches the fixture', inline[cat]['tagline'] == PACK[sets[0]]['tagline'])
-check('library has exactly the 3 categories, in picker order', list(inline) == [c for c, _ in CATS], list(inline))
+check('library has exactly the 4 categories, in picker order', list(inline) == [c for c, _ in CATS], list(inline))
 
 # ---------- 2. play every question ----------
 with sync_playwright() as p:

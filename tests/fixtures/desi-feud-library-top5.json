@@ -2649,6 +2649,446 @@
           ]
         }
       ]
+    },
+    {
+      "id": "after-dark-x",
+      "category": "18+",
+      "pack": "DESI FEUD: After Dark X-Rated",
+      "rating": "18+",
+      "tagline": "Survey Says… Uncensored Family Edition!",
+      "description": "Third adults-only set, mixed into After Dark: openly sexual party questions (X-rated humour, not graphic). Consenting adults only; no real people.",
+      "doubleRounds": [
+        4,
+        8,
+        12
+      ],
+      "finalRound": 15,
+      "rounds": [
+        {
+          "id": "after-dark-x-01",
+          "round": 1,
+          "theme": "x-rated",
+          "q": "Name something people do to set the mood in the bedroom.",
+          "a": [
+            [
+              "Light candles",
+              30
+            ],
+            [
+              "Play music",
+              24
+            ],
+            [
+              "Pour some wine",
+              18
+            ],
+            [
+              "Dim the lights",
+              16
+            ],
+            [
+              "Put on lingerie",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "after-dark-x-02",
+          "round": 2,
+          "theme": "x-rated",
+          "q": "Name a place people secretly fantasise about doing it.",
+          "a": [
+            [
+              "On the beach",
+              30
+            ],
+            [
+              "In the car",
+              23
+            ],
+            [
+              "On a plane (mile-high club)",
+              19
+            ],
+            [
+              "At the office",
+              16
+            ],
+            [
+              "In a lift",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "after-dark-x-03",
+          "round": 3,
+          "theme": "x-rated",
+          "q": "Name something that kills the mood instantly.",
+          "a": [
+            [
+              "The kids walking in",
+              31
+            ],
+            [
+              "Mum calling",
+              24
+            ],
+            [
+              "Bad breath",
+              18
+            ],
+            [
+              "A phone ringing",
+              15
+            ],
+            [
+              "Someone farting",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "after-dark-x-04",
+          "round": 4,
+          "theme": "x-rated",
+          "q": "Name a word desi aunties use instead of saying “sex”.",
+          "a": [
+            [
+              "“That thing”",
+              33
+            ],
+            [
+              "“Romance”",
+              22
+            ],
+            [
+              "“Shaadi ke baad wali baat”",
+              17
+            ],
+            [
+              "“Hanky-panky”",
+              16
+            ],
+            [
+              "“Naughty-naughty”",
+              12
+            ]
+          ],
+          "x": 2
+        },
+        {
+          "id": "after-dark-x-05",
+          "round": 5,
+          "theme": "x-rated",
+          "q": "Name something in the bedside drawer you’d hide from your mum.",
+          "a": [
+            [
+              "Condoms",
+              34
+            ],
+            [
+              "A vibrator",
+              25
+            ],
+            [
+              "Lube",
+              18
+            ],
+            [
+              "Handcuffs",
+              13
+            ],
+            [
+              "Massage oil",
+              10
+            ]
+          ]
+        },
+        {
+          "id": "after-dark-x-06",
+          "round": 6,
+          "theme": "x-rated",
+          "q": "Name an excuse people give for not being “in the mood”.",
+          "a": [
+            [
+              "“I have a headache”",
+              35
+            ],
+            [
+              "Too tired",
+              27
+            ],
+            [
+              "Too full after dinner",
+              15
+            ],
+            [
+              "Early meeting tomorrow",
+              13
+            ],
+            [
+              "“The in-laws are next door”",
+              10
+            ]
+          ]
+        },
+        {
+          "id": "after-dark-x-07",
+          "round": 7,
+          "theme": "x-rated",
+          "q": "Name something people do right after sex.",
+          "a": [
+            [
+              "Fall asleep",
+              33
+            ],
+            [
+              "Cuddle",
+              24
+            ],
+            [
+              "Check their phone",
+              17
+            ],
+            [
+              "Have a shower",
+              15
+            ],
+            [
+              "Raid the fridge",
+              11
+            ]
+          ]
+        },
+        {
+          "id": "after-dark-x-08",
+          "round": 8,
+          "theme": "x-rated",
+          "q": "Name a food people bring into the bedroom.",
+          "a": [
+            [
+              "Whipped cream",
+              34
+            ],
+            [
+              "Chocolate sauce",
+              24
+            ],
+            [
+              "Strawberries",
+              18
+            ],
+            [
+              "Honey",
+              13
+            ],
+            [
+              "Ice cubes",
+              11
+            ]
+          ],
+          "x": 2
+        },
+        {
+          "id": "after-dark-x-09",
+          "round": 9,
+          "theme": "x-rated",
+          "q": "Name a sound you don’t want the neighbours to hear through the wall.",
+          "a": [
+            [
+              "Moaning",
+              35
+            ],
+            [
+              "The headboard banging",
+              27
+            ],
+            [
+              "A squeaky bed",
+              16
+            ],
+            [
+              "Spanking",
+              12
+            ],
+            [
+              "Someone screaming a name",
+              10
+            ]
+          ]
+        },
+        {
+          "id": "after-dark-x-10",
+          "round": 10,
+          "theme": "x-rated",
+          "q": "Name something people lie about in bed.",
+          "a": [
+            [
+              "Faking it",
+              36
+            ],
+            [
+              "How many partners they’ve had",
+              26
+            ],
+            [
+              "“That’s never happened before”",
+              16
+            ],
+            [
+              "“Best I’ve ever had”",
+              12
+            ],
+            [
+              "Size",
+              10
+            ]
+          ]
+        },
+        {
+          "id": "after-dark-x-11",
+          "round": 11,
+          "theme": "x-rated",
+          "q": "Name something kinky a desi couple would never admit to trying.",
+          "a": [
+            [
+              "Role-play",
+              31
+            ],
+            [
+              "Handcuffs",
+              22
+            ],
+            [
+              "A blindfold",
+              19
+            ],
+            [
+              "Spanking",
+              16
+            ],
+            [
+              "Watching “something” together",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "after-dark-x-12",
+          "round": 12,
+          "theme": "x-rated",
+          "q": "Name an excuse for running late after a quickie.",
+          "a": [
+            [
+              "Traffic",
+              34
+            ],
+            [
+              "Couldn’t find my keys",
+              23
+            ],
+            [
+              "Took a long shower",
+              18
+            ],
+            [
+              "Stuck on a phone call",
+              14
+            ],
+            [
+              "“Got distracted”",
+              11
+            ]
+          ],
+          "x": 2
+        },
+        {
+          "id": "after-dark-x-13",
+          "round": 13,
+          "theme": "x-rated",
+          "q": "Name a body part people love having kissed.",
+          "a": [
+            [
+              "Neck",
+              35
+            ],
+            [
+              "Lips",
+              26
+            ],
+            [
+              "Ears",
+              15
+            ],
+            [
+              "Inner thigh",
+              13
+            ],
+            [
+              "Lower back",
+              11
+            ]
+          ]
+        },
+        {
+          "id": "after-dark-x-14",
+          "round": 14,
+          "theme": "x-rated",
+          "q": "Name a costume people dress up in for bedroom role-play.",
+          "a": [
+            [
+              "Nurse",
+              31
+            ],
+            [
+              "Police officer",
+              24
+            ],
+            [
+              "Teacher",
+              18
+            ],
+            [
+              "French maid",
+              15
+            ],
+            [
+              "Firefighter",
+              12
+            ]
+          ]
+        },
+        {
+          "id": "after-dark-x-15",
+          "round": 15,
+          "theme": "x-rated",
+          "q": "Name something that happens on the wedding night that nobody posts on Instagram.",
+          "a": [
+            [
+              "Falling asleep straight away",
+              33
+            ],
+            [
+              "Counting the shagun money",
+              24
+            ],
+            [
+              "Fighting with the lehenga hooks",
+              18
+            ],
+            [
+              "Getting the giggles",
+              14
+            ],
+            [
+              "Taking off a kilo of jewellery",
+              11
+            ]
+          ],
+          "fin": true
+        }
+      ]
     }
   ]
 }

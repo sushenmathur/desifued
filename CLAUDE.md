@@ -27,7 +27,7 @@ python tests/test_game.py     # expect: FAILURES: none        (57 checks)
 python tests/test_layout.py   # expect: LAYOUT FAILURES: none (320/375/390 px)
 ```
 
-Multiplayer: `python tests/test_multiplayer.py` (starts `node server.mjs` itself; about 60 s). `tests/test_shuffle.py` covers question dealing, `tests/test_packs.py` the category picker, `tests/test_all_packs.py` checks the inline library against the fixture and plays all 90 questions (6 games per category), `tests/test_skip.py` covers SKIP QUESTION, `tests/test_player_sound.py` the player-phone sounds, `tests/test_host_sound.py` the host-phone sounds and `tests/test_reveal.py` the Ding and Flip reveal. `tests/run_all.sh` runs all ten. The tests read expected questions and points from `tests/fixtures/desi-feud-library-top5.json`, so they don't hard-code pack content.
+Multiplayer: `python tests/test_multiplayer.py` (starts `node server.mjs` itself; about 60 s). `tests/test_shuffle.py` covers question dealing, `tests/test_packs.py` the category picker, `tests/test_all_packs.py` checks the inline library against the fixture and plays all 105 questions (6 games each for Family and Kids, 9 for After Dark), `tests/test_skip.py` covers SKIP QUESTION, `tests/test_player_sound.py` the player-phone sounds, `tests/test_host_sound.py` the host-phone sounds and `tests/test_reveal.py` the Ding and Flip reveal. `tests/run_all.sh` runs all ten. The tests read expected questions and points from `tests/fixtures/desi-feud-library-top5.json`, so they don't hard-code pack content.
 The two host suites test offline play (`file://`). Served live, the host opens in the waiting room, so their live-mode coverage (incl. host 44 px targets in the waiting room) now lives in `test_multiplayer.py`.
 Cloud containers: pin Python Playwright to the version of the pre-installed browsers (`pip install playwright==1.63.0`) instead of running `playwright install`.
 
@@ -77,4 +77,14 @@ Sushen. He prefers concise, action-oriented updates and expects things to be ver
   - The host page is unchanged. Players' phones still never receive unrevealed answers.
   - Sounds go through `sfx(name)`, which also fires a `desifeud:sfx` page event used by the tests. Classes are namespaced `.df-*`.
   - Tested by `tests/test_reveal.py` (fails on the old page); `test_player_sound.py` now expects the bell.
+- 2026-11-04 (Sushen): **Main server = Raspberry Pi 4/5 behind a Cloudflare Tunnel at https://desifeud.sushenmathur.com; Render stays as the backup** (same `main` branch). No game code changes; see `DEPLOY-PI.md`.
+  - `deploy/pi/install.sh` (re-runnable) installs Node 22, a locked-down `desifeud` user and `deploy/pi/desi-feud.service`.
+  - Settings live in `/etc/desi-feud.env`: `HOST=127.0.0.1`, so only the tunnel can reach the server; `PORT=8080`; and `HOST_PIN`, which is **mandatory on the public URL** (random 6 digits if not given, kept on re-runs).
+  - `deploy/pi/update.sh` pulls `main` and restarts the server.
+  - Cloudflare: Rocket Loader off, since it rewrites the in-page scripts. SSE survives the tunnel because of the 20 s ping.
+  - Verified by running the server with the Pi's exact env (loopback only and PIN set) and the full `test_multiplayer.py` in remote mode (`DESI_FEUD_BASE`, `DESI_FEUD_PIN`).
+- 2026-11-07 (Sushen): **X-rated questions mixed into After Dark.** A third 18+ set, `after-dark-x`: 15 questions in the library fixture and inlined in `LIBRARY`. After Dark now deals from 45 questions (after-dark, after-dark-2, after-dark-x), and its first game is still after-dark questions 1–5.
+  - Content: openly sexual party humour, not graphic. Consenting adults only, and no real people.
+  - The picker subtitle now reads "Cheeky, 90s & X-rated · adults only". `S.v` is 10 (question data changed).
+  - `test_all_packs.py` plays every question (9 After Dark games).
 

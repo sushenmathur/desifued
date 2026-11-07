@@ -6,4 +6,4 @@ Host-controlled, Family Feud–style Indian party game for phones.
 - `player.html`: player phones (join, buzzer, live board)
 - `server.mjs`: zero-dependency relay that serves both and keeps them in sync
 
-Deploy: see [DEPLOY.md](DEPLOY.md). Project rules: [CLAUDE.md](CLAUDE.md).
+Deploy: the main server is a Raspberry Pi at https://desifeud.sushenmathur.com ([DEPLOY-PI.md](DEPLOY-PI.md)), with Render as the backup ([DEPLOY.md](DEPLOY.md)). Project rules: [CLAUDE.md](CLAUDE.md).

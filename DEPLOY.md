@@ -1,5 +1,7 @@
 # Deploying DESI FEUD to Render (free)
 
+> The main server is now a Raspberry Pi at https://desifeud.sushenmathur.com; see [DEPLOY-PI.md](DEPLOY-PI.md). Render stays deployed as the **backup** (https://desi-feud.onrender.com).
+
 One Render web service runs `server.mjs`, which serves both pages and keeps every phone in sync.
 No dependencies and no build step.
 

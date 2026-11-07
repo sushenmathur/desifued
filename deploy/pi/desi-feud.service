@@ -1,0 +1,36 @@
+# DESI FEUD game server on a Raspberry Pi (installed by deploy/pi/install.sh).
+# Listens on 127.0.0.1:8080 only; the Cloudflare Tunnel publishes it at https://desifeud.sushenmathur.com.
+# Settings (HOST, PORT, HOST_PIN) live in /etc/desi-feud.env.
+
+[Unit]
+Description=DESI FEUD game server
+Documentation=https://github.com/sushenmathur/desifued/blob/main/DEPLOY-PI.md
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=desifeud
+Group=desifeud
+WorkingDirectory=/opt/desi-feud
+EnvironmentFile=/etc/desi-feud.env
+ExecStart=/usr/bin/node server.mjs
+Restart=always
+RestartSec=2
+
+# Hardening: the server only reads its own files and talks over the network.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+MemoryMax=256M
+
+[Install]
+WantedBy=multi-user.target

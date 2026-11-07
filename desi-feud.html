@@ -343,7 +343,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
     <div class="pk-opts">
       <button class="pk-opt" data-action="pickPack" data-pack="family-v2" aria-pressed="true"><b>Family</b><span>Indian family favourites · all ages</span></button>
       <button class="pk-opt kids" data-action="pickPack" data-pack="kids-au" aria-pressed="false"><b>Kids <em class="pk-age">6–10</em></b><span>Easy Aussie everyday questions</span></button>
-      <button class="pk-opt adult" data-action="pickPack" data-pack="after-dark" aria-pressed="false"><b>After Dark <em class="pk-18">18+</em></b><span>Cheeky + 90s · adults only</span></button>
+      <button class="pk-opt adult" data-action="pickPack" data-pack="after-dark" aria-pressed="false"><b>After Dark <em class="pk-18">18+</em></b><span>Cheeky, 90s &amp; X-rated · adults only</span></button>
     </div>
     <p class="pk-note">Pick before the first answer. Changing pack starts a fresh game.</p>
   </section>
@@ -494,7 +494,8 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
 
   /* ================= Survey data =================
      Question library, inlined from tests/fixtures/desi-feud-library-top5.json (generated, not hand-typed).
-     3 categories (keyed by their first set's id), 2 × 15-question sets each = 30 questions per category.
+     3 categories (keyed by their first set's id): Family and Kids have 2 × 15-question sets (30 questions);
+     After Dark has 3 (45: after-dark, after-dark-2 and the X-rated after-dark-x).
      Every question: 5 answers, highest first, totalling 100. */
   const LIBRARY = {
     'family-v2': {
@@ -568,7 +569,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
       ]
     },
     'after-dark': {
-      id: 'after-dark', name: 'After Dark', tag: '18+', tagline: 'Survey Says… Uncensored Family Edition!', sets: ['after-dark', 'after-dark-2'],
+      id: 'after-dark', name: 'After Dark', tag: '18+', tagline: 'Survey Says… Uncensored Family Edition!', sets: ['after-dark', 'after-dark-2', 'after-dark-x'],
       qs: [
         { id: 'after-dark-01', q: 'Name something a desi couple does on their honeymoon… besides the obvious.', a: [['Take photos', 34], ['Sleep', 23], ['Order room service', 17], ['Have their first fight', 14], ['Call their parents', 12]] },
         { id: 'after-dark-02', q: 'Name a 90s Bollywood song that made the whole family suddenly reach for the remote.', a: [['Choli Ke Peeche Kya Hai', 34], ['Tip Tip Barsa Paani', 23], ['Sexy Sexy Mujhe Log Bole', 17], ['Dhak Dhak Karne Laga', 14], ['Sarkai Lo Khatiya', 12]] },
@@ -599,7 +600,22 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
         { id: 'after-dark-2-12', q: 'Name a red flag on a first date.', a: [['Talks about their ex', 31], ['Rude to the waiter', 24], ['On their phone the whole time', 18], ['Calls their mum during the date', 15], ['Doesn’t offer to pay', 12]] },
         { id: 'after-dark-2-13', q: 'Name something you only admit after a few drinks.', a: [['Your crush on a friend', 31], ['Your real age', 24], ['Your awkward first kiss', 18], ['That you hate your job', 15], ['That you still stalk your ex online', 12]] },
         { id: 'after-dark-2-14', q: 'Name something from the 2000s that desi parents thought was scandalous.', a: [['MTV', 31], ['Fashion TV', 24], ['Item songs', 18], ['Low-rise jeans', 15], ['Tattoos', 12]] },
-        { id: 'after-dark-2-15', q: 'Name something married couples secretly wish their partner did more often.', a: [['Help with the housework', 34], ['Give massages', 23], ['Plan date nights', 17], ['Listen without the phone', 14], ['Say “I love you”', 12]] }
+        { id: 'after-dark-2-15', q: 'Name something married couples secretly wish their partner did more often.', a: [['Help with the housework', 34], ['Give massages', 23], ['Plan date nights', 17], ['Listen without the phone', 14], ['Say “I love you”', 12]] },
+        { id: 'after-dark-x-01', q: 'Name something people do to set the mood in the bedroom.', a: [['Light candles', 30], ['Play music', 24], ['Pour some wine', 18], ['Dim the lights', 16], ['Put on lingerie', 12]] },
+        { id: 'after-dark-x-02', q: 'Name a place people secretly fantasise about doing it.', a: [['On the beach', 30], ['In the car', 23], ['On a plane (mile-high club)', 19], ['At the office', 16], ['In a lift', 12]] },
+        { id: 'after-dark-x-03', q: 'Name something that kills the mood instantly.', a: [['The kids walking in', 31], ['Mum calling', 24], ['Bad breath', 18], ['A phone ringing', 15], ['Someone farting', 12]] },
+        { id: 'after-dark-x-04', q: 'Name a word desi aunties use instead of saying “sex”.', a: [['“That thing”', 33], ['“Romance”', 22], ['“Shaadi ke baad wali baat”', 17], ['“Hanky-panky”', 16], ['“Naughty-naughty”', 12]] },
+        { id: 'after-dark-x-05', q: 'Name something in the bedside drawer you’d hide from your mum.', a: [['Condoms', 34], ['A vibrator', 25], ['Lube', 18], ['Handcuffs', 13], ['Massage oil', 10]] },
+        { id: 'after-dark-x-06', q: 'Name an excuse people give for not being “in the mood”.', a: [['“I have a headache”', 35], ['Too tired', 27], ['Too full after dinner', 15], ['Early meeting tomorrow', 13], ['“The in-laws are next door”', 10]] },
+        { id: 'after-dark-x-07', q: 'Name something people do right after sex.', a: [['Fall asleep', 33], ['Cuddle', 24], ['Check their phone', 17], ['Have a shower', 15], ['Raid the fridge', 11]] },
+        { id: 'after-dark-x-08', q: 'Name a food people bring into the bedroom.', a: [['Whipped cream', 34], ['Chocolate sauce', 24], ['Strawberries', 18], ['Honey', 13], ['Ice cubes', 11]] },
+        { id: 'after-dark-x-09', q: 'Name a sound you don’t want the neighbours to hear through the wall.', a: [['Moaning', 35], ['The headboard banging', 27], ['A squeaky bed', 16], ['Spanking', 12], ['Someone screaming a name', 10]] },
+        { id: 'after-dark-x-10', q: 'Name something people lie about in bed.', a: [['Faking it', 36], ['How many partners they’ve had', 26], ['“That’s never happened before”', 16], ['“Best I’ve ever had”', 12], ['Size', 10]] },
+        { id: 'after-dark-x-11', q: 'Name something kinky a desi couple would never admit to trying.', a: [['Role-play', 31], ['Handcuffs', 22], ['A blindfold', 19], ['Spanking', 16], ['Watching “something” together', 12]] },
+        { id: 'after-dark-x-12', q: 'Name an excuse for running late after a quickie.', a: [['Traffic', 34], ['Couldn’t find my keys', 23], ['Took a long shower', 18], ['Stuck on a phone call', 14], ['“Got distracted”', 11]] },
+        { id: 'after-dark-x-13', q: 'Name a body part people love having kissed.', a: [['Neck', 35], ['Lips', 26], ['Ears', 15], ['Inner thigh', 13], ['Lower back', 11]] },
+        { id: 'after-dark-x-14', q: 'Name a costume people dress up in for bedroom role-play.', a: [['Nurse', 31], ['Police officer', 24], ['Teacher', 18], ['French maid', 15], ['Firefighter', 12]] },
+        { id: 'after-dark-x-15', q: 'Name something that happens on the wedding night that nobody posts on Instagram.', a: [['Falling asleep straight away', 33], ['Counting the shagun money', 24], ['Fighting with the lehenga hooks', 18], ['Getting the giggles', 14], ['Taking off a kilo of jewellery', 11]] }
       ]
     }
   };
@@ -656,7 +672,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
     const d = deal(pack, seen[pack] || [], o.prevQids || []);
     seen[pack] = d.seen;
     return {
-      v: 9, pack: pack, picking: true, qids: d.qids, seen: seen,
+      v: 10, pack: pack, picking: true, qids: d.qids, seen: seen,
       r: 0, final: false, started: false, sound: o.sound !== false, ledger: [],
       maxStrikes: o.maxStrikes === 2 ? 2 : 3, gid: newGid(),
       rounds: ROUND_IDX.map(i => ({ active: i % 2 ? 'tadka' : 'masala', strikes: 0, stealing: false, stealFrom: null, notes: '', buzz: null, buzzN: 0, face: {}, live: null, shown: false }))
@@ -667,9 +683,8 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
       const raw = localStorage.getItem(KEY);
       if (!raw) return null;
       const s = JSON.parse(raw);
-      // v9 = 5-round games with 5-answer questions dealt from the library (S.qids, S.seen).
-      // Older saves (7-answer, 15-round) are not loaded: they start a fresh game.
-      if (!s || s.v !== 9 || !PACKS[s.pack] || !validQids(s.qids, s.pack) || !Array.isArray(s.ledger) || !Array.isArray(s.rounds) || s.rounds.length !== NROUNDS) return null;
+      // v10 = library with the X-rated After Dark set (v9 = 5-round games, S.qids/S.seen). Older saves start fresh.
+      if (!s || s.v !== 10 || !PACKS[s.pack] || !validQids(s.qids, s.pack) || !Array.isArray(s.ledger) || !Array.isArray(s.rounds) || s.rounds.length !== NROUNDS) return null;
       if (typeof s.r !== 'number' || s.r < 0 || s.r > LAST) s.r = 0;
       if (s.maxStrikes !== 2) s.maxStrikes = 3;
       if (!s.gid) s.gid = newGid();

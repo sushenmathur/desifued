@@ -108,3 +108,7 @@ Sushen. He prefers concise, action-oriented updates and expects things to be ver
   - The face-off is the round's first answer plus the other team's reply straight after a SWITCH. If the reply ranks higher, the first team's points move to the replying team, which plays on. A lower or wrong reply moves nothing, and nor does any later switch.
   - The winning ledger entry carries the moved points as `e.fo` (like a steal's `bank`), so undo gives them back. `S.v` is 12, so older saves don't load.
   - Tested by `tests/test_faceoff.py`.
+- 2026-12-26 (Sushen): **The face-off winner always gets both answers' points, as on the show.** This replaces "a lower reply moves nothing" in the note above.
+  - A lower reply now scores for the first team, and play goes back to it by itself. The ledger entry keeps who gave it as `e.by`, so undo hands the reply back.
+  - A number 1 answer wins the face-off outright, so a SWITCH after it isn't treated as a face-off reply. A wrong reply is still a normal strike, with no automatic switch.
+  - Kept different from the show on purpose: points score straight away, and a team that passes keeps its face-off points. `S.v` is 13.

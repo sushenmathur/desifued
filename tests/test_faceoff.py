@@ -1,7 +1,8 @@
 """Face-off scoring: the better face-off answer takes both teams' face-off points.
 
-The face-off is the round's first answer plus the other team's reply straight after a SWITCH. A higher-ranked
-reply moves the first team's points across; a lower or wrong reply, and any later switch, move nothing. Undo
+The face-off is the round's first answer (unless it's number 1, which wins outright) plus the other team's reply
+straight after a SWITCH. A higher-ranked reply moves the first team's points across; a lower one scores for the
+first team and hands play back to it. A wrong reply and any later switch move nothing. Undo
 gives the points back, a steal afterwards takes the right total, double rounds move doubled points, a reload
 keeps it, and the host, a player's phone and the TV all agree (live, through server.mjs).
 """
@@ -54,9 +55,21 @@ try:
         O.click('#c-undo'); check('undoing the steal keeps the face-off result', sc() == (0, p1[2] + p1[1]), sc())
 
         # ---------- replies that move nothing ----------
+        active = lambda t: 'active' in O.get_attribute(f'#tile-{t}', 'class')
+        new(); ans(1); sw(); ans(3); both = p1[1] + p1[3]
+        check('lower reply: the first team takes both answers’ points', sc() == (both, 0), sc())
+        check('lower reply: play goes back to the first team by itself', active('masala') and not active('tadka'))
+        check('lower reply: the panel names the first team', 'MASALA' in O.text_content('#answers [data-i="3"] .fstat'))
+        O.reload(); check('lower reply: a reload keeps it', sc() == (both, 0) and active('masala'), sc())
+        O.click('#c-undo'); check('lower reply: undo removes it and hands the reply back', sc() == (p1[1], 0) and active('tadka'), sc())
+        ans(0); check('…and a higher reply then wins', sc() == (0, p1[1] + p1[0]) and active('tadka'), sc())
+        new(); ans(1); sw(); ans(3); sw(); ans(0)
+        check('after the face-off, a switch (pass) moves nothing', sc() == (both, p1[0]) and active('tadka'), sc())
         new(); ans(1); sw(); ans(3)
-        check('lower reply: the first team keeps its points', sc() == (p1[1], p1[3]), sc())
-        sw(); ans(0); check('…and answers after the face-off don’t reopen it', sc() == (p1[1] + p1[0], p1[3]), sc())
+        for _ in range(3): dock('strike')
+        dock('steal'); ans(0); check('steal after a lower reply takes both answers’ points', sc() == (0, both + p1[0]), sc())
+        new(); ans(0); sw(); ans(2)
+        check('number 1 wins outright: a switch after it isn’t a face-off reply', sc() == (p1[0], p1[2]) and active('tadka'), sc())
         new(); ans(2); sw(); dock('strike'); ans(0)
         check('wrong reply first: later answers move nothing', sc() == (p1[2], p1[0]), sc())
         new(); ans(2); ans(0); check('same team answering twice: just adds up', sc() == (p1[2] + p1[0], 0), sc())
@@ -85,7 +98,7 @@ try:
         win = 'TADKA' if first == 'masala' else 'MASALA'
         check('live: both panels name the winning team on phone and TV', all(win in g.text_content(f'#tiles [data-i="{i}"] .tstat') for g in (T, ph[1]) for i in (0, 2)))
         check('live: round pot is unchanged by the move', T.text_content('#pot') == str(tot))
-        check('How to play explains it', 'takes both teams’ points' in ph[0].text_content('#rules'))
+        check('How to play explains it', 'the higher answer wins both teams’ points' in ph[0].text_content('#rules'))
         check('no JS errors', not errs, errs); b.close()
 finally: proc.kill()
 print('\nFAILURES:', fails if fails else 'none')

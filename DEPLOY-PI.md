@@ -5,6 +5,7 @@ Your Raspberry Pi (4 or 5) runs the game server, and a **Cloudflare Tunnel** pub
 hidden, and HTTPS is free. Render (https://desi-feud.onrender.com) stays deployed as a **backup**.
 
 - Host (your iPhone): `https://desifeud.sushenmathur.com/host`. Enter the host PIN once.
+- TV (optional): open `https://desifeud.sushenmathur.com/tv` in the TV's browser, or on a laptop plugged into the TV. No PIN needed.
 - Players: `https://desifeud.sushenmathur.com/`.
 
 Setup takes about 30 minutes, once. After that the Pi starts everything by itself whenever it powers on.
@@ -167,6 +168,7 @@ Run it as your normal user, without `sudo`. It pulls the latest `main`, restarts
 - [ ] Pi powered on and connected; ideally plugged into the router by Ethernet.
 - [ ] Run `update.sh` the day before, if there were changes.
 - [ ] https://desifeud.sushenmathur.com/host opens on your iPhone and shows **● LIVE**.
+- [ ] If you're using a TV: `/tv` is open, shows **● LIVE**, and you've pressed OK (or clicked) once to turn on sound.
 - [ ] A player phone can join.
 - [ ] **Backup plan:** if your home internet or the Pi fails, everyone switches to **https://desi-feud.onrender.com** (host: `/host`). Open it 2–3 minutes early, as Render's free plan takes 30–60 s to wake.
 

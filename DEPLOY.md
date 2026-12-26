@@ -2,7 +2,7 @@
 
 > The main server is now a Raspberry Pi at https://desifeud.sushenmathur.com; see [DEPLOY-PI.md](DEPLOY-PI.md). Render stays deployed as the **backup** (https://desi-feud.onrender.com).
 
-One Render web service runs `server.mjs`, which serves both pages and keeps every phone in sync.
+One Render web service runs `server.mjs`, which serves every page and keeps every phone in sync.
 No dependencies and no build step.
 
 ## One-off setup (about 5 minutes)
@@ -13,6 +13,7 @@ No dependencies and no build step.
 4. Click **Apply**. When the deploy turns green, your URLs are:
    - Host (your iPhone): `https://<service>.onrender.com/host`. Enter the PIN once; it's remembered on the phone.
    - Players: `https://<service>.onrender.com/`. The host screen shows this link under **Players**.
+   - TV (optional): `https://<service>.onrender.com/tv` in the TV’s browser.
 
 ## Party night
 
@@ -26,7 +27,7 @@ No dependencies and no build step.
 node server.mjs          # PORT=8080 by default; HOST_PIN=1234 node server.mjs to protect it
 ```
 
-Then use `http://<laptop-ip>:8080/host` (host) and `http://<laptop-ip>:8080/` (players).
+Then use `http://<laptop-ip>:8080/host` (host), `http://<laptop-ip>:8080/` (players) and `http://<laptop-ip>:8080/tv` (TV). On the laptop itself, use the IP address for the TV page too, not `localhost`, or the QR code won't work for phones.
 
 ## Offline fallback
 

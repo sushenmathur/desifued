@@ -27,7 +27,7 @@ python tests/test_game.py     # expect: FAILURES: none        (57 checks)
 python tests/test_layout.py   # expect: LAYOUT FAILURES: none (320/375/390 px)
 ```
 
-Multiplayer: `python tests/test_multiplayer.py` (starts `node server.mjs` itself; about 60 s). `tests/test_shuffle.py` covers question dealing, `tests/test_packs.py` the category picker, `tests/test_all_packs.py` checks the inline library against the fixture and plays all 105 questions (6 games each for Family, Kids and After Dark, 3 for X-Rated), `tests/test_skip.py` covers SKIP QUESTION, `tests/test_player_sound.py` the player-phone sounds, `tests/test_host_sound.py` the host-phone sounds and `tests/test_reveal.py` the Ding and Flip reveal. `tests/run_all.sh` runs all ten. The tests read expected questions and points from `tests/fixtures/desi-feud-library-top5.json`, so they don't hard-code pack content.
+Multiplayer: `python tests/test_multiplayer.py` (starts `node server.mjs` itself; about 60 s). `tests/test_shuffle.py` covers question dealing, `tests/test_packs.py` the category picker, `tests/test_all_packs.py` checks the inline library against the fixture and plays all 105 questions (6 games each for Family, Kids and After Dark, 3 for X-Rated), `tests/test_skip.py` covers SKIP QUESTION, `tests/test_player_sound.py` the player-phone sounds, `tests/test_host_sound.py` the host-phone sounds and `tests/test_reveal.py` the Ding and Flip reveal. `tests/test_tv.py` the TV view (`pip install opencv-python-headless` for its QR scan check). `tests/run_all.sh` runs all eleven. The tests read expected questions and points from `tests/fixtures/desi-feud-library-top5.json`, so they don't hard-code pack content.
 The two host suites test offline play (`file://`). Served live, the host opens in the waiting room, so their live-mode coverage (incl. host 44 px targets in the waiting room) now lives in `test_multiplayer.py`.
 Cloud containers: pin Python Playwright to the version of the pre-installed browsers (`pip install playwright==1.63.0`) instead of running `playwright install`.
 
@@ -92,4 +92,12 @@ Sushen. He prefers concise, action-oriented updates and expects things to be ver
   - The first X-Rated game plays its questions 1–5 in order, then 3 games before repeats.
   - After Dark is back to its 30 cheeky questions, with the subtitle "Cheeky + 90s · adults only".
   - `S.v` is 11.
-
+- 2026-12-26 (Sushen): **TV view at `/tv`** (`tv.html`), modelled on the TV page in his party-room repo. This adds a shared screen next to the players' phones; it doesn't replace them.
+  - Display only: it connects as `role=tv`, is never counted as a player, and gets the same sanitised public view as the phones, so it never receives unrevealed answers or a question hidden before BUZZER ON.
+  - Lobby: QR code, join address and teams. Game: question, Ding and Flip panels, scores, strikes, buzz winner, and a small join code for latecomers. Then the final. The host's Players panel shows the address.
+  - The QR code is made in the page (`qrMatrix`: byte mode, level M, versions 1–6, up to 106 characters), so there's still no library.
+  - Every size scales from `--u` (1/100 of a 16:9 screen's width, set in script). Avoid the newest CSS and JS here (`inset`, flex `gap`, `?.`): TV browsers lag behind.
+  - Sounds play from the TV after one press of OK or a click (browser rule). Phones keep their own sounds.
+  - It recovers unattended: it reopens after an error page (e.g. the tunnel's 502), or if the server's 20 s `ping` event stops for 50 s.
+  - **Leak fixed on the way (host page):** a host reload or server restart during a pending face-off sent the hidden question to every screen, because the player list was briefly empty. The host now waits for the first player list before publishing (`NET.roster`), and keeps the question hidden for up to 10 s while phones rejoin (`NET.regroup`).
+  - `S.v` is unchanged (no state or question changes). Tested by `tests/test_tv.py`.

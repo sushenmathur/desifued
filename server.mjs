@@ -1,6 +1,7 @@
 // DESI FEUD relay: zero dependencies (Node 18+ built-ins only).
 //   GET  /            player page (player.html)
 //   GET  /host        host controller (desi-feud.html)
+//   GET  /tv          TV view for the shared screen (tv.html): display only, never a player
 //   GET  /api/hello   probe used by the host page to switch on live mode
 //   GET  /api/events  Server-Sent Events: 'state', 'players', 'buzz'
 //   POST /api/state   host → public game view (never contains unrevealed answers)
@@ -27,7 +28,7 @@ const MAX_PLAYERS = 40;
 const MAX_BODY = 64 * 1024;
 const TEAMS = ['masala', 'tadka'];
 
-const PAGES = { '/': 'player.html', '/play': 'player.html', '/host': 'desi-feud.html' };
+const PAGES = { '/': 'player.html', '/play': 'player.html', '/host': 'desi-feud.html', '/tv': 'tv.html' };
 
 let pub = null;              // latest public view from the host
 let pubSeq = -Infinity;
@@ -86,7 +87,8 @@ async function api(req, res, url) {
       'x-accel-buffering': 'no'
     });
     res.write('retry: 2000\n\n');
-    const role = url.searchParams.get('role') === 'host' ? 'host' : 'player';
+    const want = url.searchParams.get('role');
+    const role = want === 'host' || want === 'tv' ? want : 'player';
     const pid = role === 'player' ? (url.searchParams.get('id') || null) : null;
     const c = { res, role, pid };
     clients.add(c);
@@ -182,8 +184,9 @@ const server = http.createServer(async (req, res) => {
 });
 
 // Keep SSE connections alive through proxies (cloud hosts drop idle streams).
-setInterval(() => { for (const c of clients) c.res.write(': ping\n\n'); }, 20000).unref();
+// A TV gets a real event, so its page can tell when the connection has silently died.
+setInterval(() => { for (const c of clients) c.role === 'tv' ? sse(c, 'ping', 1) : c.res.write(': ping\n\n'); }, 20000).unref();
 
 server.listen(PORT, HOST, () => {
-  console.log(`DESI FEUD relay on http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}  (host: /host, players: /)` + (PIN ? '  [HOST_PIN set]' : ''));
+  console.log(`DESI FEUD relay on http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}  (host: /host, players: /, TV: /tv)` + (PIN ? '  [HOST_PIN set]' : ''));
 });

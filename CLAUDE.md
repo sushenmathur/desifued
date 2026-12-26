@@ -112,3 +112,7 @@ Sushen. He prefers concise, action-oriented updates and expects things to be ver
   - A lower reply now scores for the first team, and play goes back to it by itself. The ledger entry keeps who gave it as `e.by`, so undo hands the reply back.
   - A number 1 answer wins the face-off outright, so a SWITCH after it isn't treated as a face-off reply. A wrong reply is still a normal strike, with no automatic switch.
   - Kept different from the show on purpose: points score straight away, and a team that passes keeps its face-off points. `S.v` is 13.
+- 2026-12-26 (Sushen): **A wrong face-off reply isn't a strike.** This replaces "a wrong reply is still a normal strike" in the note above.
+  - After a SWITCH in the face-off, the dock's big button reads "❌ WRONG · MASALA plays on" instead of STRIKE. It buzzes and flashes ❌ everywhere, adds no strike and gives play back to the first team.
+  - It's a zero-point ledger entry (`foMiss`), so undo hands the reply back. `foReply()` is the one place that decides whether a face-off reply is due. The dock tap-guard covers the WRONG → STRIKE change. `S.v` is 14.
+  - Still a normal strike: a wrong answer before anything has been found, or after a number 1 answer.

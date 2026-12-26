@@ -680,7 +680,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
     const d = deal(pack, seen[pack] || [], o.prevQids || []);
     seen[pack] = d.seen;
     return {
-      v: 13, pack: pack, picking: true, qids: d.qids, seen: seen,
+      v: 14, pack: pack, picking: true, qids: d.qids, seen: seen,
       r: 0, final: false, started: false, sound: o.sound !== false, ledger: [],
       maxStrikes: o.maxStrikes === 2 ? 2 : 3, gid: newGid(),
       rounds: ROUND_IDX.map(i => ({ active: i % 2 ? 'tadka' : 'masala', strikes: 0, stealing: false, stealFrom: null, notes: '', buzz: null, buzzN: 0, face: {}, live: null, shown: false }))
@@ -692,7 +692,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
       if (!raw) return null;
       const s = JSON.parse(raw);
       // v11 = X-Rated is its own category (v9 = 5-round games, S.qids/S.seen). Older saves start fresh.
-      if (!s || s.v !== 13 || !PACKS[s.pack] || !validQids(s.qids, s.pack) || !Array.isArray(s.ledger) || !Array.isArray(s.rounds) || s.rounds.length !== NROUNDS) return null;
+      if (!s || s.v !== 14 || !PACKS[s.pack] || !validQids(s.qids, s.pack) || !Array.isArray(s.ledger) || !Array.isArray(s.rounds) || s.rounds.length !== NROUNDS) return null;
       if (typeof s.r !== 'number' || s.r < 0 || s.r > LAST) s.r = 0;
       if (s.maxStrikes !== 2) s.maxStrikes = 3;
       if (!s.gid) s.gid = newGid();
@@ -727,13 +727,14 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
     const entries = S.ledger.filter(e => e.r === r);
     const found = {};
     const banked = { masala: 0, tadka: 0 };
-    let resolved = null, pot = 0;
+    let resolved = null, pot = 0, foMiss = false;
     for (const e of entries) {
       if (e.type === 'answer') { found[e.a] = { team: e.team, pts: e.pts }; banked[e.team] += e.pts; pot += e.pts;
         if (e.fo) { banked[e.team] += e.fo; banked[other(e.team)] -= e.fo; Object.keys(found).forEach(k => { found[k].team = e.team; }); }
       }
       else if (e.type === 'steal') { if (e.a !== null) { found[e.a] = { team: e.to, pts: e.pts, stolen: true }; pot += e.pts; } resolved = e; }
       else if (e.type === 'stealFail') resolved = e;
+      else if (e.type === 'foMiss') foMiss = true;
     }
     const allFound = Object.keys(found).length === Q(r).a.length;
     let phase;
@@ -743,7 +744,14 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
     else if (rs.strikes >= S.maxStrikes) phase = 'strikes';
     else phase = 'play';
     const over = phase === 'stolen' || phase === 'defended' || phase === 'cleared';
-    return { rs, entries, found, banked, resolved, phase, over, pot };
+    return { rs, entries, found, banked, resolved, phase, over, pot, foMiss };
+  }
+
+  /* Face-off reply: the round has one answer (not number 1, which wins outright) and the host has switched to the
+     other team, with no strike or wrong reply since. Returns the answer to beat, or null. */
+  function foReply(I) {
+    const got = Object.keys(I.found).map(Number), f = got.length === 1 ? I.found[got[0]] : null;
+    return f && got[0] > 0 && I.phase === 'play' && !I.foMiss && !I.rs.strikes && f.team !== I.rs.active ? { a: got[0], team: f.team, pts: f.pts } : null;
   }
 
   /* ================= Sound (Web Audio, no files) ================= */
@@ -842,14 +850,11 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
       toast('🎯 STOLEN! ' + TEAM[to] + ' +' + (bank + pts));
     } else {
       const e = { type: 'answer', r: S.r, a: i, team: I.rs.active, pts: pts };
-      // Face-off: the round's first answer, then the other team's reply straight after a SWITCH (no strike between).
-      // The higher-ranked answer wins both answers' points. Reply higher: it takes the first answer's points (e.fo).
+      // Face-off reply. The higher-ranked answer wins both answers' points. Reply higher: it takes the first answer's points (e.fo).
       // Reply lower: it scores for the first team, which gets play back (e.by = who gave it, for undo).
-      // Number 1 wins outright, so a switch after it is just a switch, as is any later one.
-      const got = Object.keys(I.found).map(Number), first = got.length === 1 ? I.found[got[0]] : null;
-      const reply = first && got[0] > 0 && !I.rs.strikes && first.team !== e.team;
-      if (reply && i < got[0]) e.fo = first.pts;
-      else if (reply) { e.by = e.team; e.team = I.rs.active = first.team; }
+      const reply = foReply(I);
+      if (reply && i < reply.a) e.fo = reply.pts;
+      else if (reply) { e.by = e.team; e.team = I.rs.active = reply.team; }
       S.ledger.push(e);
       fx.ding();
       if (reply) toast('⚡ ' + TEAM[e.team] + ' wins the face-off · +' + (e.pts + (e.fo || 0)));
@@ -864,6 +869,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
     if (e.type === 'answer') return '↶ Removed “' + rd.a[e.a][0] + '” (−' + e.pts + ' ' + SHORT[e.team] + ')' + (e.fo ? '. ' + SHORT[other(e.team)] + ' gets its ' + e.fo + ' back' : '');
     if (e.type === 'steal') return e.a !== null ? '↶ Steal undone (“' + rd.a[e.a][0] + '”)' : '↶ Steal success undone';
     if (e.type === 'stealFail') return '↶ Steal fail undone';
+    if (e.type === 'foMiss') return '↶ ' + TEAM[e.by] + ' can reply again';
     return '↶ Removed ' + (e.pts > 0 ? '+' : '−') + Math.abs(e.pts) + ' points (' + SHORT[e.team] + ')';
   }
 
@@ -877,6 +883,15 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
       if (I.over) return toast('Round over');
       if (I.phase === 'steal') return toast('Wrong steal answer? Tap STEAL FAIL');
       if (I.rs.strikes >= maxK()) return toast('Already ' + maxK() + ' strikes. Tap 🎯 STEAL');
+      const reply = foReply(I);
+      if (reply) {                                     // wrong face-off reply: no strike, the first team plays on
+        S.ledger.push({ type: 'foMiss', r: S.r, by: I.rs.active });
+        I.rs.active = reply.team;
+        fx.buzz();
+        flashStrikes(1);
+        toast('⚡ ' + TEAM[reply.team] + ' wins the face-off');
+        return commit();
+      }
       I.rs.strikes++;
       fx.buzz();
       flashStrikes(I.rs.strikes);
@@ -967,7 +982,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
           const rs = S.rounds[S.r];
           rs.stealing = true; rs.stealFrom = e.from; rs.active = e.to;
         }
-        if (e.by) S.rounds[S.r].active = e.by;        // lower face-off reply: back to the team that was replying
+        if (e.by) S.rounds[S.r].active = e.by;        // lower or wrong face-off reply: back to the team that gave it
         fx.undo();
         toast(undoMsg(e));
         commit();
@@ -1245,7 +1260,9 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
         + 'Move players under <b>Players</b> below. Everyone in? Tap <b>▶ START GAME</b>.';
     } else if (ph === 'play') {
       bc += ' hint';
-      bh = I.rs.strikes
+      const fr = foReply(I);
+      bh = fr ? '⚡ Face-off reply from <b class="c-' + act + '">' + TEAM[act] + '</b>. Right answer? <b>Tap it below.</b> Wrong? <b>❌ WRONG</b> (no strike).'
+        : I.rs.strikes
         ? 'Strike ' + I.rs.strikes + ' of ' + maxK() + '. Right answer? <b>Tap it below.</b> Wrong? <b>❌ STRIKE</b>.'
         : 'Answer called out? <b>Tap it below.</b> Wrong? <b>❌ STRIKE</b>.' + (m > 1 ? ' Points are doubled automatically.' : '');
     } else if (ph === 'strikes') {
@@ -1309,12 +1326,12 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
     let dh;
     if (LOBBY) { const n = teamCounts(); dh = big('startGame', 'next', '▶ START GAME', 'MASALA ' + n.masala + ' · TADKA ' + n.tadka); }
     else if (faceoffPending(I)) { const n = nominees(S.r); dh = sm('undo', '↶', 'UNDO', true) + big('faceGo', 'stealgo', '⚡ BUZZER ON', [n.masala, n.tadka].filter(Boolean).map(x => x.name).join(' vs ')) + sm('swap', '⇄', 'SWITCH'); }
-    else if (ph === 'play') dh = sm('undo', '↶', 'UNDO', !I.entries.length) + big('strike', 'strike', '❌ STRIKE') + sm('swap', '⇄', 'SWITCH');
+    else if (ph === 'play') dh = sm('undo', '↶', 'UNDO', !I.entries.length) + (foReply(I) ? big('strike', 'strike', '❌ WRONG', SHORT[foReply(I).team] + ' plays on') : big('strike', 'strike', '❌ STRIKE')) + sm('swap', '⇄', 'SWITCH');
     else if (ph === 'strikes') dh = sm('undo', '↶', 'UNDO', !I.entries.length) + big('steal', 'stealgo', '🎯 STEAL', TEAM[other(act)]) + sm('resetStrikes', '↺', 'RESET');
     else if (ph === 'steal') dh = big('stealFail', 'no half', '✖ STEAL FAIL') + big('stealOk', 'ok half', '✅ STEAL SUCCESS');
     else dh = sm('undo', '↶', 'UNDO', !I.entries.length) + big('next', 'next', nextLabel);
     $('#dockInner').innerHTML = dh;
-    const key = ph + '|' + S.r + '|' + S.final + '|' + LOBBY + '|' + faceoffPending(I) + '|' + buzzOpen(I);
+    const key = ph + '|' + S.r + '|' + S.final + '|' + LOBBY + '|' + faceoffPending(I) + '|' + buzzOpen(I) + '|' + !!foReply(I);
     if (lastDockKey !== null && key !== lastDockKey) dockLockUntil = performance.now() + 650;
     lastDockKey = key;
 
@@ -1415,7 +1432,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
       r: S.r, total: NROUNDS, q: rd.q, x: m, fin: isFinal(S.r), last: S.r === LAST,
       final: S.final, scores: sc,
       winner: sc.masala > sc.tadka ? 'masala' : sc.tadka > sc.masala ? 'tadka' : null,
-      strikes: I.rs.strikes, maxStrikes: maxK(), active: act, phase: ph, over: I.over, pot: I.pot,
+      strikes: I.rs.strikes, foMiss: I.foMiss, maxStrikes: maxK(), active: act, phase: ph, over: I.over, pot: I.pot,
       amount: amount, team: team, tiles: tiles,
       buzz: { id: buzzId(S.r), open: buzzOpen(I), winner: I.rs.buzz || null,
               pending: faceoffPending(I) || regrouping(I), face: I.rs.live || (faceoffPending(I) ? nominees(S.r) : null),

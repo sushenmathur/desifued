@@ -184,8 +184,8 @@ const server = http.createServer(async (req, res) => {
 });
 
 // Keep SSE connections alive through proxies (cloud hosts drop idle streams).
-// Players and TVs get a real event, so their pages can tell when the connection has silently died.
-setInterval(() => { for (const c of clients) c.role === 'host' ? c.res.write(': ping\n\n') : sse(c, 'ping', 1); }, 20000).unref();
+// It's a real event, not a comment, so each page can tell when its connection has silently died.
+setInterval(() => broadcast('ping', 1), 20000).unref();
 
 server.listen(PORT, HOST, () => {
   console.log(`DESI FEUD relay on http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}  (host: /host, players: /, TV: /tv)` + (PIN ? '  [HOST_PIN set]' : ''));

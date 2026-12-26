@@ -1,8 +1,9 @@
-"""Players' phones reconnect by themselves (no lock/unlock or reload needed).
+"""Players' phones and the host's phone reconnect by themselves (no lock/unlock or reload needed).
 
 A 502 from the tunnel (which ends an EventSource for good), a server restart, and a connection that dies
 silently (no ping for 50 s) must all recover, with the player keeping their name and team. A player who
-left, or was removed, must not be reconnected.
+left, or was removed, must not be reconnected. The host must get new players and buzzes again, and resend a
+tap that failed to reach the server.
 """
 from playwright.sync_api import sync_playwright
 import http.client, json, os, pathlib, socket, subprocess, time, urllib.request
@@ -63,14 +64,47 @@ try:
         n = C.evaluate('__es.length'); H.evaluate("() => [...document.querySelectorAll('#mpPanel .mp-pl')].find(e => e.textContent.includes('Anu')).querySelector('[data-action=mpKick]').click()")
         C.wait_for_selector('#joinView:not([hidden])'); C.clock.run_for(70000)
         check('a removed player is not reconnected', C.evaluate('__es.length') == n)
+
+        # ---------- host's phone ----------
+        HLIVE = "document.querySelector('#mpLive').classList.contains('on')"
+        hc = b.new_context(viewport={'width': 390, 'height': 844}); hc.add_init_script(SPY); H.context.close()
+        H = hc.new_page(); H.on('pageerror', lambda e: errs.append(str(e))); H.clock.install()
+        H.goto(BASE + '/host'); H.wait_for_function(HLIVE)
+        def hdock(a): H.clock.run_for(800); H.click(f'#dockInner [data-action="{a}"]')
+        D = phone('Dev'); H.wait_for_function("document.querySelectorAll('#mpPanel .mp-pl').length === 2")
+        hdock('startGame'); H.clock.run_for(100); D.wait_for_selector('#play:not([hidden])')
+        q = H.text_content('#question')
+        D.evaluate("window.__raw = []; __es[__es.length - 1].addEventListener('state', e => __raw.push(e.data))")
+        bad_gateway(H); restart(); H.wait_for_function("__es[__es.length - 1].readyState === 2")
+        check('host 502: says RECONNECTING meanwhile', 'RECONNECTING' in H.text_content('#mpLive'))
+        H.context.unroute('**/api/events*'); H.clock.run_for(4000)
+        check('host 502: reconnects by itself', ok(H, HLIVE + ' && __es[__es.length - 1].readyState === 1'))
+        E2 = phone('Meera'); check('host: sees a new player after recovering', ok(H, "document.querySelector('#mpPanel').textContent.includes('Meera')"))
+        H.wait_for_function("document.querySelectorAll('#mpPanel .mp-pl').length === 3"); H.clock.run_for(100)
+        check('host recovery mid face-off doesn’t leak the question', q not in D.content() and q not in E2.content() and q not in ''.join(D.evaluate('__raw')))
+        hdock('faceGo'); H.clock.run_for(100)
+        up = next((g for g in (A, D, E2) if ok(g, "document.querySelector('#bzbtn').offsetWidth > 0", 3000)), None)
+        if up: up.click('#bzbtn')
+        check('host: gets the buzz after recovering', up is not None and ok(H, "document.querySelector('#mpBuzz').textContent.includes('buzzed first')"), H.text_content('#mpBuzz'))
+        H.context.route('**/api/state', lambda r: r.fulfill(status=502, body='bad gateway'))
+        H.click('#answers [data-i="0"]'); H.clock.run_for(100); H.wait_for_function('!(' + HLIVE + ')'); H.context.unroute('**/api/state')
+        H.clock.run_for(4000); check('host: a tap that didn’t reach the server is sent again', ok(D, "document.querySelector('#tiles .found')", 4000) and ok(H, HLIVE))
+        n = H.evaluate('__es.length'); H.evaluate("__es[__es.length - 1].dispatchEvent(new MessageEvent('ping', { data: '1' }))")
+        H.clock.run_for(45000); check('host: a ping keeps the connection', H.evaluate('__es.length') == n)
+        H.clock.run_for(15000); check('host: no ping for 50 s opens a fresh connection', H.evaluate('__es.length') == n + 1 and ok(H, HLIVE))
+        check('host: only one connection is open', H.evaluate('__es.filter(e => e.readyState !== 2).length') == 1)
         check('no JS errors', not errs, errs); b.close()
 
-    # the server's ping is a real event for players (a comment would be invisible to the page)
-    c = http.client.HTTPConnection('127.0.0.1', port, timeout=25); c.request('GET', '/api/events?role=player'); r = c.getresponse(); got = False; end = time.time() + 24
-    try:
-        while time.time() < end and not got: got = r.fp.readline().strip() == b'event: ping'
-    except OSError: pass
-    check('server pings players at least every 20 s', got)
+    # the server's ping is a real event (a comment would be invisible to the page)
+    rs = []
+    for role in ('player', 'host'):
+        c = http.client.HTTPConnection('127.0.0.1', port, timeout=25); c.request('GET', '/api/events?role=' + role); rs.append((role, c, c.getresponse()))
+    for role, c, r in rs:
+        got = False; end = time.time() + 24
+        try:
+            while time.time() < end and not got: got = r.fp.readline().strip() == b'event: ping'
+        except OSError: pass
+        check(f'server pings the {role} at least every 20 s', got)
 finally:
     proc.kill()
 print('\nFAILURES:', fails if fails else 'none')

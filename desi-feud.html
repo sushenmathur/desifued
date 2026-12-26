@@ -1344,7 +1344,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
      anywhere else the game is exactly the offline host controller. The host stays authoritative:
      it sends a public view (unrevealed answers stripped) after every change. */
   const PIN_KEY = 'desi-feud-pin';
-  const NET = { on: false, live: false, players: [], roster: false, regroup: 0, pin: '', timer: null };
+  const NET = { on: false, live: false, players: [], roster: false, regroup: 0, pin: '', timer: null, es: null, heard: 0, retry: null };
   try { NET.pin = localStorage.getItem(PIN_KEY) || ''; } catch (e) { /* ignore */ }
 
   const buzzId = r => S.gid + ':' + r + '.' + (S.rounds[r].buzzN || 0);
@@ -1426,7 +1426,11 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
     if (!NET.on || !NET.roster) return;
     clearTimeout(NET.timer);
     NET.timer = setTimeout(() => {
-      hostPost('/api/state', publicView()).then(() => setLive(true)).catch(e => { if (e.message !== 'pin') setLive(false); });
+      hostPost('/api/state', publicView()).then(() => setLive(true)).catch(e => {
+        if (e.message === 'pin') return;
+        setLive(false);
+        clearTimeout(NET.timer); NET.timer = setTimeout(publish, 3000);   // didn't arrive: send the latest view again
+      });
     }, 0);
   }
   function setLive(on) {
@@ -1470,6 +1474,32 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
     if (lobby() || faceoffPending(info())) { render(); publish(); } // keep waiting room / face-off picks current
   }
 
+  /* Same recovery rules as the players' phones and the TV: EventSource retries a dropped connection, but gives
+     up for good on an error page (e.g. the tunnel's 502 while the server restarts) and can't tell when a
+     connection has died silently. So: reopen after an error page, or if the server's 20 s ping stops for 50 s. */
+  function listen() {
+    clearTimeout(NET.retry);
+    if (NET.es) NET.es.close();
+    NET.heard = Date.now();
+    const es = NET.es = new EventSource('/api/events?role=host');
+    es.onopen = () => {
+      NET.heard = Date.now();
+      if (NET.players.length) { NET.regroup = Date.now() + 10000; setTimeout(publish, 10100); }
+      setLive(true); publish();
+    };
+    es.onerror = () => {
+      setLive(false);
+      if (es.readyState === 2) { clearTimeout(NET.retry); NET.retry = setTimeout(listen, 2000); }
+    };
+    ['ping', 'players', 'buzz'].forEach(n => es.addEventListener(n, () => { NET.heard = Date.now(); }));
+    es.addEventListener('players', ev => {
+      try { NET.players = JSON.parse(ev.data) || []; } catch (e) { NET.players = []; }
+      const first = !NET.roster; NET.roster = true;
+      renderPlayers(); if (first) publish();
+    });
+    es.addEventListener('buzz', ev => { try { onBuzz(JSON.parse(ev.data)); } catch (e) { /* ignore */ } });
+  }
+
   function netStart() {
     fetch('/api/hello', { cache: 'no-store' })
       .then(r => (r.ok ? r.json() : null))
@@ -1480,17 +1510,9 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
         $('#mpUrl').textContent = joinUrl();
         $('#mpTvUrl').textContent = joinUrl() + 'tv';
         renderPlayers();
-        const es = new EventSource('/api/events?role=host');
-        es.onopen = () => {
-          if (NET.players.length) { NET.regroup = Date.now() + 10000; setTimeout(publish, 10100); }
-          setLive(true); publish();
-        };
-        es.onerror = () => setLive(false);
-        es.addEventListener('players', ev => { try { NET.players = JSON.parse(ev.data) || []; } catch (e) { NET.players = []; }
-          const first = !NET.roster; NET.roster = true;
-          renderPlayers(); if (first) publish();
-        });
-        es.addEventListener('buzz', ev => { try { onBuzz(JSON.parse(ev.data)); } catch (e) { /* ignore */ } });
+        listen();
+        setInterval(() => { if (!document.hidden && Date.now() - NET.heard > 50000) { setLive(false); listen(); } }, 5000);
+        document.addEventListener('visibilitychange', () => { if (!document.hidden && (NET.es.readyState === 2 || Date.now() - NET.heard > 50000)) listen(); });
         render();
         publish();
       })

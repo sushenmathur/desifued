@@ -89,6 +89,25 @@ try:
         new(); ans(2); ans(0); check('same team answering twice: just adds up', sc() == (p1[2] + p1[0], 0), sc())
         new(); ans(2); ans(3); sw(); ans(0); check('switch after two answers moves nothing', sc() == (p1[2] + p1[3], p1[0]), sc())
 
+        # ---------- undo takes back strikes given after the answer ----------
+        wrong = lambda: 'WRONG' in O.text_content('#dockInner')
+        new(); ans(2); dock('strike'); O.click('#c-undo')
+        check('undoing an answer removes the strike given after it', strikes() == 0 and sc() == (0, 0), strikes())
+        check('…and says so', 'strike' in O.text_content('#toast'), O.text_content('#toast'))
+        ans(2); sw(); check('…so the next face-off reply gets WRONG, not STRIKE', wrong())
+        new(); dock('strike'); ans(2); dock('strike'); O.reload(); O.click('#c-undo')
+        check('a strike from before the answer stays (also after a reload)', strikes() == 1, strikes())
+        new(); dock('strike'); dock('strike'); ans(2); O.click('#c-reset'); dock('strike'); O.click('#c-undo')
+        check('strikes reset after the answer: a newer strike still goes', strikes() == 0, strikes())
+        new(); ans(2); sw(); dock('strike'); dock('strike'); O.click('#c-undo')
+        check('undoing a WRONG removes the strike after it and hands the reply back', strikes() == 0 and wrong() and active('tadka'))
+        new(); ans(0)
+        for _ in range(3): dock('strike')
+        dock('steal'); O.click('#c-undo')
+        check('undoing the answer during a steal ends the steal', strikes() == 0 and active('masala') and 'STEAL' not in O.text_content('#dockInner'), O.text_content('#dockInner'))
+        new(); O.click('#c-plus'); O.click('#adjChips [data-v="20"]'); O.click('#adjApply'); dock('strike'); O.click('#c-undo')
+        check('undoing a manual points change leaves strikes alone', strikes() == 1 and sc() == (0, 0), (strikes(), sc()))
+
         # ---------- double round, other direction ----------
         new(); O.click('#c-next'); O.click('#c-next'); d = P[2]
         O.click('#tile-tadka'); ans(4); sw(); ans(0)

@@ -13,7 +13,7 @@ v1 is complete and tested. Start with `plans/handoffs/HANDOFF_desi-feud-host-gam
   - every touch target is at least 44 px
   - no hover-dependent interactions
   - the bottom dock's big button always shows the next step
-- **Undo** reverses the last scoring action in the current round only. Keep the ledger-derived state model (see the handoff). Don't switch to snapshot undo.
+- **Undo** reverses the last scoring action in the current round only. Undoing an answer also removes the strikes given after it. Keep the ledger-derived state model (see the handoff). Don't switch to snapshot undo.
 - **Keep the 650 ms dock tap-guard** (`dockLockUntil`). It stops a fast extra tap from hitting a button that just appeared.
 - **Namespace any new CSS classes.** A `.final` class collision once turned the Round 15 badge into a full-screen overlay.
 - If you change the question data (`LIBRARY`) or the state shape, bump `KEY` (`desi-feud-v1`) or `S.v`. `LIBRARY` is generated from `tests/fixtures/desi-feud-library-top5.json`: edit the JSON, regenerate the inline block, and the tests read the same file (`test_all_packs.py` fails if they differ).
@@ -116,3 +116,6 @@ Sushen. He prefers concise, action-oriented updates and expects things to be ver
   - After a SWITCH in the face-off, the dock's big button reads "❌ WRONG · MASALA plays on" instead of STRIKE. It buzzes and flashes ❌ everywhere, adds no strike and gives play back to the first team.
   - It's a zero-point ledger entry (`foMiss`), so undo hands the reply back. `foReply()` is the one place that decides whether a face-off reply is due. The dock tap-guard covers the WRONG → STRIKE change. `S.v` is 14.
   - Still a normal strike: a wrong answer before anything has been found, or after a number 1 answer.
+- 2026-12-26 (Sushen): **Undoing an answer also removes the strikes given after it.** Before, a leftover strike stayed behind and made the next face-off reply show STRIKE instead of WRONG (found in a live bot game).
+  - Each `answer` and `foMiss` ledger entry keeps the strike count at that moment (`e.sx`), and undo goes back to it. Earlier strikes stay. Taking strikes off (RESET, or tapping one) lowers `sx` to match (`capSx()`).
+  - If those strikes had led to a steal in progress, the steal ends and play returns to the first team. Undoing a steal result or a manual points change leaves strikes alone. `S.v` is 15.

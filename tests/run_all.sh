@@ -12,6 +12,7 @@ python3 tests/test_player_sound.py || status=1
 python3 tests/test_host_sound.py  || status=1
 python3 tests/test_reveal.py      || status=1
 python3 tests/test_tv.py          || status=1
+python3 tests/test_faceoff.py     || status=1
 python3 tests/test_reconnect.py   || status=1
 python3 tests/test_multiplayer.py || status=1
 exit $status

@@ -2,7 +2,7 @@
 
 The face-off is the round's first answer (unless it's number 1, which wins outright) plus the other team's reply
 straight after a SWITCH. A higher-ranked reply moves the first team's points across; a lower one scores for the
-first team and hands play back to it. A wrong reply and any later switch move nothing. Undo
+first team and hands play back to it. A wrong reply hands play back with no strike. Later switches move nothing. Undo
 gives the points back, a steal afterwards takes the right total, double rounds move doubled points, a reload
 keeps it, and the host, a player's phone and the TV all agree (live, through server.mjs).
 """
@@ -70,8 +70,22 @@ try:
         dock('steal'); ans(0); check('steal after a lower reply takes both answers’ points', sc() == (0, both + p1[0]), sc())
         new(); ans(0); sw(); ans(2)
         check('number 1 wins outright: a switch after it isn’t a face-off reply', sc() == (p1[0], p1[2]) and active('tadka'), sc())
-        new(); ans(2); sw(); dock('strike'); ans(0)
-        check('wrong reply first: later answers move nothing', sc() == (p1[2], p1[0]), sc())
+        strikes = lambda: O.eval_on_selector_all('#strikes .x.on', 'e => e.length')
+        new(); ans(2); sw(); O.wait_for_timeout(700)
+        check('wrong reply: the dock says where play goes, not STRIKE', 'WRONG' in O.text_content('#dockInner [data-action="strike"]') and 'MASALA' in O.text_content('#dockInner [data-action="strike"]'), O.text_content('#dockInner'))
+        O.set_viewport_size({'width': 320, 'height': 568}); O.wait_for_timeout(100)
+        check('wrong reply: dock fits at 320 px', O.evaluate("document.documentElement.scrollWidth <= 320 && [...document.querySelectorAll('#dockInner button')].every(b => b.scrollWidth <= b.clientWidth + 1 && b.getBoundingClientRect().right <= 320 && b.offsetHeight >= 44)"))
+        O.set_viewport_size({'width': 390, 'height': 844})
+        O.click('#dockInner [data-action="strike"]'); O.evaluate("document.querySelector('#dockInner [data-action=\"strike\"]').click()")
+        check('wrong reply: no strike (even on a double tap), play back to the first team, points kept', strikes() == 0 and active('masala') and sc() == (p1[2], 0), (strikes(), sc()))
+        O.reload(); check('wrong reply: a reload keeps it', strikes() == 0 and active('masala') and sc() == (p1[2], 0))
+        dock('strike'); check('the next wrong answer is strike 1 as normal', strikes() == 1 and active('masala'))
+        O.click('#c-reset'); sw(); ans(0); check('after a wrong reply, a later switch moves nothing', sc() == (p1[2], p1[0]) and active('tadka'), sc())
+        new(); ans(2); sw(); dock('strike'); O.click('#c-undo')
+        check('undo after a wrong reply hands the reply back', active('tadka') and sc() == (p1[2], 0) and strikes() == 0)
+        ans(0); check('…and a higher reply then wins', sc() == (0, p1[2] + p1[0]), sc())
+        new(); sw(); dock('strike'); check('a wrong answer before anything is found is still a strike', strikes() == 1)
+        new(); ans(0); sw(); dock('strike'); check('after a number 1 answer, a wrong answer is still a strike', strikes() == 1)
         new(); ans(2); ans(0); check('same team answering twice: just adds up', sc() == (p1[2] + p1[0], 0), sc())
         new(); ans(2); ans(3); sw(); ans(0); check('switch after two answers moves nothing', sc() == (p1[2] + p1[3], p1[0]), sc())
 
@@ -91,7 +105,10 @@ try:
         H.wait_for_function("document.querySelector('#mpBuzz').textContent.includes('buzzed first')")
         first = 'masala' if 'active' in H.get_attribute('#tile-masala', 'class') else 'tadka'
         tot = p1[2] + p1[0]; want = (0, tot) if first == 'masala' else (tot, 0)
-        H.click('#answers [data-i="2"]'); H.click('#c-swap'); H.click('#answers [data-i="0"]')
+        for g in (T, ph[1]): g.evaluate("window.__s = []; addEventListener('desifeud:sfx', e => __s.push(e.detail))")
+        H.click('#answers [data-i="2"]'); H.click('#c-swap'); H.wait_for_timeout(700); H.click('#dockInner [data-action="strike"]'); T.wait_for_timeout(700)
+        check('live: a wrong reply buzzes and flashes ❌ on phone and TV, with no strike', all('buzz' in g.evaluate('__s') and g.eval_on_selector_all('#strikes .x.on', 'e => e.length') == 0 and '❌' in g.text_content('#flash') for g in (T, ph[1])))
+        H.click('#c-undo'); H.click('#answers [data-i="0"]')
         T.wait_for_selector('#tiles [data-i="0"].found'); ph[1].wait_for_selector('#tiles [data-i="0"].found')
         tv = lambda: (int(T.text_content('#score-masala')), int(T.text_content('#score-tadka')))
         check('live: host, phone and TV show the same moved points', sc(H) == want and sc(ph[1]) == want and tv() == want, (sc(H), sc(ph[1]), tv()))

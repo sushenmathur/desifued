@@ -405,6 +405,7 @@ body{color:var(--text);font-family:var(--body);font-size:calc(var(--u)*1.6);line
     if (a.r !== b.r) return;
     TEAMS.forEach(t => { if (a.scores[t] !== b.scores[t]) bumpNow.add(t); });
     if (b.strikes > a.strikes) { flash(b.strikes); sfx('buzz'); }
+    else if (b.foMiss && !a.foMiss) { flash(1); sfx('buzz'); }            // wrong face-off reply: buzzer, but no strike
     let found = 0, stolen = false;
     b.tiles.forEach((t, i) => {
       const was = a.tiles[i] && a.tiles[i].text;

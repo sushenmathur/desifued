@@ -70,7 +70,7 @@ try:
         check('undo is silent on the player phone', new == [], new)
 
         # steal → fanfare; undo; steal fail → fail sound
-        hdock('strike'); hdock('strike'); hdock('steal'); P.wait_for_timeout(500)
+        hdock('strike'); hdock('strike'); hdock('strike'); hdock('steal'); P.wait_for_timeout(500)
         new = after(lambda: H.click('#answers [data-i="2"]'))
         check('steal success → steal fanfare (4 notes)', new.count('triangle') == 4, new)
         H.click('#c-undo'); P.wait_for_timeout(500)

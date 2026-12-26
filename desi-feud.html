@@ -680,7 +680,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
     const d = deal(pack, seen[pack] || [], o.prevQids || []);
     seen[pack] = d.seen;
     return {
-      v: 14, pack: pack, picking: true, qids: d.qids, seen: seen,
+      v: 15, pack: pack, picking: true, qids: d.qids, seen: seen,
       r: 0, final: false, started: false, sound: o.sound !== false, ledger: [],
       maxStrikes: o.maxStrikes === 2 ? 2 : 3, gid: newGid(),
       rounds: ROUND_IDX.map(i => ({ active: i % 2 ? 'tadka' : 'masala', strikes: 0, stealing: false, stealFrom: null, notes: '', buzz: null, buzzN: 0, face: {}, live: null, shown: false }))
@@ -692,7 +692,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
       if (!raw) return null;
       const s = JSON.parse(raw);
       // v11 = X-Rated is its own category (v9 = 5-round games, S.qids/S.seen). Older saves start fresh.
-      if (!s || s.v !== 14 || !PACKS[s.pack] || !validQids(s.qids, s.pack) || !Array.isArray(s.ledger) || !Array.isArray(s.rounds) || s.rounds.length !== NROUNDS) return null;
+      if (!s || s.v !== 15 || !PACKS[s.pack] || !validQids(s.qids, s.pack) || !Array.isArray(s.ledger) || !Array.isArray(s.rounds) || s.rounds.length !== NROUNDS) return null;
       if (typeof s.r !== 'number' || s.r < 0 || s.r > LAST) s.r = 0;
       if (s.maxStrikes !== 2) s.maxStrikes = 3;
       if (!s.gid) s.gid = newGid();
@@ -849,7 +849,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
       fx.steal();
       toast('🎯 STOLEN! ' + TEAM[to] + ' +' + (bank + pts));
     } else {
-      const e = { type: 'answer', r: S.r, a: i, team: I.rs.active, pts: pts };
+      const e = { type: 'answer', r: S.r, a: i, team: I.rs.active, pts: pts, sx: I.rs.strikes };   // sx: strikes so far, for undo
       // Face-off reply. The higher-ranked answer wins both answers' points. Reply higher: it takes the first answer's points (e.fo).
       // Reply lower: it scores for the first team, which gets play back (e.by = who gave it, for undo).
       const reply = foReply(I);
@@ -863,6 +863,9 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
     popIndex = i;
     commit();
   }
+
+  // Strikes taken off: earlier answers must not count them any more, or undo would keep a newer strike.
+  function capSx(I) { I.entries.forEach(e => { if (e.sx > I.rs.strikes) e.sx = I.rs.strikes; }); }
 
   function undoMsg(e) {
     const rd = Q(e.r);
@@ -885,7 +888,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
       if (I.rs.strikes >= maxK()) return toast('Already ' + maxK() + ' strikes. Tap 🎯 STEAL');
       const reply = foReply(I);
       if (reply) {                                     // wrong face-off reply: no strike, the first team plays on
-        S.ledger.push({ type: 'foMiss', r: S.r, by: I.rs.active });
+        S.ledger.push({ type: 'foMiss', r: S.r, by: I.rs.active, sx: 0 });
         I.rs.active = reply.team;
         fx.buzz();
         flashStrikes(1);
@@ -902,7 +905,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
       const I = info();
       if (!(I.phase === 'play' || I.phase === 'strikes')) return toast('Strikes are locked right now');
       if (!I.rs.strikes) return toast('No strikes yet');
-      I.rs.strikes--;
+      I.rs.strikes--; capSx(I);
       toast('Strike removed (' + I.rs.strikes + '/' + maxK() + ')');
       commit();
     },
@@ -927,7 +930,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
     resetStrikes() {
       const I = info();
       if (!(I.phase === 'play' || I.phase === 'strikes')) return;
-      I.rs.strikes = 0;
+      I.rs.strikes = 0; capSx(I);
       toast('Strikes reset');
       commit();
     },
@@ -979,12 +982,17 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
         if (e.r !== S.r) continue;
         S.ledger.splice(k, 1);
         if (e.type === 'steal' || e.type === 'stealFail') {
-          const rs = S.rounds[S.r];
-          rs.stealing = true; rs.stealFrom = e.from; rs.active = e.to;
+          Object.assign(S.rounds[S.r], { stealing: true, stealFrom: e.from, active: e.to });
         }
-        if (e.by) S.rounds[S.r].active = e.by;        // lower or wrong face-off reply: back to the team that gave it
+        const rs = S.rounds[S.r];
+        let off = 0;
+        if (rs.strikes > e.sx) {                       // answers only: strikes given after it go too, and so does a steal they led to
+          off = rs.strikes - e.sx; rs.strikes = e.sx;
+          if (rs.stealing) { rs.stealing = false; rs.active = rs.stealFrom; rs.stealFrom = null; }
+        }
+        if (e.by) rs.active = e.by;                    // lower or wrong face-off reply: back to the team that gave it
         fx.undo();
-        toast(undoMsg(e));
+        toast(undoMsg(e) + (off ? ' and ' + off + (off > 1 ? ' strikes' : ' strike') : ''));
         commit();
         return;
       }

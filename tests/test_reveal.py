@@ -101,7 +101,7 @@ try:
         check('undo: panel face up again, no ding', abs(m22(P1, 2) - 1) < 0.01 and 'ding' not in sfx(P1))
 
         # ---------- steal: fanfare instead of ding, then the rest flip open one by one ----------
-        hdock('strike'); hdock('strike'); hdock('steal'); P1.wait_for_timeout(500)
+        hdock('strike'); hdock('strike'); hdock('strike'); hdock('steal'); P1.wait_for_timeout(500)
         P1.evaluate('__sfx.length = 0; __flips.length = 0')
         H.click('#answers [data-i="3"]')
         P1.wait_for_selector('#tiles [data-i="3"].found'); P1.wait_for_timeout(1600)

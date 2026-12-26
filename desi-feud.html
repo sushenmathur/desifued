@@ -680,7 +680,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
     const d = deal(pack, seen[pack] || [], o.prevQids || []);
     seen[pack] = d.seen;
     return {
-      v: 12, pack: pack, picking: true, qids: d.qids, seen: seen,
+      v: 13, pack: pack, picking: true, qids: d.qids, seen: seen,
       r: 0, final: false, started: false, sound: o.sound !== false, ledger: [],
       maxStrikes: o.maxStrikes === 2 ? 2 : 3, gid: newGid(),
       rounds: ROUND_IDX.map(i => ({ active: i % 2 ? 'tadka' : 'masala', strikes: 0, stealing: false, stealFrom: null, notes: '', buzz: null, buzzN: 0, face: {}, live: null, shown: false }))
@@ -692,7 +692,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
       if (!raw) return null;
       const s = JSON.parse(raw);
       // v11 = X-Rated is its own category (v9 = 5-round games, S.qids/S.seen). Older saves start fresh.
-      if (!s || s.v !== 12 || !PACKS[s.pack] || !validQids(s.qids, s.pack) || !Array.isArray(s.ledger) || !Array.isArray(s.rounds) || s.rounds.length !== NROUNDS) return null;
+      if (!s || s.v !== 13 || !PACKS[s.pack] || !validQids(s.qids, s.pack) || !Array.isArray(s.ledger) || !Array.isArray(s.rounds) || s.rounds.length !== NROUNDS) return null;
       if (typeof s.r !== 'number' || s.r < 0 || s.r > LAST) s.r = 0;
       if (s.maxStrikes !== 2) s.maxStrikes = 3;
       if (!s.gid) s.gid = newGid();
@@ -843,12 +843,16 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
     } else {
       const e = { type: 'answer', r: S.r, a: i, team: I.rs.active, pts: pts };
       // Face-off: the round's first answer, then the other team's reply straight after a SWITCH (no strike between).
-      // A higher-ranked reply wins it and takes the first answer's points as well (e.fo). Later switches move nothing.
-      const got = Object.keys(I.found);
-      if (got.length === 1 && !I.rs.strikes && I.found[got[0]].team !== e.team && i < +got[0]) e.fo = I.found[got[0]].pts;
+      // The higher-ranked answer wins both answers' points. Reply higher: it takes the first answer's points (e.fo).
+      // Reply lower: it scores for the first team, which gets play back (e.by = who gave it, for undo).
+      // Number 1 wins outright, so a switch after it is just a switch, as is any later one.
+      const got = Object.keys(I.found).map(Number), first = got.length === 1 ? I.found[got[0]] : null;
+      const reply = first && got[0] > 0 && !I.rs.strikes && first.team !== e.team;
+      if (reply && i < got[0]) e.fo = first.pts;
+      else if (reply) { e.by = e.team; e.team = I.rs.active = first.team; }
       S.ledger.push(e);
       fx.ding();
-      if (e.fo) toast('⚡ ' + TEAM[e.team] + ' wins the face-off · +' + (e.pts + e.fo));
+      if (reply) toast('⚡ ' + TEAM[e.team] + ' wins the face-off · +' + (e.pts + (e.fo || 0)));
       if (info().phase === 'cleared') toast('🎉 Board cleared!');
     }
     popIndex = i;
@@ -963,6 +967,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
           const rs = S.rounds[S.r];
           rs.stealing = true; rs.stealFrom = e.from; rs.active = e.to;
         }
+        if (e.by) S.rounds[S.r].active = e.by;        // lower face-off reply: back to the team that was replying
         fx.undo();
         toast(undoMsg(e));
         commit();

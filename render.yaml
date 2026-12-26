@@ -1,6 +1,7 @@
-# Render blueprint: one free web service runs the relay and serves both pages.
+# Render blueprint: one free web service runs the relay and serves every page.
 #   https://<service>.onrender.com/host  → host controller (your iPhone)
 #   https://<service>.onrender.com/      → player join page (everyone else)
+#   https://<service>.onrender.com/tv    → TV view for the shared screen
 services:
   - type: web
     name: desi-feud

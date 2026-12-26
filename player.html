@@ -712,19 +712,32 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 
   /* ---------- live connection ---------- */
   function setLive(on) { const l = $('#live'); l.textContent = on ? '● LIVE' : '○ RECONNECTING'; l.classList.toggle('on', on); }
+  /* Reconnect without anyone touching the phone. EventSource retries a dropped connection, but gives up for
+     good on an error page (e.g. the tunnel's 502 while the server restarts) and can't tell when a connection
+     has died silently. So: reopen after an error page, or if the server's 20 s ping stops for 50 s. */
+  let heard = 0, retry = null;
+  const stale = () => !es || es.readyState === 2 || Date.now() - heard > 50000;
   function connect() {
+    clearTimeout(retry);
     if (es) es.close();
+    if (!me) return;                                         // left or removed while a retry was waiting
+    heard = Date.now();
     es = new EventSource('/api/events?role=player&id=' + encodeURIComponent(me.id));
-    es.onopen = () => setLive(true);
-    es.onerror = () => setLive(false);
+    es.onopen = () => { heard = Date.now(); setLive(true); };
+    es.onerror = () => {
+      setLive(false);
+      if (es && es.readyState === 2) { clearTimeout(retry); retry = setTimeout(connect, 2000 + Math.random() * 1000); }   // spread out, so phones don't all return at once
+    };
+    ['ping', 'state', 'players', 'buzz'].forEach(n => es.addEventListener(n, () => { heard = Date.now(); }));
     es.addEventListener('state', ev => { try { onState(JSON.parse(ev.data)); } catch (e) { /* ignore */ } });
     es.addEventListener('players', ev => { try { onPlayers(JSON.parse(ev.data)); } catch (e) { /* ignore */ } });
     es.addEventListener('buzz', ev => { try { onBuzz(JSON.parse(ev.data)); } catch (e) { /* ignore */ } });
     es.addEventListener('kicked', () => { me = null; saveMe(); es.close(); es = null; showJoin('The host removed you from the game. Join again if that was a mistake.'); });
   }
+  setInterval(() => { if (me && es && !document.hidden && Date.now() - heard > 50000) { setLive(false); connect(); } }, 5000);
   // iOS can drop the stream while the phone is locked: reconnect when it comes back.
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && me && (!es || es.readyState === 2)) connect();
+    if (document.visibilityState === 'visible' && me && stale()) connect();
   });
 
   let rejoining = false;

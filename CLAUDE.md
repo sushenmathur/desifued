@@ -27,7 +27,7 @@ python tests/test_game.py     # expect: FAILURES: none        (57 checks)
 python tests/test_layout.py   # expect: LAYOUT FAILURES: none (320/375/390 px)
 ```
 
-Multiplayer: `python tests/test_multiplayer.py` (starts `node server.mjs` itself; about 60 s). `tests/test_shuffle.py` covers question dealing, `tests/test_packs.py` the category picker, `tests/test_all_packs.py` checks the inline library against the fixture and plays all 105 questions (6 games each for Family, Kids and After Dark, 3 for X-Rated), `tests/test_skip.py` covers SKIP QUESTION, `tests/test_player_sound.py` the player-phone sounds, `tests/test_host_sound.py` the host-phone sounds and `tests/test_reveal.py` the Ding and Flip reveal. `tests/run_all.sh` runs all ten. The tests read expected questions and points from `tests/fixtures/desi-feud-library-top5.json`, so they don't hard-code pack content.
+Multiplayer: `python tests/test_multiplayer.py` (starts `node server.mjs` itself; about 60 s). `tests/test_shuffle.py` covers question dealing, `tests/test_packs.py` the category picker, `tests/test_all_packs.py` checks the inline library against the fixture and plays all 105 questions (6 games each for Family, Kids and After Dark, 3 for X-Rated), `tests/test_skip.py` covers SKIP QUESTION, `tests/test_player_sound.py` the player-phone sounds, `tests/test_host_sound.py` the host-phone sounds and `tests/test_reveal.py` the Ding and Flip reveal. `tests/test_tv.py` the TV view (`pip install opencv-python-headless` for its QR scan check). `tests/test_reconnect.py` the players' and host's phones reconnecting. `tests/run_all.sh` runs all twelve. The tests read expected questions and points from `tests/fixtures/desi-feud-library-top5.json`, so they don't hard-code pack content.
 The two host suites test offline play (`file://`). Served live, the host opens in the waiting room, so their live-mode coverage (incl. host 44 px targets in the waiting room) now lives in `test_multiplayer.py`.
 Cloud containers: pin Python Playwright to the version of the pre-installed browsers (`pip install playwright==1.63.0`) instead of running `playwright install`.
 
@@ -77,7 +77,7 @@ Sushen. He prefers concise, action-oriented updates and expects things to be ver
   - The host page is unchanged. Players' phones still never receive unrevealed answers.
   - Sounds go through `sfx(name)`, which also fires a `desifeud:sfx` page event used by the tests. Classes are namespaced `.df-*`.
   - Tested by `tests/test_reveal.py` (fails on the old page); `test_player_sound.py` now expects the bell.
-- 2026-11-04 (Sushen): **Main server = Raspberry Pi 4/5 behind a Cloudflare Tunnel at https://desifeud.sushenmathur.com; Render stays as the backup** (same `main` branch). No game code changes; see `DEPLOY-PI.md`.
+- 2026-11-04 (Sushen; **planned, not set up yet: see the 2026-12-26 hosting note**): **Main server = Raspberry Pi 4/5 behind a Cloudflare Tunnel at https://desifeud.sushenmathur.com; Render stays as the backup** (same `main` branch). No game code changes; see `DEPLOY-PI.md`.
   - `deploy/pi/install.sh` (re-runnable) installs Node 22, a locked-down `desifeud` user and `deploy/pi/desi-feud.service`.
   - Settings live in `/etc/desi-feud.env`: `HOST=127.0.0.1`, so only the tunnel can reach the server; `PORT=8080`; and `HOST_PIN`, which is **mandatory on the public URL** (random 6 digits if not given, kept on re-runs).
   - `deploy/pi/update.sh` pulls `main` and restarts the server.
@@ -92,4 +92,15 @@ Sushen. He prefers concise, action-oriented updates and expects things to be ver
   - The first X-Rated game plays its questions 1–5 in order, then 3 games before repeats.
   - After Dark is back to its 30 cheeky questions, with the subtitle "Cheeky + 90s · adults only".
   - `S.v` is 11.
-
+- 2026-12-26 (Sushen): **TV view at `/tv`** (`tv.html`), modelled on the TV page in his party-room repo. This adds a shared screen next to the players' phones; it doesn't replace them.
+  - Display only: it connects as `role=tv`, is never counted as a player, and gets the same sanitised public view as the phones, so it never receives unrevealed answers or a question hidden before BUZZER ON.
+  - Lobby: QR code, join address and teams. Game: question, Ding and Flip panels, scores, strikes, buzz winner, and a small join code for latecomers. Then the final. The host's Players panel shows the address.
+  - The QR code is made in the page (`qrMatrix`: byte mode, level M, versions 1–6, up to 106 characters), so there's still no library.
+  - Every size scales from `--u` (1/100 of a 16:9 screen's width, set in script). Avoid the newest CSS and JS here (`inset`, flex `gap`, `?.`): TV browsers lag behind.
+  - Sounds play from the TV after one press of OK or a click (browser rule). Phones keep their own sounds.
+  - It recovers unattended: it reopens after an error page (e.g. the tunnel's 502), or if the server's 20 s `ping` event stops for 50 s.
+  - **Leak fixed on the way (host page):** a host reload or server restart during a pending face-off sent the hidden question to every screen, because the player list was briefly empty. The host now waits for the first player list before publishing (`NET.roster`), and keeps the question hidden for up to 10 s while phones rejoin (`NET.regroup`).
+  - `S.v` is unchanged (no state or question changes). Tested by `tests/test_tv.py`.
+- 2026-12-26 (Sushen): **Players' phones reconnect by themselves**, using the same rules as the TV: reopen 2–3 s after an error page (e.g. the tunnel's 502), or when the server's 20 s `ping` event (now sent to players too) stops for 50 s. They keep their name and team. Players who left or were removed aren't reconnected. Before this, a phone could sit on RECONNECTING until it was locked and unlocked or reloaded. Tested by `tests/test_reconnect.py`.
+- 2026-12-26 (Sushen): **The host page reconnects by itself too** (`listen()`), with the same rules as the players' phones and the TV. The server's `ping` event now goes to everyone. If a host update fails to reach the server, the latest view is sent again every 3 s until it does. Tested by `tests/test_reconnect.py`.
+- 2026-12-26 (Sushen): **Hosting right now = Render** (https://desi-feud.onrender.com), deployed from `main`. The Raspberry Pi and https://desifeud.sushenmathur.com are not set up yet, so give Render addresses and steps. Update this note when the Pi goes live.

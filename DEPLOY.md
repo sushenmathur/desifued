@@ -1,6 +1,6 @@
 # Deploying DESI FEUD to Render (free)
 
-> The main server is now a Raspberry Pi at https://desifeud.sushenmathur.com; see [DEPLOY-PI.md](DEPLOY-PI.md). Render stays deployed as the **backup** (https://desi-feud.onrender.com).
+> **This is the live server:** https://desi-feud.onrender.com. Moving to a Raspberry Pi is planned but not set up yet; see [DEPLOY-PI.md](DEPLOY-PI.md).
 
 One Render web service runs `server.mjs`, which serves every page and keeps every phone in sync.
 No dependencies and no build step.
@@ -8,7 +8,7 @@ No dependencies and no build step.
 ## One-off setup (about 5 minutes)
 
 1. Sign in at https://render.com with your GitHub account. Give Render access to `sushenmathur/desifued`. Private repos are fine.
-2. **New → Blueprint**, pick `sushenmathur/desifued`, then choose the branch that contains `render.yaml`. That's `main` once this branch is merged, or `claude/admiring-wright-13ulxx` until then.
+2. **New → Blueprint**, pick `sushenmathur/desifued`, then choose the branch that contains `render.yaml`. That's `main`; Render redeploys by itself each time something is merged into it.
 3. When asked for **HOST_PIN**, enter a PIN only you know (e.g. 4–6 digits). Leaving it blank means anyone with the link could control the game.
 4. Click **Apply**. When the deploy turns green, your URLs are:
    - Host (your iPhone): `https://<service>.onrender.com/host`. Enter the PIN once; it's remembered on the phone.

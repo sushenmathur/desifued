@@ -77,7 +77,7 @@ Sushen. He prefers concise, action-oriented updates and expects things to be ver
   - The host page is unchanged. Players' phones still never receive unrevealed answers.
   - Sounds go through `sfx(name)`, which also fires a `desifeud:sfx` page event used by the tests. Classes are namespaced `.df-*`.
   - Tested by `tests/test_reveal.py` (fails on the old page); `test_player_sound.py` now expects the bell.
-- 2026-11-04 (Sushen): **Main server = Raspberry Pi 4/5 behind a Cloudflare Tunnel at https://desifeud.sushenmathur.com; Render stays as the backup** (same `main` branch). No game code changes; see `DEPLOY-PI.md`.
+- 2026-11-04 (Sushen; **planned, not set up yet: see the 2026-12-26 hosting note**): **Main server = Raspberry Pi 4/5 behind a Cloudflare Tunnel at https://desifeud.sushenmathur.com; Render stays as the backup** (same `main` branch). No game code changes; see `DEPLOY-PI.md`.
   - `deploy/pi/install.sh` (re-runnable) installs Node 22, a locked-down `desifeud` user and `deploy/pi/desi-feud.service`.
   - Settings live in `/etc/desi-feud.env`: `HOST=127.0.0.1`, so only the tunnel can reach the server; `PORT=8080`; and `HOST_PIN`, which is **mandatory on the public URL** (random 6 digits if not given, kept on re-runs).
   - `deploy/pi/update.sh` pulls `main` and restarts the server.
@@ -103,3 +103,4 @@ Sushen. He prefers concise, action-oriented updates and expects things to be ver
   - `S.v` is unchanged (no state or question changes). Tested by `tests/test_tv.py`.
 - 2026-12-26 (Sushen): **Players' phones reconnect by themselves**, using the same rules as the TV: reopen 2–3 s after an error page (e.g. the tunnel's 502), or when the server's 20 s `ping` event (now sent to players too) stops for 50 s. They keep their name and team. Players who left or were removed aren't reconnected. Before this, a phone could sit on RECONNECTING until it was locked and unlocked or reloaded. Tested by `tests/test_reconnect.py`.
 - 2026-12-26 (Sushen): **The host page reconnects by itself too** (`listen()`), with the same rules as the players' phones and the TV. The server's `ping` event now goes to everyone. If a host update fails to reach the server, the latest view is sent again every 3 s until it does. Tested by `tests/test_reconnect.py`.
+- 2026-12-26 (Sushen): **Hosting right now = Render** (https://desi-feud.onrender.com), deployed from `main`. The Raspberry Pi and https://desifeud.sushenmathur.com are not set up yet, so give Render addresses and steps. Update this note when the Pi goes live.

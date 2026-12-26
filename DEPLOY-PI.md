@@ -1,5 +1,7 @@
 # Hosting DESI FEUD on a Raspberry Pi — https://desifeud.sushenmathur.com
 
+> **Not set up yet.** The game currently runs on Render at https://desi-feud.onrender.com; see [DEPLOY.md](DEPLOY.md). The addresses below work only once you've finished this guide.
+
 Your Raspberry Pi (4 or 5) runs the game server, and a **Cloudflare Tunnel** publishes it at
 **https://desifeud.sushenmathur.com**. You don't need any router port-forwarding, your home IP stays
 hidden, and HTTPS is free. Render (https://desi-feud.onrender.com) stays deployed as a **backup**.

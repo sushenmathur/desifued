@@ -1,0 +1,92 @@
+"""Face-off scoring: the better face-off answer takes both teams' face-off points.
+
+The face-off is the round's first answer plus the other team's reply straight after a SWITCH. A higher-ranked
+reply moves the first team's points across; a lower or wrong reply, and any later switch, move nothing. Undo
+gives the points back, a steal afterwards takes the right total, double rounds move doubled points, a reload
+keeps it, and the host, a player's phone and the TV all agree (live, through server.mjs).
+"""
+from playwright.sync_api import sync_playwright
+import json, os, pathlib, socket, subprocess, time, urllib.request
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+R = next(p for p in json.loads((ROOT / 'tests' / 'fixtures' / 'desi-feud-library-top5.json').read_text(encoding='utf-8'))['packs'] if p['id'] == 'family-v2')['rounds']
+P = [[a[1] for a in r['a']] for r in R]
+fails = []
+def check(name, cond, extra=''):
+    print(('PASS ' if cond else 'FAIL ') + name + (('  ' + str(extra)) if extra != '' else ''))
+    if not cond: fails.append(name)
+s = socket.socket(); s.bind(('127.0.0.1', 0)); port = s.getsockname()[1]; s.close()
+BASE = f'http://127.0.0.1:{port}'
+env = dict(os.environ, PORT=str(port), HOST='127.0.0.1'); env.pop('HOST_PIN', None)
+proc = subprocess.Popen(['node', str(ROOT / 'server.mjs')], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+try:
+    for _ in range(100):
+        try: urllib.request.urlopen(BASE + '/healthz', timeout=0.5); break
+        except Exception: time.sleep(0.05)
+    with sync_playwright() as p:
+        b = p.chromium.launch(); errs = []
+        def page(url, w=390, h=844):
+            g = b.new_context(viewport={'width': w, 'height': h}).new_page(); g.on('pageerror', lambda e: errs.append(str(e))); g.goto(url); return g
+        O = page((ROOT / 'desi-feud.html').as_uri())
+        def new(): O.evaluate('localStorage.clear()'); O.reload()
+        ans = lambda i: O.click(f'#answers [data-i="{i}"]')
+        def dock(a): O.wait_for_timeout(700); O.click(f'#dockInner [data-action="{a}"]')
+        sw = lambda: O.click('#c-swap')
+        sc = lambda g=O: (int(g.text_content('#tile-masala .tscore')), int(g.text_content('#tile-tadka .tscore')))
+        p1 = P[0]
+
+        # ---------- better reply (MASALA starts) ----------
+        new(); ans(2); sw()
+        check('switching alone moves nothing', sc() == (p1[2], 0), sc())
+        ans(0)
+        check('top answer in reply takes both answers’ points', sc() == (0, p1[2] + p1[0]), sc())
+        check('both answers now show the winning team', all('TADKA' in O.text_content(f'#answers [data-i="{i}"] .fstat') for i in (0, 2)))
+        check('the winning team plays on', 'active' in O.get_attribute('#tile-tadka', 'class'))
+        O.reload(); check('a reload keeps it', sc() == (0, p1[2] + p1[0]), sc())
+        O.click('#c-undo'); check('undo gives the first team its points back', sc() == (p1[2], 0) and 'MASALA' in O.text_content('#answers [data-i="2"] .fstat'), sc())
+        ans(1); check('a higher reply that isn’t number 1 also takes both', sc() == (0, p1[2] + p1[1]), sc())
+        # later switch, then steal
+        sw(); ans(3); check('a later switch moves nothing', sc() == (p1[3], p1[2] + p1[1]), sc())
+        O.click('#c-undo'); sw()
+        for _ in range(3): dock('strike')
+        check('steal offer is the full face-off total', str(p1[2] + p1[1]) in O.text_content('#banner'), O.text_content('#banner'))
+        dock('steal'); ans(0)
+        check('steal after the face-off takes the right total', sc() == (p1[2] + p1[1] + p1[0], 0), sc())
+        O.click('#c-undo'); check('undoing the steal keeps the face-off result', sc() == (0, p1[2] + p1[1]), sc())
+
+        # ---------- replies that move nothing ----------
+        new(); ans(1); sw(); ans(3)
+        check('lower reply: the first team keeps its points', sc() == (p1[1], p1[3]), sc())
+        sw(); ans(0); check('…and answers after the face-off don’t reopen it', sc() == (p1[1] + p1[0], p1[3]), sc())
+        new(); ans(2); sw(); dock('strike'); ans(0)
+        check('wrong reply first: later answers move nothing', sc() == (p1[2], p1[0]), sc())
+        new(); ans(2); ans(0); check('same team answering twice: just adds up', sc() == (p1[2] + p1[0], 0), sc())
+        new(); ans(2); ans(3); sw(); ans(0); check('switch after two answers moves nothing', sc() == (p1[2] + p1[3], p1[0]), sc())
+
+        # ---------- double round, other direction ----------
+        new(); O.click('#c-next'); O.click('#c-next'); d = P[2]
+        O.click('#tile-tadka'); ans(4); sw(); ans(0)
+        check('round 3: doubled points move, TADKA to MASALA', sc() == (2 * (d[4] + d[0]), 0), sc())
+
+        # ---------- live: host, phone and TV agree ----------
+        H = page(BASE + '/host'); H.wait_for_function("document.querySelector('#mpLive').classList.contains('on')")
+        T = page(BASE + '/tv', 1280, 720); ph = []
+        for n in ('Priya', 'Raj'):
+            g = page(BASE + '/'); g.fill('#jname', n); g.click('#jbtn'); g.wait_for_selector('#gameView:not([hidden])'); ph.append(g)
+        H.wait_for_function("document.querySelectorAll('#mpPanel .mp-pl').length === 2")
+        for a in ('startGame', 'faceGo'): H.wait_for_timeout(700); H.click(f'#dockInner [data-action="{a}"]')
+        ph[0].wait_for_selector('#bzbtn', state='visible'); ph[0].click('#bzbtn')
+        H.wait_for_function("document.querySelector('#mpBuzz').textContent.includes('buzzed first')")
+        first = 'masala' if 'active' in H.get_attribute('#tile-masala', 'class') else 'tadka'
+        tot = p1[2] + p1[0]; want = (0, tot) if first == 'masala' else (tot, 0)
+        H.click('#answers [data-i="2"]'); H.click('#c-swap'); H.click('#answers [data-i="0"]')
+        T.wait_for_selector('#tiles [data-i="0"].found'); ph[1].wait_for_selector('#tiles [data-i="0"].found')
+        tv = lambda: (int(T.text_content('#score-masala')), int(T.text_content('#score-tadka')))
+        check('live: host, phone and TV show the same moved points', sc(H) == want and sc(ph[1]) == want and tv() == want, (sc(H), sc(ph[1]), tv()))
+        win = 'TADKA' if first == 'masala' else 'MASALA'
+        check('live: both panels name the winning team on phone and TV', all(win in g.text_content(f'#tiles [data-i="{i}"] .tstat') for g in (T, ph[1]) for i in (0, 2)))
+        check('live: round pot is unchanged by the move', T.text_content('#pot') == str(tot))
+        check('How to play explains it', 'takes both teams’ points' in ph[0].text_content('#rules'))
+        check('no JS errors', not errs, errs); b.close()
+finally: proc.kill()
+print('\nFAILURES:', fails if fails else 'none')
+raise SystemExit(1 if fails else 0)

@@ -680,7 +680,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
     const d = deal(pack, seen[pack] || [], o.prevQids || []);
     seen[pack] = d.seen;
     return {
-      v: 11, pack: pack, picking: true, qids: d.qids, seen: seen,
+      v: 12, pack: pack, picking: true, qids: d.qids, seen: seen,
       r: 0, final: false, started: false, sound: o.sound !== false, ledger: [],
       maxStrikes: o.maxStrikes === 2 ? 2 : 3, gid: newGid(),
       rounds: ROUND_IDX.map(i => ({ active: i % 2 ? 'tadka' : 'masala', strikes: 0, stealing: false, stealFrom: null, notes: '', buzz: null, buzzN: 0, face: {}, live: null, shown: false }))
@@ -692,7 +692,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
       if (!raw) return null;
       const s = JSON.parse(raw);
       // v11 = X-Rated is its own category (v9 = 5-round games, S.qids/S.seen). Older saves start fresh.
-      if (!s || s.v !== 11 || !PACKS[s.pack] || !validQids(s.qids, s.pack) || !Array.isArray(s.ledger) || !Array.isArray(s.rounds) || s.rounds.length !== NROUNDS) return null;
+      if (!s || s.v !== 12 || !PACKS[s.pack] || !validQids(s.qids, s.pack) || !Array.isArray(s.ledger) || !Array.isArray(s.rounds) || s.rounds.length !== NROUNDS) return null;
       if (typeof s.r !== 'number' || s.r < 0 || s.r > LAST) s.r = 0;
       if (s.maxStrikes !== 2) s.maxStrikes = 3;
       if (!s.gid) s.gid = newGid();
@@ -715,6 +715,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
     const sc = { masala: 0, tadka: 0 };
     for (const e of S.ledger) {
       if (e.type === 'answer' || e.type === 'adjust') sc[e.team] += e.pts;
+      if (e.fo) { sc[e.team] += e.fo; sc[other(e.team)] -= e.fo; }   // face-off won: takes the first answer’s points too
       else if (e.type === 'steal') { sc[e.to] += e.pts + e.bank; sc[e.from] -= e.bank; }
     }
     return sc;
@@ -728,7 +729,9 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
     const banked = { masala: 0, tadka: 0 };
     let resolved = null, pot = 0;
     for (const e of entries) {
-      if (e.type === 'answer') { found[e.a] = { team: e.team, pts: e.pts }; banked[e.team] += e.pts; pot += e.pts; }
+      if (e.type === 'answer') { found[e.a] = { team: e.team, pts: e.pts }; banked[e.team] += e.pts; pot += e.pts;
+        if (e.fo) { banked[e.team] += e.fo; banked[other(e.team)] -= e.fo; Object.keys(found).forEach(k => { found[k].team = e.team; }); }
+      }
       else if (e.type === 'steal') { if (e.a !== null) { found[e.a] = { team: e.to, pts: e.pts, stolen: true }; pot += e.pts; } resolved = e; }
       else if (e.type === 'stealFail') resolved = e;
     }
@@ -838,8 +841,14 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
       fx.steal();
       toast('🎯 STOLEN! ' + TEAM[to] + ' +' + (bank + pts));
     } else {
-      S.ledger.push({ type: 'answer', r: S.r, a: i, team: I.rs.active, pts: pts });
+      const e = { type: 'answer', r: S.r, a: i, team: I.rs.active, pts: pts };
+      // Face-off: the round's first answer, then the other team's reply straight after a SWITCH (no strike between).
+      // A higher-ranked reply wins it and takes the first answer's points as well (e.fo). Later switches move nothing.
+      const got = Object.keys(I.found);
+      if (got.length === 1 && !I.rs.strikes && I.found[got[0]].team !== e.team && i < +got[0]) e.fo = I.found[got[0]].pts;
+      S.ledger.push(e);
       fx.ding();
+      if (e.fo) toast('⚡ ' + TEAM[e.team] + ' wins the face-off · +' + (e.pts + e.fo));
       if (info().phase === 'cleared') toast('🎉 Board cleared!');
     }
     popIndex = i;
@@ -848,7 +857,7 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
 
   function undoMsg(e) {
     const rd = Q(e.r);
-    if (e.type === 'answer') return '↶ Removed “' + rd.a[e.a][0] + '” (−' + e.pts + ' ' + SHORT[e.team] + ')';
+    if (e.type === 'answer') return '↶ Removed “' + rd.a[e.a][0] + '” (−' + e.pts + ' ' + SHORT[e.team] + ')' + (e.fo ? '. ' + SHORT[other(e.team)] + ' gets its ' + e.fo + ' back' : '');
     if (e.type === 'steal') return e.a !== null ? '↶ Steal undone (“' + rd.a[e.a][0] + '”)' : '↶ Steal success undone';
     if (e.type === 'stealFail') return '↶ Steal fail undone';
     return '↶ Removed ' + (e.pts > 0 ? '+' : '−') + Math.abs(e.pts) + ' points (' + SHORT[e.team] + ')';
